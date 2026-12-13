@@ -70,13 +70,20 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
       <span style="font-size: 14px; font-weight: 700; color: var(--brand-text)">{{hello}}</span>
       <span style="font-size: 13px; color: var(--muted)">{{storesLabel}}</span>
     </div>
-    <button type="button" onClick="{{goStartTab}}" aria-label="Membres de la famille" style="width: 44px; height: 44px; flex: none; border-radius: 22px; border: 0; background: var(--brand-soft); color: var(--brand-text); font-family: inherit; font-size: 17px; font-weight: 800; cursor: pointer">{{initial}}</button>
+    <button type="button" onClick="{{goTrack}}" aria-label="Mon espace : mes calories et mes repas du jour" style="width: 44px; height: 44px; flex: none; border-radius: 22px; border: 0; background: var(--brand-soft); color: var(--brand-text); font-family: inherit; font-size: 17px; font-weight: 800; cursor: pointer">{{initial}}</button>
   </div>
   <button type="button" onClick="{{goList}}" aria-label="{{monthAria}}" style="flex: none; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 16px; border-radius: 20px; border: 0; background: var(--brand-soft); color: var(--brand-text); font-family: inherit; text-align: left; cursor: pointer">
     <span aria-hidden="true" style="font-size: 28px">💰</span>
     <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 12px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase">{{monthLabel}}</span><span style="font-size: 12px; font-weight: 600; line-height: 1.35; color: var(--ink)">{{monthSub}}</span></span>
     <span style="flex: none; font-size: 26px; font-weight: 800; letter-spacing: -0.02em">{{monthSavedTxt}}</span>
   </button>
+  <template data-if value="{{trackOff}}">
+    <button type="button" onClick="{{goTrack}}" style="flex: none; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px; border-radius: 20px; border: 1px dashed var(--line); background: var(--surface); color: inherit; font-family: inherit; text-align: left; cursor: pointer">
+      <span aria-hidden="true" style="font-size: 24px">📊</span>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 14px; font-weight: 800">Mon espace : mes calories du jour</span><span style="font-size: 12px; color: var(--muted)">Repas, aliments, sport · option à activer</span></span>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+    </button>
+  </template>
   <template data-if value="{{trackOn}}">
     <button type="button" onClick="{{goTrack}}" style="flex: none; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 16px; border-radius: 20px; border: 0; background: var(--surface); box-shadow: var(--shadow); color: inherit; font-family: inherit; text-align: left; cursor: pointer">
       <span aria-hidden="true" style="font-size: 26px">📊</span>
@@ -143,6 +150,10 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
             <span style="font-size: 13px; font-weight: 700">💶 {{tn.costTxt}}</span>
             <button type="button" onClick="{{tn.open}}" style="margin-left: auto; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--brand); color: var(--brand-ink); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Voir la recette</button>
           </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px">
+            <button type="button" onClick="{{tnSwap}}" style="min-height: 44px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface2); color: var(--ink); font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer">🔄 Autre idée</button>
+            <button type="button" onClick="{{tnPick}}" style="min-height: 44px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface2); color: var(--ink); font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer">✍️ Choisir mon plat</button>
+          </div>
         </div>
       </article>
     </div>
@@ -157,7 +168,6 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
   <div style="display: flex; flex-direction: column; gap: 10px">
     <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
       <h2 style="margin: 0; font-size: 19px; font-weight: 800">{{weekTitle}}</h2>
-      <button type="button" onClick="{{toggleWeekEdit}}" aria-expanded="{{weekEdit}}" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--brand-text); font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer">{{weekEditCta}}</button>
     </div>
     <div style="flex: none; display: flex; gap: 12px; overflow-x: auto; margin: 0 -18px; padding: 2px 18px 8px">
       <template data-for list="{{week}}" as="w">
@@ -176,10 +186,11 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
         </div>
       </template>
     </div>
+    <button type="button" onClick="{{toggleWeekEdit}}" aria-expanded="{{weekEdit}}" style="{{weekEditStyle}}">{{weekEditCta}}</button>
     <template data-if value="{{weekEdit}}">
-      <section style="background: var(--surface); border-radius: 22px; padding: 4px 14px 14px; box-shadow: var(--shadow); display: flex; flex-direction: column">
+      <section id="pm-week-edit" style="background: var(--surface); border-radius: 22px; padding: 4px 14px 14px; box-shadow: var(--shadow); display: flex; flex-direction: column">
         <template data-for list="{{weekRows}}" as="wr">
-          <div style="display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line)">
+          <div id="{{wr.id}}" style="display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 12px">
             <div style="display: flex; align-items: center; gap: 8px">
               <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted)">{{wr.day}}</span><span style="font-size: 15px; font-weight: 700; line-height: 1.3">{{wr.name}}</span></span>
               <button type="button" onClick="{{wr.swap}}" aria-label="{{wr.swapAria}}" style="width: 44px; height: 44px; flex: none; border-radius: 22px; border: 1px solid var(--line); background: var(--surface2); color: var(--ink); font-family: inherit; font-size: 18px; cursor: pointer">🔄</button>
@@ -280,7 +291,6 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
           <div style="display: flex; align-items: center; gap: 12px; background: var(--surface); border-radius: 16px; padding: 8px 12px 8px 8px; box-shadow: var(--shadow)">
             <span aria-hidden="true" style="width: 44px; height: 44px; flex: none; border-radius: 12px; background: var(--surface2); display: flex; align-items: center; justify-content: center; font-size: 22px">{{i.emo}}</span>
             <span style="flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0"><span style="font-size: 14px; font-weight: 700">{{i.name}}</span><span style="font-size: 13px; color: var(--muted)">{{i.qty}}</span></span>
-            <template data-if value="{{i.url}}"><a href="{{i.url}}" target="_blank" rel="noopener noreferrer" aria-label="{{i.urlAria}}" style="{{i.urlStyle}}"><span>{{i.tag}}</span><span style="font-size: 10px; font-weight: 700; text-decoration: underline">voir le dépliant ↗</span></a></template>
             <template data-if value="{{i.noUrl}}"><span style="{{i.tagStyle}}">{{i.tag}}</span></template>
           </div>
         </template>
@@ -521,7 +531,6 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
         <span style="display: flex; align-items: baseline; gap: 6px"><span style="font-size: 17px; font-weight: 800">{{p.nowTxt}}</span><s style="font-size: 12px; color: var(--muted)">{{p.oldTxt}}</s></span>
         <span style="font-size: 12px; color: var(--muted)">{{p.store}} · {{p.until}}</span>
         <span style="{{p.noteStyle}}">{{p.note}}</span>
-        <template data-if value="{{p.url}}"><a href="{{p.url}}" target="_blank" rel="noopener noreferrer" aria-label="{{p.urlAria}}" style="display: inline-flex; align-items: center; gap: 4px; min-height: 32px; align-self: flex-start; font-size: 12px; font-weight: 800; color: var(--brand-text); text-decoration: underline; text-underline-offset: 3px">Voir le dépliant ↗</a></template>
       </div>
     </template>
   </div>
@@ -592,7 +601,6 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
               <template data-if value="{{l.hasCost}}">
                 <span style="font-size: 13px; font-weight: 700; color: var(--brand-text)">{{l.cost}}</span>
               </template>
-              <template data-if value="{{l.url}}"><a href="{{l.url}}" target="_blank" rel="noopener noreferrer" aria-label="{{l.urlAria}}" style="display: inline-flex; align-items: center; gap: 4px; min-height: 32px; align-self: flex-start; font-size: 12px; font-weight: 800; color: var(--brand-text); text-decoration: underline; text-underline-offset: 3px">Voir le dépliant ↗</a></template>
             </div>
           </template>
           <template data-if value="{{v.hasExtra}}">
@@ -638,7 +646,6 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
             <span style="font-size: 12px; color: var(--muted)">{{fp.store}}</span>
             <template data-if value="{{fp.hasTags}}"><span style="font-size: 12px; color: var(--muted)">{{fp.tagsTxt}}</span></template>
             <template data-if value="{{fp.hasWhy}}"><span style="font-size: 12px; font-weight: 700; color: var(--warm-ink)">{{fp.why}}</span></template>
-            <template data-if value="{{fp.url}}"><a href="{{fp.url}}" target="_blank" rel="noopener noreferrer" aria-label="{{fp.urlAria}}" style="display: inline-flex; align-items: center; gap: 4px; min-height: 32px; align-self: flex-start; font-size: 12px; font-weight: 800; color: var(--brand-text); text-decoration: underline; text-underline-offset: 3px">Voir le dépliant ↗</a></template>
           </span>
         </div>
       </template>
@@ -1141,13 +1148,14 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
     <p style="margin: 0; font-size: 14px; color: var(--danger-ink)">Choisis au moins un magasin.</p>
   </template>
   <button type="button" onClick="{{generate}}" disabled="{{noStore}}" style="{{generateStyle}}">Voir mes menus de la semaine</button>
+  <p style="margin: 0; text-align: center; font-size: 12px; color: var(--muted)">Version du 13/12/2026 · 21 h</p>
 </div>
 </template>
 
 <template data-if value="{{isProfiles}}">
 <div style="flex: 1; overflow-y: auto; padding: 14px 18px 28px; display: flex; flex-direction: column; gap: 14px">
   <h1 style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0">Profil de {{ep.displayName}}</h1>
-  <button type="button" onClick="{{backStart}}" style="align-self: flex-start; display: flex; align-items: center; gap: 4px; min-height: 44px; border: 0; background: none; padding: 0; color: var(--brand-text); font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18 9 12l6-6"></path></svg>Membres de la famille</button>
+  <button type="button" onClick="{{profileBack}}" style="align-self: flex-start; display: flex; align-items: center; gap: 4px; min-height: 44px; border: 0; background: none; padding: 0; color: var(--brand-text); font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18 9 12l6-6"></path></svg>{{profileBackTxt}}</button>
   <div style="flex: none; display: flex; gap: 8px; overflow-x: auto; margin: 0 -18px; padding: 0 18px 2px">
     <template data-for list="{{memberChips}}" as="mc">
       <button type="button" onClick="{{mc.pick}}" style="{{mc.style}}"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 16px; background: var(--surface2); color: var(--ink); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800">{{mc.initial}}</span>{{mc.name}}</button>
@@ -1449,9 +1457,29 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
 <div style="flex: 1; overflow-y: auto; padding: 14px 18px 28px; display: flex; flex-direction: column; gap: 14px">
   <button type="button" onClick="{{trackBack}}" style="align-self: flex-start; display: flex; align-items: center; gap: 4px; min-height: 44px; border: 0; background: none; padding: 0; color: var(--brand-text); font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">‹ Retour</button>
   <div style="display: flex; flex-direction: column; gap: 4px">
-    <h1 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.02em">Mon suivi</h1>
+    <h1 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.02em">Mon espace</h1>
     <span style="font-size: 13px; color: var(--muted)">{{trackWhoTxt}}</span>
   </div>
+  <section style="background: var(--surface); border-radius: 22px; padding: 14px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px">
+    <template data-if value="{{trackOff}}">
+      <span style="font-size: 17px; font-weight: 800">📊 Suivre mes calories</span>
+      <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted)">Ici, tu vois chaque jour ce que tu as mangé (ton dîner Promenu compris), ce que tu as brûlé avec ton sport, et ce qu’il te reste. C’est une option perso : elle ne marche que si tu l’actives, et elle ne concerne que toi, pas la famille.</p>
+    </template>
+    <span style="font-size: 13px; font-weight: 700; color: var(--muted)">C’est moi :</span>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+      <template data-for list="{{trackWhoChips}}" as="tw">
+        <button type="button" onClick="{{tw.pick}}" aria-pressed="{{tw.on}}" style="{{tw.style}}">{{tw.label}}</button>
+      </template>
+    </div>
+    <span style="font-size: 13px; line-height: 1.45">{{trackMeTxt}}</span>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap">
+      <button type="button" onClick="{{trackEditMe}}" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface2); color: var(--ink); font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer">✏️ Mon profil (poids, taille, sport…)</button>
+      <template data-if value="{{trackOff}}">
+        <button type="button" onClick="{{toggleTrack}}" style="min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--brand); color: var(--brand-ink); font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">Activer mon suivi</button>
+      </template>
+    </div>
+  </section>
+  <template data-if value="{{trackOn}}">
   <div role="group" aria-label="Choisir le jour" style="display: flex; align-items: center; gap: 8px">
     <button type="button" onClick="{{trackPrev}}" aria-label="Jour précédent" style="width: 44px; height: 44px; flex: none; border-radius: 22px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-family: inherit; font-size: 22px; font-weight: 700; cursor: pointer">‹</button>
     <span aria-live="polite" style="flex: 1; text-align: center; font-size: 16px; font-weight: 800">{{trackDayTxt}}</span>
@@ -1565,6 +1593,8 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
       <span style="flex: 1; font-size: 13px; font-weight: 700; color: var(--danger-ink)">Effacer tout le journal de ce téléphone ?</span>
       <button type="button" onClick="{{doTrackWipe}}" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--danger-ink); color: #fff; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer">Effacer</button>
     </div>
+  </template>
+  <button type="button" onClick="{{toggleTrack}}" style="align-self: flex-start; min-height: 44px; border: 0; background: none; padding: 0; color: var(--muted); font-family: inherit; font-size: 13px; font-weight: 700; text-decoration: underline; cursor: pointer">Désactiver mon suivi</button>
   </template>
 </div>
 </template>
@@ -2056,7 +2086,7 @@ const FOLDER_URL = {
   carrefour: "https://www.promopromo.be/fr/carrefour-market-folder", intermarche: "https://www.promopromo.be/fr/intermarche-folder",
   spar: "https://www.promopromo.be/fr/spar-folder", okay: "https://www.promopromo.be/fr/okay-folder", alvo: "https://www.promopromo.be/fr/alvo-folder"
 };
-const folderOf = (store) => FOLDER_URL[store] || "";
+const folderOf = (store) => ""; // liens vers les dépliants retirés
 const LTP_OFTEN = Object.keys(ING).filter((k) => ING[k].ltp === "souvent");
 const LTP_SOME = Object.keys(ING).filter((k) => ING[k].ltp === "parfois");
 const TASTE_KEYS = ["hache", "champignons", "haricots", "chicons", "aubergine", "poulet", "dinde", "saumon", "cabillaud", "oeufs", "tofu", "lentilles", "poischiches", "brocoli", "epinards", "courgettes", "carottes", "tomates", "patate", "pdt", "quinoa", "riz", "pates", "skyr", "coco"];
@@ -2919,6 +2949,7 @@ class Component extends DCLogic {
     const freeR = pickFrom(cand.filter((o) => pinIds.indexOf(o.r.id) < 0), mealsN - pinIds.length, pinMeat);
     const picked = []; let fi = 0;
     for (let sl = 0; sl < mealsN; sl++) { if (pinned[sl]) picked.push(pinned[sl]); else if (fi < freeR.length) picked.push(freeR[fi++]); }
+    const dIdx = Math.min(S.dayIdx >= 0 ? S.dayIdx : todaySlot >= 0 && todaySlot < picked.length ? todaySlot : 0, Math.max(0, picked.length - 1));
     const keepWeek = (patch) => { const np = {}; picked.forEach((x, j) => { np[j] = x.id; }); return Object.assign({ weekPins: Object.assign(np, patch), weekPinsFor: weekKey, pickSlot: -1 }); };
     const plans = picked.map(plan);
 
@@ -3016,7 +3047,7 @@ class Component extends DCLogic {
       ings: rKeys.filter((k) => ING[k].role !== "assais").map((k) => {
         const p = promoOf(k);
         return { emo: EMO[k] || "🍽️", name: ING[k].n, qty: qtyTxt(k, rp.tot[k]), tag: p ? STORES.find((s) => s.id === p.store).name + " " + pctOf(p) : "hors promo", tagStyle: p ? PILL_PROMO : PILL_MUTED,
-          url: p ? folderOf(p.store) : "", urlStyle: PILL_PROMO + "; display: flex; flex-direction: column; align-items: center; gap: 1px; text-decoration: none; line-height: 1.2; padding-top: 5px; padding-bottom: 5px", noUrl: !p || !folderOf(p.store), urlAria: p ? "Voir le dépliant " + STORES.find((s) => s.id === p.store).name + " (nouvel onglet)" : "" };
+          url: p ? folderOf(p.store) : "", urlStyle: PILL_PROMO + "; display: flex; flex-direction: column; align-items: center; gap: 1px; text-decoration: none; line-height: 1.2; padding-top: 5px; padding-bottom: 5px", noUrl: true, urlAria: p ? "Voir le dépliant " + STORES.find((s) => s.id === p.store).name + " (nouvel onglet)" : "" };
       }),
       prods: prodsOf(rr).map((pd) => { const n = rp.eaters.length || 1; const q = parseFloat(pd.q) || 0; const why = prodWhy(pd);
         return { name: prodLabel(pd), qty: fmtNum(q * n) + " " + pd.u + " pour " + n + " (" + fmtNum(q) + " " + pd.u + " par personne)",
@@ -3330,7 +3361,7 @@ class Component extends DCLogic {
       const others = picked.filter((x, j) => j !== d).map((x) => x.id);
       const dd = new Date(wkStart.getFullYear(), wkStart.getMonth(), wkStart.getDate() + d);
       return {
-        day: DAYS_W[d] + " " + dm(dd), name: remo(r) + " " + r.name, open,
+        id: "pm-wr-" + d, day: DAYS_W[d] + " " + dm(dd), name: remo(r) + " " + r.name, open,
         swap: menu[d].swap, swapAria: "Autre idée pour " + DAYS_W[d].toLowerCase(),
         togglePick: () => this.setState({ pickSlot: open ? -1 : d }),
         pickStyle: (open ? CHIP_ON : CHIP_OFF) + "; flex: none",
@@ -3349,7 +3380,10 @@ class Component extends DCLogic {
       monthSub: (curN ? curN + " article" + (curN > 1 ? "s" : "") + " en promo coché" + (curN > 1 ? "s" : "") + " dans ta liste" : "Coche tes promos dans ta liste en faisant tes courses : on les additionne.") + (prevSaved > 0 ? " · " + MONTHS[prevD.getMonth()] + " : " + eur(prevSaved) : ""),
       monthAria: "Économisé en " + MONTHS[now.getMonth()] + " : " + eur(curSaved) + ". Ouvrir ma liste de courses",
       weekTitle: "La semaine · " + picked.length + (picked.length > 1 ? " repas" : " repas"), weekEdit: !!S.weekEdit,
-      weekEditCta: S.weekEdit ? "Terminé" : "✏️ Changer", toggleWeekEdit: () => this.setState({ weekEdit: !S.weekEdit, pickSlot: -1 }),
+      weekEditCta: S.weekEdit ? "✓ C’est bon, fermer" : "✏️ Changer mes repas de la semaine", toggleWeekEdit: () => this.setState({ weekEdit: !S.weekEdit, pickSlot: -1 }),
+      weekEditStyle: "flex: none; min-height: 52px; border-radius: 16px; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer; " + (S.weekEdit ? "border: 1px solid var(--line); background: var(--surface); color: var(--ink)" : "border: 0; background: var(--brand); color: var(--brand-ink)"),
+      tnSwap: picked.length ? menu[dIdx].swap : null,
+      tnPick: () => { this.setState({ weekEdit: true, pickSlot: dIdx }); setTimeout(() => { const el = document.getElementById("pm-wr-" + dIdx); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); },
       weekRows, weekHasPins: Object.keys(pins).length > 0 || S.excluded.length > 0,
       resetWeek: () => this.setState({ weekPins: {}, weekPinsFor: "", excluded: [], pickSlot: -1, dayIdx: -1 }),
       startDays: WEEKDAYS.map((full, i) => ({ full, short: full.charAt(0), on: wStart === i, style: wStart === i ? DAY_ON : DAY_OFF, pick: () => this.setState({ weekStart: i, dayIdx: -1, pickSlot: -1 }) })),
@@ -3405,14 +3439,15 @@ class Component extends DCLogic {
     } : {};
     const fq = normTxt(S.foodQ || "").trim();
     const trackVals = {
-      trackOn: !!S.track, isTrack: S.screen === "track",
+      trackOn: !!S.track, trackOff: !S.track, isTrack: S.screen === "track",
+      trackMeTxt: me ? (myNeed ? nameOf(me) + " · besoins ≈ " + fmtNum(myNeed.kcal) + " kcal par jour" : "Pour calculer tes calories, complète ton profil : sexe, âge, poids, taille, activité et objectif.") : "",
       toggleTrack: () => this.setState({ track: !S.track, trackMe: S.trackMe || (S.profiles[0] ? S.profiles[0].id : null) }),
       goTrack: go("track", { back: S.screen === "start" ? "start" : "menus", trackDay: 0 }), trackBack: back(S.back === "start" ? "start" : "menus"),
       trackWhoChips: S.profiles.map((x) => ({ label: nameOf(x), on: me && me.id === x.id, style: me && me.id === x.id ? CHIP_ON : CHIP_OFF, pick: () => this.setState({ trackMe: x.id }) })),
       trackNoNeed: !!S.track && !myNeed,
       trackNoNeedTxt: "Pour calculer ton objectif du jour, complète le profil de " + (me ? nameOf(me) : "toi") + " : sexe, âge, poids, taille, activité et objectif.",
-      trackEditMe: () => me && this.setState({ screen: "profiles", editId: me.id, ptab: "goal" }),
-      trackWhoTxt: "Journal perso de " + (me ? nameOf(me) : "toi") + " · rien n’est partagé avec la famille",
+      trackEditMe: () => me && this.setState({ screen: "profiles", editId: me.id, ptab: "goal", profBack: S.screen === "track" ? "track" : "" }),
+      trackWhoTxt: S.track ? "Journal perso de " + (me ? nameOf(me) : "toi") + " · rien n’est partagé avec la famille" : "Tes calories et tes repas du jour, rien que pour toi",
       trackDayTxt: tDay === 0 ? "Aujourd’hui" : tDay === -1 ? "Hier · " + dm(tDate) : WEEKDAYS[mon0(tDate)] + " " + dm(tDate),
       trackPrev: () => this.setState({ trackDay: Math.max(-60, tDay - 1), trackPend: null }),
       trackNext: () => this.setState({ trackDay: Math.min(0, tDay + 1), trackPend: null }), trackIsToday: tDay === 0,
@@ -3545,7 +3580,7 @@ class Component extends DCLogic {
     const isDark = S.theme === "dark" || (S.theme === "auto" && S.sysDark);
     const photoOf = (r) => PHOTO[R_PHOTO[r.id] || "hero-panier2"];
     const kcalOf = (pl) => { const e = pl.eaters.find((x) => !x.std) || pl.eaters[0]; return e ? fmtNum(macrosOf(e.qs).k) + " kcal" : "—"; };
-    const dIdx = Math.min(S.dayIdx >= 0 ? S.dayIdx : todaySlot >= 0 && todaySlot < picked.length ? todaySlot : 0, Math.max(0, picked.length - 1));
+
     const week = picked.map((r, d) => ({
       day: DAYS_W[d], name: r.name, img: photoOf(r), costTxt: eur(plans[d].cost),
       hasBadge: plans[d].promoN > 0, badge: plans[d].promoN + " promo" + (plans[d].promoN > 1 ? "s" : ""),
@@ -3809,7 +3844,7 @@ class Component extends DCLogic {
       goBatch: go("batch", { batch: true }),
       batchTitle: S.batch ? "Batch cooking du " + WEEKDAYS[S.batchDay].toLowerCase() : "Essayer le batch cooking",
       batchSteps, boxes, boxCount: picked.length * eaterCount,
-      goList: go("list"), goMenus: go("menus"), goBack: back(S.back), backStart: back("start"), backMenus: back("menus"), backRecipes: back("recipes"), goRecipes: go("recipes"), goCreate: go("create"),
+      goList: go("list"), goMenus: go("menus"), goBack: back(S.back), backStart: back("start"), profileBack: back(S.profBack === "track" ? "track" : "start"), profileBackTxt: S.profBack === "track" ? "Mon espace" : "Membres de la famille", backMenus: back("menus"), backRecipes: back("recipes"), goRecipes: go("recipes"), goCreate: go("create"),
       rv, promos, groups,
       hasLabelCheck: hasAllergies && labelCheck.length > 0, labelCheck: labelCheck.join(", "),
       doneTxt: doneN + " / " + items.length + " cochés",
@@ -3901,7 +3936,7 @@ class Component extends DCLogic {
       persoSugg: PERSO_SUGG.filter((x) => !perso.some((it) => it.name.toLowerCase() === x.toLowerCase() || it.name.toLowerCase() === x.slice(x.indexOf(" ") + 1).toLowerCase())).slice(0, 6).map((x) => ({ label: x, add: () => persoAddName(x) })),
       listTotal: items.length + prodItems.length, listDone: doneN, listBar: "height: 100%; border-radius: 999px; background: var(--brand); width: " + (items.length ? Math.round((doneN / items.length) * 100) : 0) + "%",
       listBadge: remaining + prodItems.filter((x) => !x.checked).length + perso.filter((x) => !x.done).length, hasListBadge: remaining + prodItems.filter((x) => !x.checked).length + perso.filter((x) => !x.done).length > 0,
-      memberRows: profiles.map((p, i) => ({ initial: p.initial, name: p.displayName, sub: memberSummary[i].algTxt, subStyle: memberSummary[i].algStyle, open: () => this.setState({ screen: "profiles", editId: p.id, ptab: "alg" }) })),
+      memberRows: profiles.map((p, i) => ({ initial: p.initial, name: p.displayName, sub: memberSummary[i].algTxt, subStyle: memberSummary[i].algStyle, open: () => this.setState({ screen: "profiles", editId: p.id, ptab: "alg", profBack: "" }) })),
       themeSegs: SEGS([["auto", "Auto"], ["light", "Clair"], ["dark", "Sombre"]], S.theme, (id) => this.setState({ theme: id })),
       toggleNutriFoyer: () => this.setState({ nutri: !S.nutri }),
       ep, memberChips: profiles.map((p) => ({ initial: p.initial, name: p.displayName, pick: () => this.setState({ editId: p.id }),
