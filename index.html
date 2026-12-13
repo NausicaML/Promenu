@@ -1133,6 +1133,7 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
       <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">🔒 Garder les infos de ma famille</span><span style="font-size: 12px; color: var(--muted)">{{keepSub}}</span></span>
       <input type="checkbox" checked="{{consent}}" onChange="{{toggleConsent}}" style="width: 24px; height: 24px; flex: none; accent-color: var(--brand); margin: 0">
     </label>
+    <p role="status" style="{{saveStatusStyle}}">{{saveStatus}}</p>
     <button type="button" onClick="{{goPrivacy}}" style="text-align: left; min-height: 48px; border: 0; border-top: 1px solid var(--line); background: none; padding: 0; color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">Politique de confidentialité ›</button>
     <button type="button" onClick="{{askWipe}}" style="text-align: left; min-height: 48px; border: 0; border-top: 1px solid var(--line); background: none; padding: 0; color: var(--danger-ink); font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">Effacer toutes mes données</button>
     <template data-if value="{{wipeAsk}}">
@@ -1149,7 +1150,7 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
     <p style="margin: 0; font-size: 14px; color: var(--danger-ink)">Choisis au moins un magasin.</p>
   </template>
   <button type="button" onClick="{{generate}}" disabled="{{noStore}}" style="{{generateStyle}}">Voir mes menus de la semaine</button>
-  <p style="margin: 0; text-align: center; font-size: 12px; color: var(--muted)">Version du 13/12/2026 · 21 h</p>
+  <p style="margin: 0; text-align: center; font-size: 12px; color: var(--muted)">Version du 13/12/2026 · 22 h</p>
 </div>
 </template>
 
@@ -2646,7 +2647,7 @@ class Component extends DCLogic {
       feteOn: feteDefault(), feteGuests: 4, fetePrefs: {}, feteDate: "24/12", feteAlt: {}, feteCat: "all", feteChoice: {}, feteOpen: "",
       weekStart: 0, mealsN: 5, weekPins: {}, weekPinsFor: "", weekEdit: false, pickSlot: -1, saved: {}, track: false, trackMe: null, journal: {}, trackDay: 0, trackPend: null, trackSearch: false, foodQ: "", sportType: "marche", sportMin: "30", trackMeal: "", trackWipe: false, perso: [], persoDraft: "", favs: {}, buys: {}, favAlert: true, favSeen: "", scanFor: "", scanBusy: false, scanMsg: "", scanErr: false, scanCode: "", prodEdit: "", mineDel: "",
       showExpired: false, batchDay: 6, batchTime: "10:00", remindOn: true, remindWhen: "same", remindTime: "09:00", shopOn: true, shopDay: 5, shopTime: "10:00",
-      consent: LS("promenu.consent") === "1", cloudWait: CLOUD && LS("promenu.consent") !== "1", consentDraft: false, setup: false, qStep: 0, qAskSave: false,
+      consent: LS("promenu.consent") === "1", cloudWait: CLOUD && LS("promenu.consent") !== "1", cloudState: CLOUD ? "wait" : "none", consentDraft: false, setup: false, qStep: 0, qAskSave: false,
       splash: !(typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches), wipeAsk: false, recTab: "lib",
       comm: typeof window !== "undefined" && window.claude && typeof window.claude.use === "function" ? "loading" : "off",
       commDocs: [], commLive: false, commUid: null, commOwner: false, commCanWrite: null, commBusy: false, commErr: "", commOk: false, commReports: {}, reported: {}, pseudo: ""
@@ -2664,28 +2665,36 @@ class Component extends DCLogic {
   cloudLoad(ref) {
     this.cloudRef = ref;
     const t = setTimeout(() => { if (this.state.cloudWait) this.setState({ cloudWait: false }); }, 10000);
-    ref.get().then((snap) => {
-      clearTimeout(t);
+    let done = false, unsub = null;
+    const stop = () => { setTimeout(() => { try { if (unsub) unsub(); } catch (e) {} }, 0); };
+    const handle = (snap) => {
+      if (done) return;
       const cached = !!(snap.metadata && snap.metadata.fromCache);
+      if (!snap.exists && cached) return; // rien en cache ne veut pas dire rien d'enregistré : on attend la réponse du serveur
+      done = true; clearTimeout(t); stop();
       const d = snap.exists ? snap.data() : null;
       let keep = null;
       try { keep = d && typeof d.json === "string" ? JSON.parse(d.json) : null; } catch (e) { keep = null; }
       const at = d && typeof d.at === "number" ? d.at : 0;
       const localAt = Number(LS("promenu.at")) || 0;
       const S = this.state;
-      if (keep && typeof keep === "object" && (S.screen === "welcome" || (S.consent && at > localAt))) {
-        const patch = { consent: true, cloudWait: false };
+      const fresh = S.screen === "welcome" || (S.setup && !S.consent);
+      if (keep && typeof keep === "object" && (fresh || (S.consent && at > localAt))) {
+        const patch = { consent: true, consentDraft: true, cloudWait: false };
         KEEP.forEach((k) => { if (keep[k] !== undefined) patch[k] = keep[k]; });
-        if (S.screen === "welcome") Object.assign(patch, { screen: "menus", setup: false });
+        if (fresh) Object.assign(patch, { screen: "menus", setup: false, qStep: 0 });
         LS("promenu.ok", "1"); LS("promenu.consent", "1");
         this.cloudReady = true;
         this.setState(patch);
         return;
       }
-      if (snap.exists || !cached) this.cloudReady = true;
+      this.cloudReady = true;
       this.setState({ cloudWait: false });
-      if (this.cloudReady && S.consent) this.cloudSave();
-    }, () => { clearTimeout(t); this.setState({ cloudWait: false }); });
+      if (S.consent) this.cloudSave();
+    };
+    const fail = () => { if (done) return; done = true; clearTimeout(t); this.setState({ cloudWait: false }); };
+    try { unsub = ref.onSnapshot(handle, fail); }
+    catch (e) { ref.get().then(handle, fail); }
   }
   cloudSave() {
     if (!this.cloudRef || !this.cloudReady || !this.state.consent) return;
@@ -2715,12 +2724,12 @@ class Component extends DCLogic {
     const timer = setTimeout(() => { if (!this.state.commLive && this.state.comm === "loading") this.setState({ comm: "late" }); }, 10000);
     let db = null, user = null;
     try { db = await C.use("db"); user = await C.use("user"); } catch (e) {}
-    if (!db) { clearTimeout(timer); this.setState({ comm: "off", cloudWait: false }); return; }
+    if (!db) { clearTimeout(timer); this.setState({ comm: "off", cloudWait: false, cloudState: "off" }); return; }
     let uid = null, owner = false, canW = null;
     try { if (user) { uid = await user.id(); owner = !!(await user.isOwner()); canW = await user.can("data.write"); } } catch (e) {}
     this.db = db;
     this.setState({ commUid: uid || null, commOwner: owner, commCanWrite: canW === false ? false : canW });
-    if (uid) this.cloudLoad(db.doc("data/users/" + uid + "/foyer")); else this.setState({ cloudWait: false });
+    if (uid) { this.setState({ cloudState: "on" }); this.cloudLoad(db.doc("data/users/" + uid + "/foyer")); } else this.setState({ cloudWait: false, cloudState: "off" });
     try {
       this.unsubComm = db.collection("recettes").onSnapshot((snap) => {
         const live = !snap.metadata.fromCache;
@@ -3833,6 +3842,12 @@ class Component extends DCLogic {
       trackPriv: CLOUD
         ? "Ce sont des informations liées à la santé : elles ne sont gardées d’une visite à l’autre que si tu as accepté de garder tes infos, au même endroit que le reste (l’espace privé de ton compte Claude), et personne d’autre ne peut les lire."
         : "Ce sont des informations liées à la santé : elles restent sur ton téléphone, ne sont envoyées à personne, et ne sont gardées d’une visite à l’autre que si tu as accepté de garder tes infos sur cet appareil.",
+      saveStatus: !S.consent ? "⚠️ Rien n’est gardé : à la prochaine ouverture, tout sera à refaire. Coche la case pour garder tes infos."
+        : !CLOUD ? "✓ Gardé dans ce navigateur. Ouvre toujours Promenu de la même façon (même navigateur, ou l’icône sur l’écran d’accueil). En navigation privée ou depuis le lien d’une autre appli (Messenger, Claude…), le téléphone peut tout oublier."
+        : S.cloudState === "on" ? "✓ Gardé dans ton compte Claude : tu retrouves tout à chaque ouverture, même sur un autre appareil."
+        : S.cloudState === "wait" ? "⏳ Connexion à ton compte Claude…"
+        : "⚠️ Ici, ton compte Claude n’est pas joignable : tes infos sont gardées seulement tant que cette page reste ouverte.",
+      saveStatusStyle: "margin: 0 0 8px; padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 1.45; font-weight: 700; " + (S.consent && (!CLOUD || S.cloudState !== "off") ? "background: var(--brand-soft, var(--surface2)); color: var(--brand-text)" : "background: var(--danger-soft); color: var(--danger-ink)"),
       keepSub: CLOUD ? "Dans l’espace privé de ton compte Claude. Allergies et régime compris. Sans ça, tout est à refaire à chaque ouverture." : "Sur cet appareil. Allergies et régime compris. Rien n’est envoyé. Sans ça, tout est à refaire à chaque ouverture.",
       toggleConsentDraft: () => this.setState({ consentDraft: !S.consentDraft }),
       goPrivacy: () => this.setState({ screen: "privacy", privBack: S.screen }),
