@@ -18,7 +18,7 @@ background:repeating-linear-gradient(90deg,rgba(47,125,85,.42) 0 24px,transparen
 :root[data-theme=light] body{background:repeating-linear-gradient(90deg,rgba(47,125,85,.42) 0 24px,transparent 24px 48px),repeating-linear-gradient(0deg,rgba(47,125,85,.42) 0 24px,transparent 24px 48px),#A9CFB0}
 :root[data-theme=dark] body{background:repeating-linear-gradient(90deg,rgba(0,0,0,.32) 0 24px,transparent 24px 48px),repeating-linear-gradient(0deg,rgba(0,0,0,.32) 0 24px,transparent 24px 48px),#1F5B3C}
 #app>div{height:min(844px,calc(100dvh - 32px))!important;border-radius:40px;box-shadow:0 0 0 10px #24412F,0 30px 80px rgba(0,0,0,.28)}
-#app button:focus-visible,#app input:focus-visible,#app select:focus-visible,#app textarea:focus-visible{outline:3px solid #E04E39;outline-offset:2px}
+html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):not([type=radio]),#app select,#app textarea{font-size:16px!important}#app button:focus-visible,#app input:focus-visible,#app select:focus-visible,#app textarea:focus-visible{outline:3px solid #E04E39;outline-offset:2px}
 #app h1,#app h2{font-family:'Fraunces',Georgia,'Times New Roman',serif;font-variation-settings:"SOFT" 100,"WONK" 0}
 #app h1{font-weight:900!important;letter-spacing:-0.01em!important}
 #app h2{font-weight:800!important}
@@ -231,7 +231,8 @@ background:repeating-linear-gradient(90deg,rgba(47,125,85,.42) 0 24px,transparen
           <div style="display: flex; align-items: center; gap: 12px; background: var(--surface); border-radius: 16px; padding: 8px 12px 8px 8px; box-shadow: var(--shadow)">
             <span aria-hidden="true" style="width: 44px; height: 44px; flex: none; border-radius: 12px; background: var(--surface2); display: flex; align-items: center; justify-content: center; font-size: 22px">{{i.emo}}</span>
             <span style="flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0"><span style="font-size: 14px; font-weight: 700">{{i.name}}</span><span style="font-size: 13px; color: var(--muted)">{{i.qty}}</span></span>
-            <span style="{{i.tagStyle}}">{{i.tag}}</span>
+            <template data-if value="{{i.url}}"><a href="{{i.url}}" target="_blank" rel="noopener noreferrer" aria-label="{{i.urlAria}}" style="{{i.urlStyle}}"><span>{{i.tag}}</span><span style="font-size: 10px; font-weight: 700; text-decoration: underline">voir le dépliant ↗</span></a></template>
+            <template data-if value="{{i.noUrl}}"><span style="{{i.tagStyle}}">{{i.tag}}</span></template>
           </div>
         </template>
         <button type="button" onClick="{{toggleSeas}}" aria-expanded="{{showSeas}}" style="display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 14px; border-radius: 16px; border: 1px dashed var(--line); background: transparent; color: var(--ink); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer"><span>🧂 {{seasTitle}}</span><span style="color: var(--brand-text)">{{seasCta}}</span></button>
@@ -421,6 +422,7 @@ background:repeating-linear-gradient(90deg,rgba(47,125,85,.42) 0 24px,transparen
         <span style="display: flex; align-items: baseline; gap: 6px"><span style="font-size: 17px; font-weight: 800">{{p.nowTxt}}</span><s style="font-size: 12px; color: var(--muted)">{{p.oldTxt}}</s></span>
         <span style="font-size: 12px; color: var(--muted)">{{p.store}} · {{p.until}}</span>
         <span style="{{p.noteStyle}}">{{p.note}}</span>
+        <template data-if value="{{p.url}}"><a href="{{p.url}}" target="_blank" rel="noopener noreferrer" aria-label="{{p.urlAria}}" style="display: inline-flex; align-items: center; gap: 4px; min-height: 32px; align-self: flex-start; font-size: 12px; font-weight: 800; color: var(--brand-text); text-decoration: underline; text-underline-offset: 3px">Voir le dépliant ↗</a></template>
       </div>
     </template>
   </div>
@@ -488,6 +490,7 @@ background:repeating-linear-gradient(90deg,rgba(47,125,85,.42) 0 24px,transparen
               <template data-if value="{{l.hasCost}}">
                 <span style="font-size: 13px; font-weight: 700; color: var(--brand-text)">{{l.cost}}</span>
               </template>
+              <template data-if value="{{l.url}}"><a href="{{l.url}}" target="_blank" rel="noopener noreferrer" aria-label="{{l.urlAria}}" style="display: inline-flex; align-items: center; gap: 4px; min-height: 32px; align-self: flex-start; font-size: 12px; font-weight: 800; color: var(--brand-text); text-decoration: underline; text-underline-offset: 3px">Voir le dépliant ↗</a></template>
             </div>
           </template>
           <template data-if value="{{v.hasExtra}}">
@@ -521,6 +524,7 @@ background:repeating-linear-gradient(90deg,rgba(47,125,85,.42) 0 24px,transparen
             <span style="font-size: 12px; color: var(--muted)">{{fp.store}}</span>
             <template data-if value="{{fp.hasTags}}"><span style="font-size: 12px; color: var(--muted)">{{fp.tagsTxt}}</span></template>
             <template data-if value="{{fp.hasWhy}}"><span style="font-size: 12px; font-weight: 700; color: var(--warm-ink)">{{fp.why}}</span></template>
+            <template data-if value="{{fp.url}}"><a href="{{fp.url}}" target="_blank" rel="noopener noreferrer" aria-label="{{fp.urlAria}}" style="display: inline-flex; align-items: center; gap: 4px; min-height: 32px; align-self: flex-start; font-size: 12px; font-weight: 800; color: var(--brand-text); text-decoration: underline; text-underline-offset: 3px">Voir le dépliant ↗</a></template>
           </span>
         </div>
       </template>
@@ -678,10 +682,12 @@ background:repeating-linear-gradient(90deg,rgba(47,125,85,.42) 0 24px,transparen
             <button type="button" onClick="{{ch.toggle}}" aria-pressed="{{ch.on}}" style="{{ch.style}}">{{ch.label}}</button>
           </template>
         </div>
+        <input type="text" value="{{qa.other}}" onChange="{{qa.onOther}}" aria-label="{{qa.otherAria}}" placeholder="Autre allergie ? Ex. : kiwi, tomate" autocomplete="off" style="width: 100%; min-height: 46px; box-sizing: border-box; border: 2px dashed var(--line); border-radius: 14px; padding: 0 14px; background: var(--bg); color: var(--ink); font-family: inherit; font-size: 16px">
+        <template data-if value="{{qa.hasOtherNote}}"><span style="font-size: 12px; line-height: 1.45; font-weight: 600; color: var(--warm-ink)">{{qa.otherNote}}</span></template>
       </section>
     </template>
     <template data-if value="{{qLtpNote}}">
-      <p style="margin: 0; font-size: 13px; line-height: 1.45; font-weight: 600; color: var(--warm-ink); background: var(--warm-soft); border-radius: 14px; padding: 10px 12px">Allergie à la pêche (LTP) : les fruits et légumes les plus souvent en cause sont déjà exclus. Tu pourras affiner dans « Membres de la famille ».</p>
+      <p style="margin: 0; font-size: 13px; line-height: 1.45; font-weight: 600; color: var(--warm-ink); background: var(--warm-soft); border-radius: 14px; padding: 10px 12px">Allergie à la pêche (LTP, Pru p 3) : les fruits et légumes les plus souvent en cause sont déjà exclus. Tu pourras affiner dans « Membres de la famille ».</p>
     </template>
   </div>
   </template>
@@ -871,15 +877,19 @@ background:repeating-linear-gradient(90deg,rgba(47,125,85,.42) 0 24px,transparen
 
   <template data-if value="{{ptAlg}}">
     <div style="display: flex; flex-direction: column; gap: 12px">
-      <p style="margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted)">Les 14 allergènes officiels, plus <strong style="color: var(--ink)">l’allergie à la pêche (LTP)</strong>. Une recette qui en contient n’est jamais proposée à la famille.</p>
+      <p style="margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted)">Les 14 allergènes officiels, plus <strong style="color: var(--ink)">l’allergie à la pêche (LTP, Pru p 3)</strong>. Une recette qui en contient n’est jamais proposée à la famille.</p>
       <div style="display: flex; flex-wrap: wrap; gap: 8px">
         <template data-for list="{{ep.algs}}" as="a">
           <button type="button" onClick="{{a.toggle}}" aria-pressed="{{a.on}}" style="{{a.style}}">{{a.label}}</button>
         </template>
       </div>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700">Une autre allergie ?
+        <input type="text" value="{{ep.other}}" onChange="{{ep.onOther}}" aria-label="Autre allergie" placeholder="Autre allergie ? Ex. : kiwi, tomate" autocomplete="off" style="width: 100%; min-height: 46px; box-sizing: border-box; border: 2px dashed var(--line); border-radius: 14px; padding: 0 14px; background: var(--bg); color: var(--ink); font-family: inherit; font-size: 16px">
+        <template data-if value="{{ep.hasOtherNote}}"><span style="font-size: 12px; line-height: 1.45; font-weight: 600; color: var(--warm-ink)">{{ep.otherNote}}</span></template>
+      </label>
       <template data-if value="{{ep.ltpOn}}">
         <div style="background: var(--warm-soft); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
-          <span style="font-size: 15px; font-weight: 800; color: var(--warm-ink)">🍑 Allergie à la pêche (LTP) de {{ep.displayName}}</span>
+          <span style="font-size: 15px; font-weight: 800; color: var(--warm-ink)">🍑 Allergie à la pêche (LTP, Pru p 3) de {{ep.displayName}}</span>
           <p style="margin: 0; font-size: 12px; line-height: 1.45">La cuisson ne la détruit pas. Coche ce qu’il faut éviter ; ne décoche qu’avec l’accord de l’allergologue.</p>
           <span style="font-size: 12px; font-weight: 800; color: var(--warm-ink); margin-top: 4px">Souvent en cause (exclus)</span>
           <template data-for list="{{ep.ltpOften}}" as="lf">
@@ -1583,9 +1593,25 @@ const remo = (r) => R_EMO[r.id] || CAT_EMO[r.cat] || "🍽️";
 const ALLERGENS = [
   ["gluten", "Gluten"], ["crustaces", "Crustacés"], ["oeufs", "Œufs"], ["poisson", "Poisson"], ["arachide", "Arachides"],
   ["soja", "Soja"], ["lait", "Lait"], ["fruitscoque", "Fruits à coque"], ["celeri", "Céleri"], ["moutarde", "Moutarde"],
-  ["sesame", "Sésame"], ["sulfites", "Sulfites"], ["lupin", "Lupin"], ["mollusques", "Mollusques"], ["ltp", "Pêche (LTP)"]
+  ["sesame", "Sésame"], ["sulfites", "Sulfites"], ["lupin", "Lupin"], ["mollusques", "Mollusques"], ["ltp", "Pêche (LTP, Pru p 3)"]
 ];
 const ALG_LABEL = {}; ALLERGENS.forEach(([k, l]) => { ALG_LABEL[k] = l; });
+// « Autre allergie » écrite à la main : on cherche le mot dans le nom des ingrédients (sans accents, pluriel compris).
+const normTxt = (x) => " " + String(x || "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim() + " ";
+const termStem = (t) => { const w = normTxt(t).trim(); return w.length > 3 ? w.replace(/(s|x)$/, "") : w; };
+const otherTerms = (pr) => String(pr.other || "").split(/[,;\/\n+]+|\s+et\s+/i).map((t) => t.trim()).filter((t) => termStem(t).length >= 3);
+const txtHit = (txt, term) => normTxt(txt).includes(" " + termStem(term));
+const algKeys = (pr) => Object.keys(pr.alg).filter((a) => pr.alg[a]);
+const algNames = (pr) => algKeys(pr).map((a) => ALG_LABEL[a]).concat(otherTerms(pr));
+const hasAlg = (pr) => algNames(pr).length > 0;
+// Dépliants : la page qui rassemble les dépliants en cours et à venir de chaque magasin (promopromo.be).
+const FOLDER_URL = {
+  lidl: "https://www.promopromo.be/fr/lidl-folder", aldi: "https://www.promopromo.be/fr/aldi-folder",
+  delhaize: "https://www.promopromo.be/fr/delhaize-folder", colruyt: "https://www.promopromo.be/fr/colruyt-folder",
+  carrefour: "https://www.promopromo.be/fr/carrefour-market-folder", intermarche: "https://www.promopromo.be/fr/intermarche-folder",
+  spar: "https://www.promopromo.be/fr/spar-folder", okay: "https://www.promopromo.be/fr/okay-folder", alvo: "https://www.promopromo.be/fr/alvo-folder"
+};
+const folderOf = (store) => FOLDER_URL[store] || "";
 const LTP_OFTEN = Object.keys(ING).filter((k) => ING[k].ltp === "souvent");
 const LTP_SOME = Object.keys(ING).filter((k) => ING[k].ltp === "parfois");
 const TASTE_KEYS = ["hache", "champignons", "haricots", "chicons", "aubergine", "poulet", "dinde", "saumon", "cabillaud", "oeufs", "tofu", "lentilles", "poischiches", "brocoli", "epinards", "courgettes", "carottes", "tomates", "patate", "pdt", "quinoa", "riz", "pates", "skyr", "coco"];
@@ -1829,7 +1855,7 @@ const loadFoyer = () => {
   if (LS("promenu.consent") !== "1") return {};
   try { const o = JSON.parse(LS("promenu.foyer") || "{}") || {}; const out = {}; KEEP.forEach((k) => { if (o[k] !== undefined) out[k] = o[k]; }); return out; } catch (e) { return {}; }
 };
-const BLANK_PROFILE = (id) => ({ id, name: "", sex: "F", age: "", weight: "", height: "", job: "", sport: "", goal: "maintien", alg: {}, ltpEx: {}, likes: {} });
+const BLANK_PROFILE = (id) => ({ id, name: "", sex: "F", age: "", weight: "", height: "", job: "", sport: "", goal: "maintien", alg: {}, ltpEx: {}, likes: {}, other: "" });
 const DEMO_PROFILES = () => [
   { id: 1, name: "Nausica", sex: "F", age: "34", weight: "64", height: "168", job: "sedentaire", sport: "modere", goal: "perte", alg: { ltp: true }, ltpEx: ltpDefault(), likes: { saumon: 1, epinards: 1, courgettes: 1 } },
   { id: 2, name: "Pietro", sex: "H", age: "36", weight: "82", height: "180", job: "debout", sport: "modere", goal: "muscle", alg: {}, ltpEx: {}, likes: { poulet: 1, patate: 1, courgettes: -1 } }
@@ -1994,14 +2020,24 @@ class Component extends DCLogic {
       S.profiles.forEach((pr) => {
         ING[key].alg.forEach((a) => { if (pr.alg[a]) out.push({ who: nameOf(pr), what: ALG_LABEL[a] }); });
         if (pr.alg.ltp && pr.ltpEx[key]) out.push({ who: nameOf(pr), what: "allergie à la pêche (LTP)" });
+        otherTerms(pr).forEach((t) => { if (txtHit(ING[key].n, t)) out.push({ who: nameOf(pr), what: t }); });
       });
       return out;
     };
     const forbidden = (key) => whyForbidden(key).length > 0;
+    const otherNote = (pr) => {
+      const ts = otherTerms(pr); if (!ts.length) return "";
+      const ingNames = Object.keys(ING).map((k) => ING[k].n);
+      const hit = [], miss = [];
+      ts.forEach((t) => { const m = ingNames.filter((n) => txtHit(n, t)); if (m.length) hit.push(...m.filter((n) => !hit.includes(n))); else miss.push(t); });
+      return (hit.length ? "✓ Retiré des recettes : " + hit.join(", ") + ". " : "") +
+        (miss.length ? "« " + miss.join(" », « ") + " » : aucun ingrédient de nos recettes ne porte ce nom, Promenu ne peut pas le repérer seul. " : "") + "Vérifie toujours les étiquettes.";
+    };
+    const otherInput = (pr) => ({ other: pr.other || "", onOther: (e) => setProfile(pr.id, { other: e.target.value }), otherAria: "Autre allergie de " + nameOf(pr), otherNote: otherNote(pr), hasOtherNote: !!otherNote(pr) });
     const ltpWatch = (key) => S.profiles.filter((pr) => pr.alg.ltp && ING[key].ltp && !pr.ltpEx[key]).map(nameOf);
     const safeKeys = (keys) => keys.every((k) => !forbidden(k));
     const keysOf = (pairs) => pairs.map(([k]) => k);
-    const hasAllergies = S.profiles.some((pr) => Object.keys(pr.alg).some((a) => pr.alg[a]));
+    const hasAllergies = S.profiles.some((pr) => hasAlg(pr));
     const recipeOK = (r) => safeKeys(keysOf(r.ing)) && dietOK(S.diet === "flexi" ? "omni" : S.diet, keysOf(r.ing));
     const sauceFor = (r) => {
       const id = (r.sauces || []).find((sid) => { const ks = keysOf(SAUCES[sid].ing); return safeKeys(ks) && dietOK(S.diet === "flexi" ? "omni" : S.diet, ks.concat(keysOf(r.ing))); });
@@ -2084,8 +2120,8 @@ class Component extends DCLogic {
       };
     });
     const hiddenN = dinners.length - okDinners.length;
-    const allergySummary = S.profiles.filter((pr) => Object.keys(pr.alg).some((a) => pr.alg[a]))
-      .map((pr) => nameOf(pr) + " (" + Object.keys(pr.alg).filter((a) => pr.alg[a]).map((a) => ALG_LABEL[a]).join(", ") + ")").join(" · ");
+    const allergySummary = S.profiles.filter((pr) => hasAlg(pr))
+      .map((pr) => nameOf(pr) + " (" + algNames(pr).join(", ") + ")").join(" · ");
 
     // ---------- Fiche recette ----------
     const rr = allRecipes.concat(commRecipes).find((r) => r.id === S.recipeId) || picked[0] || RECIPES[0];
@@ -2093,10 +2129,10 @@ class Component extends DCLogic {
     const rKeys = Object.keys(rp.tot);
     const rUnsafe = rKeys.filter((k) => forbidden(k));
     const rWatch = rKeys.filter((k) => ltpWatch(k).length);
-    const algPeople = S.profiles.filter((pr) => Object.keys(pr.alg).some((a) => pr.alg[a]));
+    const algPeople = S.profiles.filter((pr) => hasAlg(pr));
     const safeLines = rUnsafe.length
       ? rUnsafe.map((k) => ({ t: "Contient " + ING[k].n.toLowerCase() + " : interdit pour " + whyForbidden(k).map((w) => w.who + " (" + w.what + ")").join(", ") + "." }))
-      : algPeople.map((pr) => ({ t: "✓ Aucun ingrédient interdit pour " + nameOf(pr) + " : " + Object.keys(pr.alg).filter((a) => pr.alg[a]).map((a) => ALG_LABEL[a]).join(", ") + "." }));
+      : algPeople.map((pr) => ({ t: "✓ Aucun ingrédient interdit pour " + nameOf(pr) + " : " + algNames(pr).join(", ") + "." }));
     const warnLines = rWatch.map((k) => ({ t: "À surveiller : " + ING[k].n.toLowerCase() + " est parfois en cause dans l’allergie LTP (non exclu pour " + ltpWatch(k).join(", ") + "). En cas de doute, demande à l’allergologue." }));
     const pkKeys = rKeys.filter((k) => ING[k].pk);
     const tips = [
@@ -2153,7 +2189,8 @@ class Component extends DCLogic {
       shares,
       ings: rKeys.filter((k) => ING[k].role !== "assais").map((k) => {
         const p = promoOf(k);
-        return { emo: EMO[k] || "🍽️", name: ING[k].n, qty: qtyTxt(k, rp.tot[k]), tag: p ? STORES.find((s) => s.id === p.store).name + " " + pctOf(p) : "hors promo", tagStyle: p ? PILL_PROMO : PILL_MUTED };
+        return { emo: EMO[k] || "🍽️", name: ING[k].n, qty: qtyTxt(k, rp.tot[k]), tag: p ? STORES.find((s) => s.id === p.store).name + " " + pctOf(p) : "hors promo", tagStyle: p ? PILL_PROMO : PILL_MUTED,
+          url: p ? folderOf(p.store) : "", urlStyle: PILL_PROMO + "; display: flex; flex-direction: column; align-items: center; gap: 1px; text-decoration: none; line-height: 1.2; padding-top: 5px; padding-bottom: 5px", noUrl: !p || !folderOf(p.store), urlAria: p ? "Voir le dépliant " + STORES.find((s) => s.id === p.store).name + " (nouvel onglet)" : "" };
       }),
       seas: rKeys.filter((k) => ING[k].role === "assais").map((k) => ({ emo: EMO[k] || "🧂", name: ING[k].n, qty: qtyTxt(k, rp.tot[k]), kcal: fmtNum(ING[k].k * factorOf(k, rp.tot[k])) + " kcal" })),
       steps: rr.steps.concat(rp.sauce ? ["Sauce : " + rp.sauce.how] : []).map((t, i) => ({ n: i + 1, t }))
@@ -2245,7 +2282,7 @@ class Component extends DCLogic {
     const qNamesFill = (list) => list.map((p, i) => (p.name.trim() ? p : Object.assign({}, p, { name: i ? "Personne " + (i + 1) : "Moi" })));
     const goStep = (n) => this.setState({ qStep: n });
     const qFinish = () => this.setState({ screen: "menus", setup: false, qStep: 0, profiles: qNamesFill(S.profiles), excluded: [] });
-    const qAlgPeople = S.profiles.filter((p) => Object.keys(p.alg).some((a) => p.alg[a]));
+    const qAlgPeople = S.profiles.filter((p) => hasAlg(p));
     const qAnyAlg = qAlgPeople.length > 0;
     const qNum = qi;
     const qVals = {
@@ -2271,7 +2308,7 @@ class Component extends DCLogic {
         const sub = { omni: "Toutes les recettes", flexi: "Viande ou poisson 2 fois par semaine max", pesco: "Poisson oui, viande non", vege: "Ni viande ni poisson", vegan: "Aucun produit animal", halal: "Sans porc ni alcool, viande certifiée", kasher: "Sans porc ni fruits de mer, viande certifiée" }[id];
         return { label: label.replace(/^\S+ /, ""), sub, img, on, pick: () => this.setState({ diet: id }),
           style: (on ? stickOn(i) : stickOff()) + "text-align: left; border-radius: 18px; padding: 8px 8px 12px; display: flex; flex-direction: column; gap: 4px" }; }),
-      qAlgs: S.profiles.map((p, pi) => ({ name: (p.name.trim() || (pi ? "Personne " + (pi + 1) : "Toi")),
+      qAlgs: S.profiles.map((p, pi) => Object.assign(otherInput(p), { name: (p.name.trim() || (pi ? "Personne " + (pi + 1) : "Toi")),
         chips: ALLERGENS.map(([a, l], ai) => { const on = !!p.alg[a];
           return { label: (on ? "✓ " : "") + l, on,
             toggle: () => setProfile(p.id, Object.assign({ alg: Object.assign({}, p.alg, { [a]: !on }) }, a === "ltp" && !on && !Object.keys(p.ltpEx).length ? { ltpEx: ltpDefault() } : {})),
@@ -2282,7 +2319,7 @@ class Component extends DCLogic {
         { k: "Magasins", v: STORES.filter((x) => S.stores[x.id]).map((x) => x.name).join(", ") },
         { k: "À table", v: S.profiles.length + (S.profiles.length > 1 ? " personnes : " : " personne : ") + qNamesFill(S.profiles).map((p) => p.name.trim()).join(", ") },
         { k: "Régime", v: (DIETS.find((d) => d[0] === S.diet) || DIETS[0])[1].replace(/^\S+ /, "") },
-        { k: "Allergies", v: qAnyAlg ? qNamesFill(S.profiles).filter((p) => Object.keys(p.alg).some((a) => p.alg[a])).map((p) => p.name.trim() + " : " + Object.keys(p.alg).filter((a) => p.alg[a]).map((a) => ALG_LABEL[a]).join(", ")).join(" · ") : "Aucune" }
+        { k: "Allergies", v: qAnyAlg ? qNamesFill(S.profiles).filter((p) => hasAlg(p)).map((p) => p.name.trim() + " : " + algNames(p).join(", ")).join(" · ") : "Aucune" }
       ],
       qConfetti: ["st-tomato", "st-leaf", "st-lemon", "st-carrot", "st-strawberry", "st-pear", "st-tomato", "st-leaf"].map((k, i) => ({ img: PHOTO[k],
         style: "position: absolute; top: 0; left: " + (2 + i * 12) + "%; width: 46px; height: 46px; object-fit: contain; --r: " + (i % 2 ? 220 : -200) + "deg; animation-delay: " + (i * 0.12).toFixed(2) + "s" })),
@@ -2421,6 +2458,7 @@ class Component extends DCLogic {
       onGoal: (e) => setProfile(pr.id, { goal: e.target.value }),
       id: pr.id, initial: (pr.name.trim() || "?").charAt(0).toUpperCase(),
       remove: () => { const rest = S.profiles.filter((p) => p.id !== pr.id); this.setState({ profiles: rest, editId: rest[0].id }); },
+      ...otherInput(pr),
       algs: ALLERGENS.map(([a, label]) => {
         const on = !!pr.alg[a];
         return { label: (on ? "✓ " : "") + label, on, style: on ? CHIP_ALG : CHIP_OFF,
@@ -2443,7 +2481,7 @@ class Component extends DCLogic {
       dinnerTxt: need ? "Dîner visé : " + fmtNum(need.dk) + " kcal · " + need.dp + " g de protéines" : "En attendant : portion standard"
     }));
     const memberSummary = profNeeds.map(({ pr, need }) => {
-      const algs = Object.keys(pr.alg).filter((a) => pr.alg[a]).map((a) => ALG_LABEL[a]);
+      const algs = algNames(pr);
       const likeN = Object.keys(pr.likes).filter((k) => pr.likes[k] === 1).length, hateN = Object.keys(pr.likes).filter((k) => pr.likes[k] === -1).length;
       return {
         name: nameOf(pr),
@@ -2479,6 +2517,7 @@ class Component extends DCLogic {
         const bad = forbidden(p.key);
         return {
           emo: EMO[p.key] || "🛒", img: ICON[p.key] || "", noImg: !ICON[p.key], name: p.name, store: STORES.find((s) => s.id === p.store).name, pct: pctOf(p), nowTxt: eur(p.now), oldTxt: p.old ? eur(p.old) : "",
+          url: folderOf(p.store), urlAria: "Voir le dépliant " + STORES.find((s) => s.id === p.store).name + " (nouvel onglet)",
           app: isAppPromo(p), until: isUpcoming(p, now) ? "du " + p.until.replace(" → ", " au ") : (isLive(p, now) ? "jusqu’au " : "expirée le ") + p.until.split("→").pop().trim(),
           used: !!usedIds[p.id], bad, note: bad ? "⛔ Allergie dans la famille" : usedIds[p.id] ? "✓ Dans tes menus" : later(p) ? "📅 À venir, pas encore dans tes menus" : "",
           noteStyle: bad ? "font-size: 11px; font-weight: 700; color: var(--danger-ink)" : "font-size: 11px; font-weight: 700; color: var(--brand-text)",
@@ -2496,7 +2535,7 @@ class Component extends DCLogic {
     const hhForb = DIET_FORB[S.diet] || [];
     const hhCert = S.diet === "halal" || S.diet === "kasher";
     const fGroups = [];
-    S.profiles.forEach((pr) => fGroups.push({ label: nameOf(pr), n: 1, forb: hhForb.concat(Object.keys(pr.alg).filter((a) => pr.alg[a])), cert: hhCert, kosher: S.diet === "kasher" }));
+    S.profiles.forEach((pr) => fGroups.push({ label: nameOf(pr), n: 1, forb: hhForb.concat(algKeys(pr)), other: otherTerms(pr), cert: hhCert, kosher: S.diet === "kasher" }));
     if (S.others) fGroups.push({ label: S.others + (S.others > 1 ? " autres convives de la famille" : " autre convive de la famille"), n: S.others, forb: hhForb, cert: hhCert, kosher: S.diet === "kasher" });
     FETE_PREFS.forEach(([id, , one, many, forb, cert, kosher]) => { const n = prefN(id); if (n) fGroups.push({ label: n + (n > 1 ? " invités " + many : " invité " + one), n, forb, cert: !!cert, kosher: !!kosher, guest: true }); });
     const restN = Math.max(0, S.feteGuests - prefSum);
@@ -2507,7 +2546,7 @@ class Component extends DCLogic {
       return !p.end || p.end.getTime() >= feteD.getTime() - FAM[p.f].ahead * 864e5;
     };
     // Invité halal / kasher : pas de viande de supermarché (non certifiée) → il reçoit un autre plat.
-    const okFor = (tags, g) => !tags.some((t) => g.forb.includes(t)) && !(g.kosher && tags.includes("viande") && tags.includes("lait")) && !(g.cert && g.guest && tags.includes("viande"));
+    const okFor = (tags, g, txt) => !(txt && g.other && g.other.some((w) => txtHit(txt, w))) && !tags.some((t) => g.forb.includes(t)) && !(g.kosher && tags.includes("viande") && tags.includes("lait")) && !(g.cert && g.guest && tags.includes("viande"));
     const dTags = (d) => d.need.reduce((t, [f]) => t.concat(FAM[f].t), d.t.slice());
     const unitP = (p) => (p.per === "kg" ? p.now / 1000 : p.per === "100g" ? p.now / 100 : p.w ? p.now / p.w : Infinity);
     const needCert = (f, gs) => FAM[f].t.includes("viande") && gs.some((g) => g.cert);
@@ -2521,7 +2560,7 @@ class Component extends DCLogic {
     const pickFP = (f, gs, total) => {
       if (needCert(f, gs)) return null;
       const t = total || 1000;
-      return FP.filter((p) => p.f === f && fpOK(p) && gs.every((g) => okFor(FAM[f].t.concat(p.t), g)))
+      return FP.filter((p) => p.f === f && fpOK(p) && gs.every((g) => okFor(FAM[f].t.concat(p.t), g, FAM[f].n + " " + p.n)))
         .map((p) => ({ p, c: costFor(p, t).cost })).sort((a, b) => (a.c == null) - (b.c == null) || a.c - b.c || unitP(a.p) - unitP(b.p)).map((x) => x.p)[0] || null;
     };
     const fQty = (x, u) => (u === "pcs" ? Math.ceil(x) + " pièces" : x >= 1000 ? (x / 1000).toFixed(1).replace(".", ",") + (u === "ml" ? " l" : " kg") : Math.round(x) + (u === "ml" ? " ml" : " g"));
@@ -2529,10 +2568,10 @@ class Component extends DCLogic {
     const fDates = (p) => (isUpcoming(p, now) ? "du " + p.until.replace(" → ", " au ") : "jusqu’au " + p.until.split("→").pop().trim());
     let feteTotal = 0; let feteLines = 0;
     const feteCourses = FETE_COURSES.map(([c, title]) => {
-      const opts = FETE_DISHES.filter((d) => d.c === c).map((d, i) => ({ d, i, tags: dTags(d) }));
+      const opts = FETE_DISHES.filter((d) => d.c === c).map((d, i) => ({ d, i, tags: dTags(d), txt: d.n + " " + d.extra + " " + d.need.map(([f]) => FAM[f].n).join(" ") }));
       let left = fGroups.slice(); const variants = []; let swapN = 0;
       const rank = (list) => list.map((o) => {
-        const gs = left.filter((g) => okFor(o.tags, g)); const cov = gs.reduce((t, g) => t + g.n, 0);
+        const gs = left.filter((g) => okFor(o.tags, g, o.txt)); const cov = gs.reduce((t, g) => t + g.n, 0);
         const promo = o.d.need.length && o.d.need.every(([f]) => pickFP(f, gs)) ? 1 : 0;
         // Un plat avec ses produits en promo passe avant un plat sans promo, sauf s'il laisse trop de monde de côté.
         return Object.assign({ gs, cov, promo, score: cov * (promo ? 1 : 0.6) }, o);
@@ -2549,7 +2588,7 @@ class Component extends DCLogic {
         const lines = o.d.need.map(([f, q]) => {
           const fam = FAM[f]; const total = q * persons; const p = pickFP(f, o.gs, total);
           if (!p) {
-            return { title: fam.e + " " + fam.n + " · " + fQty(total, fam.u), sub: needCert(f, o.gs) ? "À acheter certifié halal ou kasher (boucherie) : les promos viande des supermarchés ne le sont pas." : "Pas de promo relevée pour cette date dans tes magasins.", cost: "", hasCost: false };
+            return { title: fam.e + " " + fam.n + " · " + fQty(total, fam.u), sub: needCert(f, o.gs) ? "À acheter certifié halal ou kasher (boucherie) : les promos viande des supermarchés ne le sont pas." : "Pas de promo relevée pour cette date dans tes magasins.", cost: "", hasCost: false, url: "" };
           }
           const cf = costFor(p, total); const cost = cf.cost; const q2 = cf.q2.replace(/ \(prix[^)]*\)/, "");
           if (cost != null) { feteTotal += cost; feteLines++; }
@@ -2558,7 +2597,8 @@ class Component extends DCLogic {
           const to = p.end && p.end < feteD ? p.end : feteD;
           return {
             title: fam.e + " " + p.n, sub: st + " · " + eur(p.now) + fPer(p) + (p.old ? " au lieu de " + eur(p.old) : "") + " · à acheter entre le " + fdm(from) + " et le " + fdm(to) + (p.cond ? " · " + p.cond : ""),
-            cost: "Il faut " + fQty(total, fam.u) + (cost != null ? " → " + q2 + " ≈ " + eur(cost) : " → nombre de paquets à voir en magasin"), hasCost: true
+            cost: "Il faut " + fQty(total, fam.u) + (cost != null ? " → " + q2 + " ≈ " + eur(cost) : " → nombre de paquets à voir en magasin"), hasCost: true,
+            url: folderOf(p.s), urlAria: "Voir le dépliant " + st + " (nouvel onglet)"
           };
         });
         const allIn = o.gs.length === fGroups.length;
@@ -2578,6 +2618,7 @@ class Component extends DCLogic {
       return {
         emo: FAM[p.f].e, img: ICON["f:" + p.f] || "", noImg: !ICON["f:" + p.f], name: p.n, nowTxt: eur(p.now) + fPer(p), oldTxt: p.old ? eur(p.old) : "", pct: pctOf(p),
         store: STORES.find((s) => s.id === p.s).name + " · " + fDates(p) + (p.cond ? " · " + p.cond : ""),
+        url: folderOf(p.s), urlAria: "Voir le dépliant " + STORES.find((s) => s.id === p.s).name + " (nouvel onglet)",
         why, hasWhy: !ok, tagsTxt: tags.length ? "Contient : " + tags.map((t) => TAG_LABEL[t] || t).join(", ") : "", hasTags: tags.length > 0,
         rowStyle: "display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--line)" + (ok ? "" : "; opacity: 0.55")
       };
@@ -2661,7 +2702,7 @@ class Component extends DCLogic {
       memberSummary, goProfiles: go("profiles"), goStart: go("start"),
       nutri: S.nutri, toggleNutri: () => this.setState({ nutri: !S.nutri }),
       profiles, canRemoveProfile: S.profiles.length > 1,
-      addProfile: () => this.setState({ profiles: S.profiles.concat([{ id: S.nextId, name: "", sex: "F", age: "", weight: "", height: "", job: "", sport: "", goal: "maintien", alg: {}, ltpEx: {}, likes: {} }]), nextId: S.nextId + 1, editId: S.nextId, screen: "profiles", ptab: "alg" }),
+      addProfile: () => this.setState({ profiles: S.profiles.concat([{ id: S.nextId, name: "", sex: "F", age: "", weight: "", height: "", job: "", sport: "", goal: "maintien", alg: {}, ltpEx: {}, likes: {}, other: "" }]), nextId: S.nextId + 1, editId: S.nextId, screen: "profiles", ptab: "alg" }),
       othersTxt: S.others + (S.others > 1 ? " autres convives" : " autre convive"),
       othersMinus: () => this.setState({ others: Math.max(0, S.others - 1) }),
       othersPlus: () => this.setState({ others: Math.min(6, S.others + 1) }),
@@ -2713,7 +2754,7 @@ class Component extends DCLogic {
       week, tn, hasTonight: picked.length > 0, tonightLabel: dIdx === 0 ? "Ce soir" : "Au menu " + DAYS[dIdx].toLowerCase(),
       hasTop: !!tpm, topStore: tpm ? STORES.find((s) => s.id === tpm.store).name : "", topTitle: tpm ? pctOf(tpm) + " · " + tpm.name : "", topEmo: tpm ? EMO[tpm.key] || "🛒" : "",
       goPromos: go("promos"), goStartTab: go("start"),
-      allergyShort: allergySummary ? "Allergies respectées · " + S.profiles.filter((pr) => Object.keys(pr.alg).some((a) => pr.alg[a])).map(nameOf).join(", ") : "",
+      allergyShort: allergySummary ? "Allergies respectées · " + S.profiles.filter((pr) => hasAlg(pr)).map(nameOf).join(", ") : "",
       rvImg: photoOf(rr), rvKcal: kcalOf(rp), rvDiet: dietTag(rKeys), rvCat: CAT_LABEL[rr.cat] + (rr.custom ? " · ma recette" : ""),
       rtabs: SEGS([["ing", "Ingrédients"], ["port", "Portions"], ["steps", "Étapes"]], S.rtab, (id) => this.setState({ rtab: id })),
       tabIng: S.rtab === "ing", tabPort: S.rtab === "port", tabSteps: S.rtab === "steps",
