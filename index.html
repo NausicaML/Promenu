@@ -1150,7 +1150,7 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
     <p style="margin: 0; font-size: 14px; color: var(--danger-ink)">Choisis au moins un magasin.</p>
   </template>
   <button type="button" onClick="{{generate}}" disabled="{{noStore}}" style="{{generateStyle}}">Voir mes menus de la semaine</button>
-  <p style="margin: 0; text-align: center; font-size: 12px; color: var(--muted)">Version du 13/12/2026 · 22 h</p>
+  <p style="margin: 0; text-align: center; font-size: 12px; color: var(--muted)">Version du 13/12/2026 · 22 h 45</p>
 </div>
 </template>
 
@@ -1756,7 +1756,7 @@ const DC = (() => {
     const c = new Comp(props);
     let queued = false, cbs = [], prevProps = props, prevState = c.state, mounted = false;
     let idx = 0; const stack = [c.state.screen];
-    const setHist = (push) => { const st = { dc: idx, s: stack[idx] }; try { history[push ? "pushState" : "replaceState"](st, "", "#" + stack[idx]); } catch (e) {} };
+    const setHist = (push) => { const st = { dc: idx, s: stack[idx] }; try { history[push ? "pushState" : "replaceState"](st, "", stack[idx] === "welcome" || stack[idx] === "quiz" ? location.pathname + location.search : "#" + stack[idx]); } catch (e) {} };
     setHist(false);
     backTo = (screen) => { if (idx > 0 && stack[idx - 1] === screen) { history.back(); return true; } return false; };
     const app = {
@@ -2638,7 +2638,7 @@ class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.state = {
-      screen: LS("promenu.ok") ? (props.start || "start") : "welcome", back: "menus",
+      screen: LS("promenu.ok") ? (props.start === "welcome" || props.start === "quiz" ? "menus" : props.start || "start") : "welcome", back: "menus",
       stores: DEMO_STORES(),
       diet: "omni", batch: !!props.batch, nutri: !!props.nutri, others: 0,
       profiles: DEMO_PROFILES(),
