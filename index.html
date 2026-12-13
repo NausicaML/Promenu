@@ -743,13 +743,14 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
   </section>
   <section style="background: var(--surface); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px">
     <h2 style="margin: 0; font-size: 16px; font-weight: 800">🔒 Tes données</h2>
-    <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted)">Les allergies sont des données de santé, et un régime halal ou kasher peut révéler une religion : le RGPD les protège particulièrement. Promenu s’en sert uniquement pour choisir les recettes. Elles restent sur cet appareil : elles ne sont envoyées à personne et ne servent jamais à la publicité.</p>
+    <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted)">Les allergies sont des données de santé, et un régime halal ou kasher peut révéler une religion : le RGPD les protège particulièrement. {{whereWelcome}}</p>
     <label style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer; font-size: 14px; line-height: 1.45">
       <input type="checkbox" checked="{{consentDraft}}" onChange="{{toggleConsentDraft}}" style="width: 24px; height: 24px; flex: none; accent-color: var(--brand); margin: 0">
-      <span>J’accepte que Promenu garde les infos de ma famille, allergies et régime compris, sur cet appareil. <span style="color: var(--muted)">Facultatif : sans ton accord, rien n’est gardé quand tu fermes l’appli. Tu peux changer d’avis dans « Membres de la famille ».</span></span>
+      <span>{{consentLabel}} <span style="color: var(--muted)">Facultatif : sans ton accord, rien n’est gardé quand tu fermes l’appli. Tu peux changer d’avis dans « Membres de la famille ».</span></span>
     </label>
     <button type="button" onClick="{{goPrivacy}}" style="align-self: flex-start; min-height: 44px; border: 0; background: none; padding: 0; color: var(--brand-text); font-family: inherit; font-size: 14px; font-weight: 700; text-decoration: underline; cursor: pointer">Lire la politique de confidentialité</button>
   </section>
+  <template data-if value="{{cloudWait}}"><p role="status" style="margin: 0; font-size: 14px; font-weight: 700; color: var(--muted); text-align: center">⏳ Je regarde si tu as déjà des réglages enregistrés…</p></template>
   <button type="button" onClick="{{startSetup}}" style="{{btnMain}}">Présenter ma famille</button>
   <button type="button" onClick="{{startDemo}}" style="min-height: 54px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer">Voir l’exemple (Nausica et Pietro)</button>
 </div>
@@ -932,11 +933,11 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
   <template data-if value="{{qIsSave}}">
   <div class="qin" style="display: flex; flex-direction: column; gap: 14px">
     <span style="font-size: 13px; font-weight: 700; color: var(--muted)">{{qNumTxt}}</span>
-    <h1 style="margin: 0; font-size: 34px; line-height: 1.08; font-weight: 800">On garde tout ça sur ton téléphone ?</h1>
+    <h1 style="margin: 0; font-size: 34px; line-height: 1.08; font-weight: 800">On garde tout ça pour la prochaine fois ?</h1>
     <p style="margin: 0; font-size: 15px; line-height: 1.5; color: var(--muted)">Sinon, rien n’est gardé : il faudra tout recommencer à chaque fois que tu ouvres l’appli.</p>
     <section style="background: var(--surface); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px">
       <span style="font-size: 15px; font-weight: 800">🔒 Tes réponses restent chez toi</span>
-      <span style="font-size: 13px; line-height: 1.5; color: var(--muted)">Les allergies sont des données de santé, et un régime halal ou kasher peut révéler une religion. Promenu les garde uniquement sur ce téléphone, ne les envoie à personne et s’en sert seulement pour choisir les recettes. Tu peux tout effacer quand tu veux dans « Membres de la famille ».</span>
+      <span style="font-size: 13px; line-height: 1.5; color: var(--muted)">{{whereQuiz}}</span>
       <button type="button" onClick="{{goPrivacy}}" style="align-self: flex-start; min-height: 40px; border: 0; background: none; padding: 0; color: var(--brand-text); font-family: inherit; font-size: 14px; font-weight: 800; text-decoration: underline; cursor: pointer">Lire la politique de confidentialité</button>
     </section>
     <button type="button" onClick="{{qSaveYes}}" style="{{btnMain}}">Oui, garde mes réponses</button>
@@ -993,11 +994,11 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
   </section>
   <section style="background: var(--surface); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px">
     <h2 style="margin: 0; font-size: 16px; font-weight: 800">Où sont-elles ?</h2>
-    <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted)">Sur cet appareil uniquement, et seulement si tu as donné ton accord. Elles ne sont envoyées à aucun serveur. Les promos viennent des dépliants publics des magasins : rien ne part de ton téléphone vers eux.</p>
+    <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted)">{{wherePriv}}</p>
   </section>
   <section style="background: var(--surface); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px">
     <h2 style="margin: 0; font-size: 16px; font-weight: 800">Combien de temps ?</h2>
-    <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted)">Jusqu’à ce que tu les effaces (« Effacer toutes mes données » dans Membres de la famille) ou que tu retires ton accord : elles sont alors supprimées de l’appareil.</p>
+    <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted)">Jusqu’à ce que tu les effaces (« Effacer toutes mes données » dans Membres de la famille) ou que tu retires ton accord : {{whenPriv}}</p>
   </section>
   <section style="background: var(--surface); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px">
     <h2 style="margin: 0; font-size: 16px; font-weight: 800">Espace communautaire</h2>
@@ -1005,7 +1006,7 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
   </section>
   <section style="background: var(--surface); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px">
     <h2 style="margin: 0; font-size: 16px; font-weight: 800">Suivi des calories</h2>
-    <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted)">Cette option est désactivée au départ : c’est toi qui l’actives. Ton journal (ce que tu manges, ton sport) et ton profil (âge, poids, taille) servent seulement à calculer tes calories. Ce sont des informations liées à la santé : elles restent sur ton téléphone, ne sont envoyées à personne, et ne sont gardées d’une visite à l’autre que si tu as accepté de garder tes infos sur cet appareil. Le journal garde les 60 derniers jours. Tu peux l’effacer à tout moment dans « Mon suivi », ou désactiver l’option.</p>
+    <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted)">Cette option est désactivée au départ : c’est toi qui l’actives. Ton journal (ce que tu manges, ton sport) et ton profil (âge, poids, taille) servent seulement à calculer tes calories. {{trackPriv}} Le journal garde les 60 derniers jours. Tu peux l’effacer à tout moment dans « Mon suivi », ou désactiver l’option.</p>
   </section>
   <section style="background: var(--surface); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px">
     <h2 style="margin: 0; font-size: 16px; font-weight: 800">Scan de codes-barres</h2>
@@ -1129,14 +1130,14 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
   </section>
   <section style="background: var(--surface); border-radius: 22px; padding: 4px 16px 12px; box-shadow: var(--shadow); display: flex; flex-direction: column">
     <label style="display: flex; align-items: center; gap: 12px; min-height: 64px; cursor: pointer">
-      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">🔒 Garder les infos de ma famille sur cet appareil</span><span style="font-size: 12px; color: var(--muted)">Allergies et régime compris. Rien n’est envoyé.</span></span>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">🔒 Garder les infos de ma famille</span><span style="font-size: 12px; color: var(--muted)">{{keepSub}}</span></span>
       <input type="checkbox" checked="{{consent}}" onChange="{{toggleConsent}}" style="width: 24px; height: 24px; flex: none; accent-color: var(--brand); margin: 0">
     </label>
     <button type="button" onClick="{{goPrivacy}}" style="text-align: left; min-height: 48px; border: 0; border-top: 1px solid var(--line); background: none; padding: 0; color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">Politique de confidentialité ›</button>
     <button type="button" onClick="{{askWipe}}" style="text-align: left; min-height: 48px; border: 0; border-top: 1px solid var(--line); background: none; padding: 0; color: var(--danger-ink); font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">Effacer toutes mes données</button>
     <template data-if value="{{wipeAsk}}">
       <div style="display: flex; flex-direction: column; gap: 10px; background: var(--danger-soft); border-radius: 14px; padding: 12px">
-        <p style="margin: 0; font-size: 13px; line-height: 1.45; font-weight: 700; color: var(--danger-ink)">Tout effacer : famille, allergies, recettes et réglages de cet appareil, et retirer tes recettes partagées dans la communauté ?</p>
+        <p style="margin: 0; font-size: 13px; line-height: 1.45; font-weight: 700; color: var(--danger-ink)">Tout effacer : famille, allergies, recettes et réglages gardés, et retirer tes recettes partagées dans la communauté ?</p>
         <div style="display: flex; gap: 8px">
           <button type="button" onClick="{{doWipe}}" style="flex: 1; min-height: 44px; border-radius: 999px; border: 0; background: var(--danger-ink); color: #fff; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Oui, tout effacer</button>
           <button type="button" onClick="{{cancelWipe}}" style="flex: 1; min-height: 44px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Annuler</button>
@@ -1586,11 +1587,11 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
     <span role="status" style="font-size: 13px; font-weight: 700; color: var(--brand-text)">{{sportCalc}}</span>
     <span style="font-size: 12px; line-height: 1.45; color: var(--muted)">Ton activité habituelle est déjà dans ton objectif : ajoute ici le sport fait en plus ce jour-là.</span>
   </section>
-  <p style="margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted)">Ce sont des estimations : les calories viennent de nos fiches d’aliments, d’Open Food Facts ou de ce que tu écris, et le sport d’un calcul moyen selon ton poids. Ce n’est pas un avis médical. Ton journal reste sur ce téléphone (60 derniers jours).</p>
+  <p style="margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted)">Ce sont des estimations : les calories viennent de nos fiches d’aliments, d’Open Food Facts ou de ce que tu écris, et le sport d’un calcul moyen selon ton poids. Ce n’est pas un avis médical. Ton journal garde les 60 derniers jours.</p>
   <button type="button" onClick="{{askTrackWipe}}" style="align-self: flex-start; min-height: 44px; border: 0; background: none; padding: 0; color: var(--danger-ink); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Effacer mon journal</button>
   <template data-if value="{{trackWipeAsk}}">
     <div style="display: flex; gap: 8px; align-items: center; background: var(--danger-soft); border-radius: 14px; padding: 10px 12px">
-      <span style="flex: 1; font-size: 13px; font-weight: 700; color: var(--danger-ink)">Effacer tout le journal de ce téléphone ?</span>
+      <span style="flex: 1; font-size: 13px; font-weight: 700; color: var(--danger-ink)">Effacer tout le journal ?</span>
       <button type="button" onClick="{{doTrackWipe}}" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--danger-ink); color: #fff; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer">Effacer</button>
     </div>
   </template>
@@ -1747,7 +1748,7 @@ const DC = (() => {
     const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
     const h = (location.hash || "").slice(1);
     if (screens.indexOf(h) >= 0) props.start = h;
-    else if (store("promenu.vu")) props.start = "menus";
+    else props.start = "menus"; // sans écran demandé, on rouvre sur l'accueil (les nouveaux venus voient d'abord la bienvenue)
     const theme = () => { const t = document.documentElement.getAttribute("data-theme"); return t === "dark" || t === "light" ? t : "auto"; };
     props.theme = theme();
     const root = kidsOf(tplEl.content);
@@ -2610,6 +2611,9 @@ const liveOpen = async (o) => {
 // ---------- Données personnelles : gardées seulement sur l'appareil, avec l'accord de la personne ----------
 const LS = (k, v) => { try { if (v === undefined) return window.localStorage.getItem(k); if (v === null) window.localStorage.removeItem(k); else window.localStorage.setItem(k, v); } catch (e) {} return null; };
 const KEEP = ["stores", "diet", "batch", "nutri", "others", "profiles", "nextId", "custom", "theme", "noSauce", "feteGuests", "fetePrefs", "feteDate", "batchDay", "batchTime", "remindOn", "remindWhen", "remindTime", "shopOn", "shopDay", "shopTime", "pseudo", "perso", "favs", "buys", "favAlert", "favSeen", "feteChoice", "weekStart", "mealsN", "weekPins", "weekPinsFor", "saved", "track", "trackMe", "journal"];
+// Dans Claude, l'aperçu ne garantit pas le stockage du navigateur : avec l'accord de la personne, on garde aussi ses réglages
+// dans l'espace privé de son compte (data/users/<id>/foyer), que personne d'autre ne peut lire.
+const CLOUD = typeof window !== "undefined" && !!window.claude && typeof window.claude.use === "function";
 const loadFoyer = () => {
   if (LS("promenu.consent") !== "1") return {};
   try { const o = JSON.parse(LS("promenu.foyer") || "{}") || {}; const out = {}; KEEP.forEach((k) => { if (o[k] !== undefined) out[k] = o[k]; }); return out; } catch (e) { return {}; }
@@ -2642,7 +2646,7 @@ class Component extends DCLogic {
       feteOn: feteDefault(), feteGuests: 4, fetePrefs: {}, feteDate: "24/12", feteAlt: {}, feteCat: "all", feteChoice: {}, feteOpen: "",
       weekStart: 0, mealsN: 5, weekPins: {}, weekPinsFor: "", weekEdit: false, pickSlot: -1, saved: {}, track: false, trackMe: null, journal: {}, trackDay: 0, trackPend: null, trackSearch: false, foodQ: "", sportType: "marche", sportMin: "30", trackMeal: "", trackWipe: false, perso: [], persoDraft: "", favs: {}, buys: {}, favAlert: true, favSeen: "", scanFor: "", scanBusy: false, scanMsg: "", scanErr: false, scanCode: "", prodEdit: "", mineDel: "",
       showExpired: false, batchDay: 6, batchTime: "10:00", remindOn: true, remindWhen: "same", remindTime: "09:00", shopOn: true, shopDay: 5, shopTime: "10:00",
-      consent: LS("promenu.consent") === "1", consentDraft: false, setup: false, qStep: 0, qAskSave: false,
+      consent: LS("promenu.consent") === "1", cloudWait: CLOUD && LS("promenu.consent") !== "1", consentDraft: false, setup: false, qStep: 0, qAskSave: false,
       splash: !(typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches), wipeAsk: false, recTab: "lib",
       comm: typeof window !== "undefined" && window.claude && typeof window.claude.use === "function" ? "loading" : "off",
       commDocs: [], commLive: false, commUid: null, commOwner: false, commCanWrite: null, commBusy: false, commErr: "", commOk: false, commReports: {}, reported: {}, pseudo: ""
@@ -2653,6 +2657,57 @@ class Component extends DCLogic {
     if (!this.state.consent) return;
     const o = {}; KEEP.forEach((k) => { o[k] = this.state[k]; });
     LS("promenu.foyer", JSON.stringify(o));
+    LS("promenu.at", String(Date.now()));
+    if (!this.persistAsked) { this.persistAsked = true; try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {} }
+    this.cloudSave();
+  }
+  cloudLoad(ref) {
+    this.cloudRef = ref;
+    const t = setTimeout(() => { if (this.state.cloudWait) this.setState({ cloudWait: false }); }, 10000);
+    ref.get().then((snap) => {
+      clearTimeout(t);
+      const cached = !!(snap.metadata && snap.metadata.fromCache);
+      const d = snap.exists ? snap.data() : null;
+      let keep = null;
+      try { keep = d && typeof d.json === "string" ? JSON.parse(d.json) : null; } catch (e) { keep = null; }
+      const at = d && typeof d.at === "number" ? d.at : 0;
+      const localAt = Number(LS("promenu.at")) || 0;
+      const S = this.state;
+      if (keep && typeof keep === "object" && (S.screen === "welcome" || (S.consent && at > localAt))) {
+        const patch = { consent: true, cloudWait: false };
+        KEEP.forEach((k) => { if (keep[k] !== undefined) patch[k] = keep[k]; });
+        if (S.screen === "welcome") Object.assign(patch, { screen: "menus", setup: false });
+        LS("promenu.ok", "1"); LS("promenu.consent", "1");
+        this.cloudReady = true;
+        this.setState(patch);
+        return;
+      }
+      if (snap.exists || !cached) this.cloudReady = true;
+      this.setState({ cloudWait: false });
+      if (this.cloudReady && S.consent) this.cloudSave();
+    }, () => { clearTimeout(t); this.setState({ cloudWait: false }); });
+  }
+  cloudSave() {
+    if (!this.cloudRef || !this.cloudReady || !this.state.consent) return;
+    clearTimeout(this.cloudT);
+    this.cloudT = setTimeout(() => this.cloudFlush(), 1200);
+  }
+  cloudFlush() {
+    this.cloudT = null;
+    if (!this.cloudRef || !this.state.consent) return;
+    if (this.cloudBusy) { this.cloudAgain = true; return; }
+    const o = {}; KEEP.forEach((k) => { o[k] = this.state[k]; });
+    this.cloudBusy = true;
+    this.cloudRef.set({ v: 1, at: Date.now(), json: JSON.stringify(o) }).catch(() => {}).then(() => {
+      this.cloudBusy = false;
+      if (this.cloudAgain) { this.cloudAgain = false; this.cloudFlush(); }
+    });
+  }
+  cloudDrop() {
+    clearTimeout(this.cloudT); this.cloudT = null; this.cloudAgain = false;
+    const ref = this.cloudRef; if (!ref) return;
+    const go = () => ref.delete().catch(() => {});
+    if (this.cloudBusy) setTimeout(go, 1500); else go();
   }
   async initComm() {
     const C = typeof window !== "undefined" ? window.claude : null;
@@ -2660,11 +2715,12 @@ class Component extends DCLogic {
     const timer = setTimeout(() => { if (!this.state.commLive && this.state.comm === "loading") this.setState({ comm: "late" }); }, 10000);
     let db = null, user = null;
     try { db = await C.use("db"); user = await C.use("user"); } catch (e) {}
-    if (!db) { clearTimeout(timer); this.setState({ comm: "off" }); return; }
+    if (!db) { clearTimeout(timer); this.setState({ comm: "off", cloudWait: false }); return; }
     let uid = null, owner = false, canW = null;
     try { if (user) { uid = await user.id(); owner = !!(await user.isOwner()); canW = await user.can("data.write"); } } catch (e) {}
     this.db = db;
     this.setState({ commUid: uid || null, commOwner: owner, commCanWrite: canW === false ? false : canW });
+    if (uid) this.cloudLoad(db.doc("data/users/" + uid + "/foyer")); else this.setState({ cloudWait: false });
     try {
       this.unsubComm = db.collection("recettes").onSnapshot((snap) => {
         const live = !snap.metadata.fromCache;
@@ -2698,7 +2754,8 @@ class Component extends DCLogic {
     })).then(() => this.setState({ reported: Object.assign({}, this.state.reported, { [t.uid + "/" + t.rid]: true }) }), (e) => { this.commQ = null; this.setState({ commErr: commErrTxt(e) }); });
   }
   wipeAll() {
-    ["promenu.foyer", "promenu.consent", "promenu.ok", "promenu.vu", "promenu.fetes"].forEach((k) => LS(k, null));
+    ["promenu.foyer", "promenu.consent", "promenu.ok", "promenu.vu", "promenu.fetes", "promenu.at"].forEach((k) => LS(k, null));
+    this.cloudDrop();
     const db = this.db, uid = this.state.commUid;
     if (db && uid) this.commQueue(() => db.doc("recettes/" + uid).delete().catch(() => {}).then(() => db.doc("signalements/" + uid).delete().catch(() => {})));
     this.setState({
@@ -2755,6 +2812,8 @@ class Component extends DCLogic {
   }
   componentDidMount() {
     this.initComm();
+    this.onHide = () => { if (document.visibilityState === "hidden" && this.cloudT) { clearTimeout(this.cloudT); this.cloudFlush(); } };
+    try { document.addEventListener("visibilitychange", this.onHide); window.addEventListener("pagehide", this.onHide); } catch (e) {}
     if (this.state.splash) this.splashT = setTimeout(() => this.setState({ splash: false }), 2050);
     try {
       this.mq = window.matchMedia("(prefers-color-scheme: dark)");
@@ -2765,6 +2824,7 @@ class Component extends DCLogic {
   }
   componentWillUnmount() {
     liveClose();
+    try { document.removeEventListener("visibilitychange", this.onHide); window.removeEventListener("pagehide", this.onHide); } catch (e) {}
     try { this.mq.removeEventListener("change", this.onMq); } catch (e) {}
     try { if (this.unsubComm) this.unsubComm(); if (this.unsubRep) this.unsubRep(); } catch (e) {}
   }
@@ -3235,7 +3295,7 @@ class Component extends DCLogic {
         { k: "Goûts", v: (() => { const a = S.profiles.reduce((t, p) => t + Object.keys(p.likes).filter((k) => p.likes[k] === 1).length, 0), b = S.profiles.reduce((t, p) => t + Object.keys(p.likes).filter((k) => p.likes[k] === -1).length, 0);
           return a || b ? [a ? a + " ❤️" : "", b ? b + " 👎" : ""].filter(Boolean).join(" · ") : "Pas encore renseignés"; })() },
         { k: "Options", v: [S.batch ? "Batch cooking" : "", S.nutri ? "Calories adaptées" : ""].filter(Boolean).join(", ") || "Aucune" },
-        { k: "Sauvegarde", v: S.consent ? "🔒 Gardé sur ce téléphone" : "Rien n’est gardé : tu recommenceras à la prochaine ouverture" }
+        { k: "Sauvegarde", v: S.consent ? (CLOUD ? "🔒 Gardé dans ton compte Claude (privé)" : "🔒 Gardé sur ce téléphone") : "Rien n’est gardé : tu recommenceras à la prochaine ouverture" }
       ],
       qConfetti: ["st-tomato", "st-leaf", "st-lemon", "st-carrot", "st-strawberry", "st-pear", "st-tomato", "st-leaf"].map((k, i) => ({ img: PHOTO[k],
         style: "position: absolute; top: 0; left: " + (2 + i * 12) + "%; width: 46px; height: 46px; object-fit: contain; --r: " + (i % 2 ? 220 : -200) + "deg; animation-delay: " + (i * 0.12).toFixed(2) + "s" })),
@@ -3756,7 +3816,24 @@ class Component extends DCLogic {
       welcomeImg: PHOTO.accueil,
       ...qVals, ...scanVals, ...weekVals, ...trackVals,
       isWelcome: S.screen === "welcome", isPrivacy: S.screen === "privacy", setup: !!S.setup, showNav: S.screen !== "welcome" && !S.setup,
-      consent: !!S.consent, consentDraft: !!S.consentDraft, btnMain: BTN_MAIN,
+      consent: !!S.consent, consentDraft: !!S.consentDraft, btnMain: BTN_MAIN, cloudWait: !!S.cloudWait && S.screen === "welcome",
+      whereWelcome: CLOUD
+        ? "Promenu s’en sert uniquement pour choisir les recettes. Si tu acceptes, elles sont gardées dans l’espace privé de ton compte Claude : personne d’autre ne peut les lire, et elles ne servent jamais à la publicité."
+        : "Promenu s’en sert uniquement pour choisir les recettes. Elles restent sur cet appareil : elles ne sont envoyées à personne et ne servent jamais à la publicité.",
+      consentLabel: CLOUD
+        ? "J’accepte que Promenu garde les infos de ma famille, allergies et régime compris, dans l’espace privé de mon compte Claude, pour les retrouver à chaque ouverture."
+        : "J’accepte que Promenu garde les infos de ma famille, allergies et régime compris, sur cet appareil.",
+      whereQuiz: CLOUD
+        ? "Les allergies sont des données de santé, et un régime halal ou kasher peut révéler une religion. Promenu les garde dans l’espace privé de ton compte Claude (personne d’autre ne peut les lire) et s’en sert seulement pour choisir les recettes. Tu peux tout effacer quand tu veux dans « Membres de la famille »."
+        : "Les allergies sont des données de santé, et un régime halal ou kasher peut révéler une religion. Promenu les garde uniquement sur ce téléphone, ne les envoie à personne et s’en sert seulement pour choisir les recettes. Tu peux tout effacer quand tu veux dans « Membres de la famille ».",
+      wherePriv: CLOUD
+        ? "Seulement si tu as donné ton accord : dans l’espace privé de ton compte Claude, hébergé par Anthropic (l’entreprise qui fait Claude), pour que tu les retrouves à chaque ouverture, et aussi sur l’appareil quand il le permet. Les autres personnes qui utilisent Promenu ne peuvent pas les lire. Les promos viennent des dépliants publics des magasins : rien ne part de ton téléphone vers eux."
+        : "Sur cet appareil uniquement, et seulement si tu as donné ton accord. Elles ne sont envoyées à aucun serveur. Les promos viennent des dépliants publics des magasins : rien ne part de ton téléphone vers eux.",
+      whenPriv: CLOUD ? "elles sont alors supprimées de l’appareil et de ton compte Claude." : "elles sont alors supprimées de l’appareil.",
+      trackPriv: CLOUD
+        ? "Ce sont des informations liées à la santé : elles ne sont gardées d’une visite à l’autre que si tu as accepté de garder tes infos, au même endroit que le reste (l’espace privé de ton compte Claude), et personne d’autre ne peut les lire."
+        : "Ce sont des informations liées à la santé : elles restent sur ton téléphone, ne sont envoyées à personne, et ne sont gardées d’une visite à l’autre que si tu as accepté de garder tes infos sur cet appareil.",
+      keepSub: CLOUD ? "Dans l’espace privé de ton compte Claude. Allergies et régime compris. Sans ça, tout est à refaire à chaque ouverture." : "Sur cet appareil. Allergies et régime compris. Rien n’est envoyé. Sans ça, tout est à refaire à chaque ouverture.",
       toggleConsentDraft: () => this.setState({ consentDraft: !S.consentDraft }),
       goPrivacy: () => this.setState({ screen: "privacy", privBack: S.screen }),
       privacyBack: back(S.privBack || "start"),
@@ -3766,7 +3843,7 @@ class Component extends DCLogic {
       toggleConsent: () => {
         const on = !S.consent;
         LS("promenu.consent", on ? "1" : null);
-        if (!on) LS("promenu.foyer", null);
+        if (!on) { LS("promenu.foyer", null); LS("promenu.at", null); this.cloudDrop(); }
         this.setState({ consent: on }, () => this.saveFoyer());
       },
       wipeAsk: !!S.wipeAsk, askWipe: () => this.setState({ wipeAsk: true }), cancelWipe: () => this.setState({ wipeAsk: false }), doWipe: () => this.wipeAll(),
