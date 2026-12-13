@@ -72,6 +72,18 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
     </div>
     <button type="button" onClick="{{goStartTab}}" aria-label="Membres de la famille" style="width: 44px; height: 44px; flex: none; border-radius: 22px; border: 0; background: var(--brand-soft); color: var(--brand-text); font-family: inherit; font-size: 17px; font-weight: 800; cursor: pointer">{{initial}}</button>
   </div>
+  <button type="button" onClick="{{goList}}" aria-label="{{monthAria}}" style="flex: none; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 16px; border-radius: 20px; border: 0; background: var(--brand-soft); color: var(--brand-text); font-family: inherit; text-align: left; cursor: pointer">
+    <span aria-hidden="true" style="font-size: 28px">💰</span>
+    <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 12px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase">{{monthLabel}}</span><span style="font-size: 12px; font-weight: 600; line-height: 1.35; color: var(--ink)">{{monthSub}}</span></span>
+    <span style="flex: none; font-size: 26px; font-weight: 800; letter-spacing: -0.02em">{{monthSavedTxt}}</span>
+  </button>
+  <template data-if value="{{trackOn}}">
+    <button type="button" onClick="{{goTrack}}" style="flex: none; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 16px; border-radius: 20px; border: 0; background: var(--surface); box-shadow: var(--shadow); color: inherit; font-family: inherit; text-align: left; cursor: pointer">
+      <span aria-hidden="true" style="font-size: 26px">📊</span>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0"><span style="font-size: 15px; font-weight: 800">{{trackHomeTitle}}</span><span style="font-size: 12px; color: var(--muted)">{{trackHomeSub}}</span><span aria-hidden="true" style="display: block; height: 6px; border-radius: 999px; background: var(--surface2); overflow: hidden"><span style="{{trackHomeBar}}"></span></span></span>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+    </button>
+  </template>
   <h1 style="margin: 0; font-size: 28px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em">Tes dîners de la semaine, <span style="color: var(--brand-text)">sains et malins</span></h1>
   <template data-if value="{{favAlertOn}}">
     <div role="status" style="background: var(--promo-bg); color: var(--promo-ink); border-radius: 20px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
@@ -143,7 +155,10 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
   </button>
 
   <div style="display: flex; flex-direction: column; gap: 10px">
-    <h2 style="margin: 0; font-size: 19px; font-weight: 800">La semaine</h2>
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+      <h2 style="margin: 0; font-size: 19px; font-weight: 800">{{weekTitle}}</h2>
+      <button type="button" onClick="{{toggleWeekEdit}}" aria-expanded="{{weekEdit}}" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--brand-text); font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer">{{weekEditCta}}</button>
+    </div>
     <div style="flex: none; display: flex; gap: 12px; overflow-x: auto; margin: 0 -18px; padding: 2px 18px 8px">
       <template data-for list="{{week}}" as="w">
         <div style="{{w.cardStyle}}">
@@ -161,6 +176,30 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
         </div>
       </template>
     </div>
+    <template data-if value="{{weekEdit}}">
+      <section style="background: var(--surface); border-radius: 22px; padding: 4px 14px 14px; box-shadow: var(--shadow); display: flex; flex-direction: column">
+        <template data-for list="{{weekRows}}" as="wr">
+          <div style="display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line)">
+            <div style="display: flex; align-items: center; gap: 8px">
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted)">{{wr.day}}</span><span style="font-size: 15px; font-weight: 700; line-height: 1.3">{{wr.name}}</span></span>
+              <button type="button" onClick="{{wr.swap}}" aria-label="{{wr.swapAria}}" style="width: 44px; height: 44px; flex: none; border-radius: 22px; border: 1px solid var(--line); background: var(--surface2); color: var(--ink); font-family: inherit; font-size: 18px; cursor: pointer">🔄</button>
+              <button type="button" onClick="{{wr.togglePick}}" aria-expanded="{{wr.open}}" style="{{wr.pickStyle}}">✍️ Choisir</button>
+            </div>
+            <template data-if value="{{wr.open}}">
+              <div style="display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow-y: auto; background: var(--surface2); border-radius: 14px; padding: 8px">
+                <template data-for list="{{wr.choices}}" as="wc">
+                  <button type="button" onClick="{{wc.pick}}" aria-pressed="{{wc.on}}" style="{{wc.style}}"><span style="font-size: 14px; font-weight: 800">{{wc.name}}</span><span style="font-size: 12px; color: var(--muted)">{{wc.sub}}</span></button>
+                </template>
+              </div>
+            </template>
+          </div>
+        </template>
+        <p style="margin: 10px 0 0; font-size: 12px; line-height: 1.45; color: var(--muted)">🔄 une autre idée pour ce jour · ✍️ choisis toi-même, tes recettes comprises. Les autres jours ne bougent pas et ta liste de courses suit.</p>
+        <template data-if value="{{weekHasPins}}">
+          <button type="button" onClick="{{resetWeek}}" style="align-self: flex-start; margin-top: 8px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px dashed var(--brand-text); background: none; color: var(--brand-text); font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer">✨ Revenir aux propositions de Promenu</button>
+        </template>
+      </section>
+    </template>
   </div>
 
   <template data-if value="{{hasTop}}">
@@ -639,7 +678,7 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
       </template>
     </div>
     <div style="display: flex; flex-direction: column; gap: 8px">
-      <label style="{{scanBtnStyle}}">📷 Scanner un code-barres<input type="file" accept="image/*" capture="environment" onChange="{{scanFileList}}" style="position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none"></label>
+      <div style="display: flex; gap: 8px"><button type="button" onClick="{{scanLiveList}}" style="{{scanLiveStyle}}">📷 Scanner en direct</button><label style="{{scanPhotoStyle}}">🖼️ Photo<input type="file" accept="image/*" aria-label="Lire le code-barres sur une photo" onChange="{{scanFileList}}" style="position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none"></label></div>
       <form onSubmit="{{scanSubmitList}}" style="display: flex; gap: 8px">
         <input type="text" inputmode="numeric" autocomplete="off" value="{{scanCode}}" onChange="{{onScanCode}}" placeholder="ou tape les chiffres sous le code" aria-label="Chiffres du code-barres" style="flex: 1; min-width: 0; min-height: 46px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; background: var(--surface); color: var(--ink); font-family: inherit; font-size: 16px">
         <button type="submit" style="min-height: 46px; padding: 0 16px; border-radius: 12px; border: 0; background: var(--brand); color: var(--brand-ink); font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">Chercher</button>
@@ -833,6 +872,21 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
         <span aria-hidden="true" style="font-size: 22px; font-weight: 900">{{qo.mark}}</span>
       </button>
     </template>
+    <div style="background: var(--surface); border-radius: 22px; padding: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px">
+      <span style="font-size: 17px; font-weight: 800">🗓️ Ta semaine</span>
+      <span style="font-size: 13px; font-weight: 700; color: var(--muted)">Elle commence le</span>
+      <div role="group" aria-label="Premier jour de la semaine" style="display: flex; justify-content: space-between">
+        <template data-for list="{{startDays}}" as="sd">
+          <button type="button" onClick="{{sd.pick}}" aria-label="{{sd.full}}" aria-pressed="{{sd.on}}" style="{{sd.style}}">{{sd.short}}</button>
+        </template>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">Repas à préparer</span><span style="font-size: 12px; color: var(--muted)">{{mealsHelp}}</span></span>
+        <button type="button" aria-label="Un repas de moins" onClick="{{mealsMinus}}" style="{{stepBtn}}">−</button>
+        <span aria-live="polite" style="min-width: 24px; text-align: center; font-size: 18px; font-weight: 800">{{mealsN}}</span>
+        <button type="button" aria-label="Un repas de plus" onClick="{{mealsPlus}}" style="{{stepBtn}}">+</button>
+      </div>
+    </div>
   </div>
   </template>
   <template data-if value="{{qIsBody}}">
@@ -943,8 +997,12 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
     <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted)">Si tu partages une recette, elle est publiée avec le pseudo que tu choisis et devient visible par les personnes qui ont accès à Promenu. Rien d’autre n’est partagé : ni ta famille, ni tes allergies, ni ton régime. Tu peux retirer tes recettes à tout moment. Une recette signalée est vérifiée par l’éditeur, qui peut la retirer.</p>
   </section>
   <section style="background: var(--surface); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font-size: 16px; font-weight: 800">Suivi des calories</h2>
+    <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted)">Cette option est désactivée au départ : c’est toi qui l’actives. Ton journal (ce que tu manges, ton sport) et ton profil (âge, poids, taille) servent seulement à calculer tes calories. Ce sont des informations liées à la santé : elles restent sur ton téléphone, ne sont envoyées à personne, et ne sont gardées d’une visite à l’autre que si tu as accepté de garder tes infos sur cet appareil. Le journal garde les 60 derniers jours. Tu peux l’effacer à tout moment dans « Mon suivi », ou désactiver l’option.</p>
+  </section>
+  <section style="background: var(--surface); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px">
     <h2 style="margin: 0; font-size: 16px; font-weight: 800">Scan de codes-barres</h2>
-    <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted)">La photo du code-barres est lue sur ton téléphone et n’est envoyée nulle part. Seuls les chiffres du code sont envoyés à Open Food Facts (base de données libre de produits alimentaires) pour retrouver le nom et les allergènes du produit ; Open Food Facts reçoit aussi ton adresse IP, comme tout site visité. Rien d’autre n’est envoyé : ni ta famille, ni tes allergies.</p>
+    <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted)">L’image de la caméra (scan en direct) ou la photo du code-barres est lue sur ton téléphone et n’est envoyée nulle part ni gardée. Seuls les chiffres du code sont envoyés à Open Food Facts (base de données libre de produits alimentaires) pour retrouver le nom et les allergènes du produit ; Open Food Facts reçoit aussi ton adresse IP, comme tout site visité. Rien d’autre n’est envoyé : ni ta famille, ni tes allergies.</p>
     <h2 style="margin: 0; font-size: 16px; font-weight: 800">Tes droits</h2>
     <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted)">Tu peux consulter, corriger et effacer tes données et retirer ton accord à tout moment, directement dans l’appli. Pour l’espace communautaire, écris à l’éditeur. Tu peux aussi introduire une plainte auprès de l’Autorité de protection des données (autoriteprotectiondonnees.be).</p>
   </section>
@@ -982,6 +1040,40 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
       <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">🎄 Onglet Fêtes</span><span style="font-size: 12px; color: var(--muted)">Menu de fête, invités et promos de fête. À décocher après les fêtes.</span></span>
       <input type="checkbox" checked="{{feteOn}}" onChange="{{toggleFete}}" style="width: 24px; height: 24px; accent-color: var(--brand); margin: 0">
     </label>
+  </section>
+  <section style="background: var(--surface); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font-size: 16px; font-weight: 800">🗓️ Ma semaine de repas</h2>
+    <span style="font-size: 13px; font-weight: 700; color: var(--muted)">Ma semaine commence le</span>
+    <div role="group" aria-label="Premier jour de la semaine" style="display: flex; justify-content: space-between">
+      <template data-for list="{{startDays}}" as="sd">
+        <button type="button" onClick="{{sd.pick}}" aria-label="{{sd.full}}" aria-pressed="{{sd.on}}" style="{{sd.style}}">{{sd.short}}</button>
+      </template>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px">
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">Repas à préparer</span><span style="font-size: 12px; color: var(--muted)">{{mealsHelp}}</span></span>
+      <button type="button" aria-label="Un repas de moins" onClick="{{mealsMinus}}" style="{{stepBtn}}">−</button>
+      <span aria-live="polite" style="min-width: 24px; text-align: center; font-size: 18px; font-weight: 800">{{mealsN}}</span>
+      <button type="button" aria-label="Un repas de plus" onClick="{{mealsPlus}}" style="{{stepBtn}}">+</button>
+    </div>
+  </section>
+  <section style="background: var(--surface); border-radius: 22px; padding: 4px 16px 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px">
+    <label style="display: flex; align-items: center; gap: 12px; min-height: 64px; cursor: pointer">
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">📊 Mon suivi calories</span><span style="font-size: 12px; color: var(--muted)">Option perso, désactivée au départ : ce que tu manges, ton sport, ce qu’il te reste. Seulement pour toi, pas pour la famille.</span></span>
+      <input type="checkbox" checked="{{trackOn}}" onChange="{{toggleTrack}}" style="width: 24px; height: 24px; flex: none; accent-color: var(--brand); margin: 0">
+    </label>
+    <template data-if value="{{trackOn}}">
+      <span style="font-size: 13px; font-weight: 700; color: var(--muted)">C’est moi :</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <template data-for list="{{trackWhoChips}}" as="tw">
+          <button type="button" onClick="{{tw.pick}}" aria-pressed="{{tw.on}}" style="{{tw.style}}">{{tw.label}}</button>
+        </template>
+      </div>
+      <template data-if value="{{trackNoNeed}}">
+        <p style="margin: 0; font-size: 13px; line-height: 1.45; font-weight: 600; background: var(--warm-soft); color: var(--warm-ink); border-radius: 12px; padding: 10px 12px">{{trackNoNeedTxt}}</p>
+        <button type="button" onClick="{{trackEditMe}}" style="align-self: flex-start; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface2); color: var(--ink); font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer">Compléter mon profil</button>
+      </template>
+      <button type="button" onClick="{{goTrack}}" style="min-height: 50px; border-radius: 14px; border: 0; background: var(--brand); color: var(--brand-ink); font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer">Ouvrir mon journal du jour</button>
+    </template>
   </section>
   <section style="background: var(--surface); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px">
     <h2 style="margin: 0; font-size: 16px; font-weight: 800">Régime</h2>
@@ -1312,7 +1404,7 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
       <span style="font-size: 14px; font-weight: 800">Produits du commerce</span>
       <p style="margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); font-size: 12px">Un produit emballé (sauce, pâte, biscuits…) ? Prends son code-barres en photo : Promenu lit ses allergènes quand sa fiche est disponible. Sinon, écris son nom et coche ses allergènes.</p>
       <div style="display: flex; flex-direction: column; gap: 8px">
-      <label style="{{scanBtnStyle}}">📷 Scanner un code-barres<input type="file" accept="image/*" capture="environment" onChange="{{scanFileDraft}}" style="position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none"></label>
+      <div style="display: flex; gap: 8px"><button type="button" onClick="{{scanLiveDraft}}" style="{{scanLiveStyle}}">📷 Scanner en direct</button><label style="{{scanPhotoStyle}}">🖼️ Photo<input type="file" accept="image/*" aria-label="Lire le code-barres sur une photo" onChange="{{scanFileDraft}}" style="position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none"></label></div>
       <form onSubmit="{{scanSubmitDraft}}" style="display: flex; gap: 8px">
         <input type="text" inputmode="numeric" autocomplete="off" value="{{scanCode}}" onChange="{{onScanCode}}" placeholder="ou tape les chiffres sous le code" aria-label="Chiffres du code-barres" style="flex: 1; min-width: 0; min-height: 46px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; background: var(--surface); color: var(--ink); font-family: inherit; font-size: 16px">
         <button type="submit" style="min-height: 46px; padding: 0 16px; border-radius: 12px; border: 0; background: var(--brand); color: var(--brand-ink); font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">Chercher</button>
@@ -1350,6 +1442,130 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
     <textarea value="{{draft.steps}}" onChange="{{onDraftSteps}}" rows="4" placeholder="Faire revenir l’oignon…" style="box-sizing: border-box; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--surface); color: var(--ink); font-family: inherit; font-size: 14px; line-height: 1.45; resize: vertical"></textarea>
   </label>
   <button type="button" onClick="{{saveDraft}}" disabled="{{cantSave}}" style="{{saveStyle}}">Enregistrer ma recette</button>
+</div>
+</template>
+
+<template data-if value="{{isTrack}}">
+<div style="flex: 1; overflow-y: auto; padding: 14px 18px 28px; display: flex; flex-direction: column; gap: 14px">
+  <button type="button" onClick="{{trackBack}}" style="align-self: flex-start; display: flex; align-items: center; gap: 4px; min-height: 44px; border: 0; background: none; padding: 0; color: var(--brand-text); font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">‹ Retour</button>
+  <div style="display: flex; flex-direction: column; gap: 4px">
+    <h1 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.02em">Mon suivi</h1>
+    <span style="font-size: 13px; color: var(--muted)">{{trackWhoTxt}}</span>
+  </div>
+  <div role="group" aria-label="Choisir le jour" style="display: flex; align-items: center; gap: 8px">
+    <button type="button" onClick="{{trackPrev}}" aria-label="Jour précédent" style="width: 44px; height: 44px; flex: none; border-radius: 22px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-family: inherit; font-size: 22px; font-weight: 700; cursor: pointer">‹</button>
+    <span aria-live="polite" style="flex: 1; text-align: center; font-size: 16px; font-weight: 800">{{trackDayTxt}}</span>
+    <button type="button" onClick="{{trackNext}}" aria-label="Jour suivant" disabled="{{trackIsToday}}" style="{{trackNextStyle}}">›</button>
+  </div>
+  <section style="background: var(--brand); color: var(--brand-ink); border-radius: 24px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+      <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; font-weight: 700">🎯 Objectif</span><span style="font-size: 20px; font-weight: 800">{{tGoal}}</span></span>
+      <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; font-weight: 700">🍽️ Mangé</span><span style="font-size: 20px; font-weight: 800">{{tEaten}}</span></span>
+      <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; font-weight: 700">🏃 Sport</span><span style="font-size: 20px; font-weight: 800">{{tSport}}</span></span>
+    </div>
+    <span aria-hidden="true" style="display: block; height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.3); overflow: hidden"><span style="{{tBar}}"></span></span>
+    <span style="font-size: 22px; font-weight: 800">{{tLeftTxt}}</span>
+    <template data-if value="{{tNote}}"><span style="font-size: 12px; line-height: 1.4; opacity: 0.9">{{tNote}}</span></template>
+  </section>
+  <template data-if value="{{trackNoNeed}}">
+    <p style="margin: 0; font-size: 13px; line-height: 1.45; font-weight: 600; background: var(--warm-soft); color: var(--warm-ink); border-radius: 14px; padding: 10px 12px">{{trackNoNeedTxt}}</p>
+    <button type="button" onClick="{{trackEditMe}}" style="align-self: flex-start; min-height: 46px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); color: var(--ink); font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">Compléter mon profil</button>
+  </template>
+  <section style="background: var(--surface); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font-size: 16px; font-weight: 800">🍽️ Ce que j’ai mangé</h2>
+    <template data-if value="{{trackHasDinner}}">
+      <label style="display: flex; align-items: center; gap: 12px; min-height: 52px; background: var(--brand-soft); border-radius: 14px; padding: 8px 12px; cursor: pointer">
+        <input type="checkbox" checked="{{trackDinnerOn}}" onChange="{{toggleTrackDinner}}" style="width: 22px; height: 22px; flex: none; accent-color: var(--brand); margin: 0">
+        <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 14px; font-weight: 800">{{trackDinnerTxt}}</span><span style="font-size: 12px; color: var(--brand-text)">{{trackDinnerK}}</span></span>
+      </label>
+    </template>
+    <template data-for list="{{trackFoods}}" as="tf">
+      <div style="display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding-top: 8px">
+        <span aria-hidden="true" style="font-size: 20px">{{tf.emo}}</span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700">{{tf.name}}</span><span style="font-size: 12px; color: var(--muted)">{{tf.label}} {{tf.q}}</span></span>
+        <span style="flex: none; font-size: 13px; font-weight: 800">{{tf.kcal}}</span>
+        <button type="button" onClick="{{tf.remove}}" aria-label="{{tf.aria}}" style="width: 44px; height: 44px; flex: none; border-radius: 12px; border: 0; background: var(--surface2); color: var(--muted); font-family: inherit; font-size: 16px; cursor: pointer">✕</button>
+      </div>
+    </template>
+    <template data-if value="{{trackFoodEmpty}}"><p style="margin: 0; font-size: 13px; color: var(--muted)">Rien de noté pour ce jour.</p></template>
+    <span style="font-size: 13px; font-weight: 700; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px">Ajouter un aliment</span>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px">
+      <template data-for list="{{trackMeals}}" as="tm">
+        <button type="button" onClick="{{tm.pick}}" aria-pressed="{{tm.on}}" style="{{tm.style}}">{{tm.label}}</button>
+      </template>
+    </div>
+    <div style="display: flex; gap: 8px"><button type="button" onClick="{{scanLiveTrack}}" style="{{scanLiveStyle}}">📷 Scanner en direct</button><label style="{{scanPhotoStyle}}">🖼️ Photo<input type="file" accept="image/*" aria-label="Lire le code-barres sur une photo" onChange="{{scanFileTrack}}" style="position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none"></label></div>
+    <form onSubmit="{{scanSubmitTrack}}" style="display: flex; gap: 8px">
+      <input type="text" inputmode="numeric" autocomplete="off" value="{{scanCode}}" onChange="{{onScanCode}}" placeholder="ou tape les chiffres sous le code" aria-label="Chiffres du code-barres" style="flex: 1; min-width: 0; min-height: 46px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; background: var(--surface); color: var(--ink); font-family: inherit; font-size: 16px">
+      <button type="submit" style="min-height: 46px; padding: 0 16px; border-radius: 12px; border: 0; background: var(--brand); color: var(--brand-ink); font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">Chercher</button>
+    </form>
+    <template data-if value="{{scanMsgOnTrack}}"><p role="status" style="{{scanMsgStyle}}">{{scanMsg}}</p></template>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+      <button type="button" onClick="{{toggleTrackSearch}}" aria-expanded="{{trackSearchOpen}}" style="min-height: 46px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); color: var(--ink); font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">🔎 Chercher un aliment</button>
+      <button type="button" onClick="{{trackManual}}" style="min-height: 46px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); color: var(--ink); font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">✍️ À la main</button>
+    </div>
+    <template data-if value="{{trackSearchOpen}}">
+      <input type="search" value="{{foodQ}}" onChange="{{onFoodQ}}" placeholder="Ex. : pomme, riz, yaourt" aria-label="Chercher un aliment" style="min-height: 46px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; background: var(--surface); color: var(--ink); font-family: inherit; font-size: 16px">
+      <template data-for list="{{foodHits}}" as="fh">
+        <button type="button" onClick="{{fh.pick}}" style="text-align: left; display: flex; flex-direction: column; gap: 2px; min-height: 48px; padding: 6px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-family: inherit; cursor: pointer"><span style="font-size: 14px; font-weight: 700">{{fh.label}}</span><span style="font-size: 12px; color: var(--muted)">{{fh.sub}}</span></button>
+      </template>
+      <template data-if value="{{foodNoHit}}"><p style="margin: 0; font-size: 13px; color: var(--muted)">Pas dans nos fiches : scanne le code-barres ou ajoute-le à la main.</p></template>
+    </template>
+    <template data-if value="{{trackHasPend}}">
+      <div style="background: var(--surface2); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+        <input type="text" value="{{tp.name}}" onChange="{{tp.onName}}" placeholder="Nom de l’aliment" aria-label="Nom de l’aliment" style="min-height: 46px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; background: var(--surface); color: var(--ink); font-family: inherit; font-size: 16px">
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+          <template data-if value="{{tp.hasQty}}">
+            <input type="text" inputmode="decimal" value="{{tp.q}}" onChange="{{tp.onQ}}" aria-label="Quantité mangée" style="width: 90px; min-height: 46px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; background: var(--surface); color: var(--ink); font-family: inherit; font-size: 16px">
+            <span style="font-size: 14px; font-weight: 700">{{tp.unit}}</span>
+          </template>
+          <template data-if value="{{tp.needK100}}">
+            <input type="text" inputmode="decimal" value="{{tp.k100}}" onChange="{{tp.onK100}}" placeholder="kcal" aria-label="Calories pour 100 g" style="width: 90px; min-height: 46px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; background: var(--surface); color: var(--ink); font-family: inherit; font-size: 16px">
+            <span style="font-size: 14px; font-weight: 700">kcal / 100 g</span>
+          </template>
+          <template data-if value="{{tp.manual}}">
+            <input type="text" inputmode="numeric" value="{{tp.kcal}}" onChange="{{tp.onKcal}}" placeholder="kcal" aria-label="Calories" style="width: 110px; min-height: 46px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; background: var(--surface); color: var(--ink); font-family: inherit; font-size: 16px">
+            <span style="font-size: 14px; font-weight: 700">kcal</span>
+          </template>
+        </div>
+        <span role="status" style="font-size: 14px; font-weight: 800; color: var(--brand-text)">{{tp.total}}</span>
+        <div style="display: flex; gap: 8px">
+          <button type="button" onClick="{{tp.add}}" disabled="{{tp.cant}}" style="flex: 1; min-height: 48px; border-radius: 12px; border: 0; background: var(--brand); color: var(--brand-ink); font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer">Ajouter à ma journée</button>
+          <button type="button" onClick="{{tp.cancel}}" style="min-height: 46px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); color: var(--ink); font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">Annuler</button>
+        </div>
+      </div>
+    </template>
+  </section>
+  <section style="background: var(--surface); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font-size: 16px; font-weight: 800">🏃 Mon sport en plus</h2>
+    <template data-for list="{{trackSports}}" as="ts2">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700">{{ts2.name}}</span><span style="font-size: 12px; color: var(--muted)">{{ts2.min}}</span></span>
+        <span style="flex: none; font-size: 13px; font-weight: 800; color: var(--brand-text)">{{ts2.kcal}}</span>
+        <button type="button" onClick="{{ts2.remove}}" aria-label="{{ts2.aria}}" style="width: 44px; height: 44px; flex: none; border-radius: 12px; border: 0; background: var(--surface2); color: var(--muted); font-family: inherit; font-size: 16px; cursor: pointer">✕</button>
+      </div>
+    </template>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px">
+      <template data-for list="{{sportChips}}" as="sc">
+        <button type="button" onClick="{{sc.pick}}" aria-pressed="{{sc.on}}" style="{{sc.style}}">{{sc.label}}</button>
+      </template>
+    </div>
+    <form onSubmit="{{addSport}}" style="display: flex; gap: 8px; align-items: center">
+      <input type="text" inputmode="numeric" value="{{sportMin}}" onChange="{{onSportMin}}" aria-label="Durée en minutes" style="width: 80px; min-height: 46px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; background: var(--surface); color: var(--ink); font-family: inherit; font-size: 16px">
+      <span style="font-size: 14px; font-weight: 700">min</span>
+      <button type="submit" disabled="{{sportCant}}" style="margin-left: auto; min-height: 46px; padding: 0 16px; border-radius: 12px; border: 0; background: var(--brand); color: var(--brand-ink); font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">Ajouter</button>
+    </form>
+    <span role="status" style="font-size: 13px; font-weight: 700; color: var(--brand-text)">{{sportCalc}}</span>
+    <span style="font-size: 12px; line-height: 1.45; color: var(--muted)">Ton activité habituelle est déjà dans ton objectif : ajoute ici le sport fait en plus ce jour-là.</span>
+  </section>
+  <p style="margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted)">Ce sont des estimations : les calories viennent de nos fiches d’aliments, d’Open Food Facts ou de ce que tu écris, et le sport d’un calcul moyen selon ton poids. Ce n’est pas un avis médical. Ton journal reste sur ce téléphone (60 derniers jours).</p>
+  <button type="button" onClick="{{askTrackWipe}}" style="align-self: flex-start; min-height: 44px; border: 0; background: none; padding: 0; color: var(--danger-ink); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Effacer mon journal</button>
+  <template data-if value="{{trackWipeAsk}}">
+    <div style="display: flex; gap: 8px; align-items: center; background: var(--danger-soft); border-radius: 14px; padding: 10px 12px">
+      <span style="flex: 1; font-size: 13px; font-weight: 700; color: var(--danger-ink)">Effacer tout le journal de ce téléphone ?</span>
+      <button type="button" onClick="{{doTrackWipe}}" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--danger-ink); color: #fff; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer">Effacer</button>
+    </div>
+  </template>
 </div>
 </template>
 
@@ -2201,12 +2417,15 @@ const lookupProduct = async (code) => {
   try {
     const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const t = setTimeout(() => ctl && ctl.abort(), 8000);
-    const r = await fetch("https://world.openfoodfacts.org/api/v2/product/" + encodeURIComponent(code) + ".json?fields=product_name,product_name_fr,brands,quantity,allergens_tags,traces_tags,ingredients_text_fr,ingredients_text,ingredients_analysis_tags", ctl ? { signal: ctl.signal } : {});
+    const r = await fetch("https://world.openfoodfacts.org/api/v2/product/" + encodeURIComponent(code) + ".json?fields=product_name,product_name_fr,brands,quantity,allergens_tags,traces_tags,ingredients_text_fr,ingredients_text,ingredients_analysis_tags,nutriments,serving_quantity", ctl ? { signal: ctl.signal } : {});
     clearTimeout(t);
     let j = null; try { j = await r.json(); } catch (e) {}
     if (!j || j.status !== 1 || !j.product) return { status: r.ok || r.status === 404 ? "absent" : "offline" };
     const p = j.product; const an = Array.isArray(p.ingredients_analysis_tags) ? p.ingredients_analysis_tags : [];
-    return { status: "ok", name: clip(p.product_name_fr || p.product_name || "", 60), brand: clip(String(p.brands || "").split(",")[0], 40), quantity: clip(p.quantity || "", 20),
+    const nu = p.nutriments || {}; let k100 = parseFloat(nu["energy-kcal_100g"]);
+    if (!(k100 >= 0)) { const kj = parseFloat(nu["energy-kj_100g"] != null ? nu["energy-kj_100g"] : nu["energy_100g"]); if (kj >= 0) k100 = kj / 4.184; }
+    const serv = parseFloat(p.serving_quantity);
+    return { status: "ok", kcal100: k100 >= 0 && k100 < 1000 ? Math.round(k100) : null, serving: serv > 0 && serv < 2000 ? Math.round(serv) : null, name: clip(p.product_name_fr || p.product_name || "", 60), brand: clip(String(p.brands || "").split(",")[0], 40), quantity: clip(p.quantity || "", 20),
       alg: offAlg(p.allergens_tags), traces: offAlg(p.traces_tags), ingTxt: clip(p.ingredients_text_fr || p.ingredients_text || "", 1500),
       veg: an.includes("en:non-vegetarian") ? "nonvege" : an.includes("en:non-vegan") ? "nonvegan" : an.includes("en:vegan") ? "vegan" : an.includes("en:vegetarian") ? "vege" : "" };
   } catch (e) { return { status: "offline" }; }
@@ -2214,13 +2433,153 @@ const lookupProduct = async (code) => {
 const makeProd = (code, info) => ({
   id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), code, found: info.status === "ok",
   name: info.name || "", brand: info.brand || "", quantity: info.quantity || "", q: "100", u: "g",
-  alg: info.alg || [], traces: info.traces || [], ingTxt: info.ingTxt || "", veg: info.veg || "", algChecked: info.status === "ok"
+  alg: info.alg || [], traces: info.traces || [], ingTxt: info.ingTxt || "", veg: info.veg || "", algChecked: info.status === "ok", kcal100: info.kcal100 == null ? null : info.kcal100
 });
 const prodLabel = (pd) => (clip(pd.name, 60) || "Produit " + pd.code) + (pd.brand ? " · " + clip(pd.brand, 40) : "");
 
+/* ZXing-js (@zxing/library 0.21.3, lecteur EAN/UPC seulement), licence Apache 2.0 : https://github.com/zxing-js/library */
+(()=>{var Z;(function(e){e[e.AZTEC=0]="AZTEC",e[e.CODABAR=1]="CODABAR",e[e.CODE_39=2]="CODE_39",e[e.CODE_93=3]="CODE_93",e[e.CODE_128=4]="CODE_128",e[e.DATA_MATRIX=5]="DATA_MATRIX",e[e.EAN_8=6]="EAN_8",e[e.EAN_13=7]="EAN_13",e[e.ITF=8]="ITF",e[e.MAXICODE=9]="MAXICODE",e[e.PDF_417=10]="PDF_417",e[e.QR_CODE=11]="QR_CODE",e[e.RSS_14=12]="RSS_14",e[e.RSS_EXPANDED=13]="RSS_EXPANDED",e[e.UPC_A=14]="UPC_A",e[e.UPC_E=15]="UPC_E",e[e.UPC_EAN_EXTENSION=16]="UPC_EAN_EXTENSION"})(Z||(Z={}));var S=Z;var Y;(function(e){e[e.OTHER=0]="OTHER",e[e.PURE_BARCODE=1]="PURE_BARCODE",e[e.POSSIBLE_FORMATS=2]="POSSIBLE_FORMATS",e[e.TRY_HARDER=3]="TRY_HARDER",e[e.CHARACTER_SET=4]="CHARACTER_SET",e[e.ALLOWED_LENGTHS=5]="ALLOWED_LENGTHS",e[e.ASSUME_CODE_39_CHECK_DIGIT=6]="ASSUME_CODE_39_CHECK_DIGIT",e[e.ENABLE_CODE_39_EXTENDED_MODE=7]="ENABLE_CODE_39_EXTENDED_MODE",e[e.ASSUME_GS1=8]="ASSUME_GS1",e[e.RETURN_CODABAR_START_END=9]="RETURN_CODABAR_START_END",e[e.NEED_RESULT_POINT_CALLBACK=10]="NEED_RESULT_POINT_CALLBACK",e[e.ALLOWED_EAN_EXTENSIONS=11]="ALLOWED_EAN_EXTENSIONS"})(Y||(Y={}));var x=Y;var wt=(function(){function e(){}return e.arraycopy=function(t,r,n,o,i){for(;i--;)n[o++]=t[r++]},e.currentTimeMillis=function(){return Date.now()},e})(),R=wt;var Ct=(function(){function e(t,r,n,o,i,a){n===void 0&&(n=r==null?0:8*r.length),a===void 0&&(a=R.currentTimeMillis()),this.text=t,this.rawBytes=r,this.numBits=n,this.resultPoints=o,this.format=i,this.timestamp=a,this.text=t,this.rawBytes=r,n==null?this.numBits=r==null?0:8*r.length:this.numBits=n,this.resultPoints=o,this.format=i,this.resultMetadata=null,a==null?this.timestamp=R.currentTimeMillis():this.timestamp=a}return e.prototype.getText=function(){return this.text},e.prototype.getRawBytes=function(){return this.rawBytes},e.prototype.getNumBits=function(){return this.numBits},e.prototype.getResultPoints=function(){return this.resultPoints},e.prototype.getBarcodeFormat=function(){return this.format},e.prototype.getResultMetadata=function(){return this.resultMetadata},e.prototype.putMetadata=function(t,r){this.resultMetadata===null&&(this.resultMetadata=new Map),this.resultMetadata.set(t,r)},e.prototype.putAllMetadata=function(t){t!==null&&(this.resultMetadata===null?this.resultMetadata=t:this.resultMetadata=new Map(t))},e.prototype.addResultPoints=function(t){var r=this.resultPoints;if(r===null)this.resultPoints=t;else if(t!==null&&t.length>0){var n=new Array(r.length+t.length);R.arraycopy(r,0,n,0,r.length),R.arraycopy(t,0,n,r.length,t.length),this.resultPoints=n}},e.prototype.getTimestamp=function(){return this.timestamp},e.prototype.toString=function(){return this.text},e})(),B=Ct;function xt(e,t){var r=Object.setPrototypeOf;r?r(e,t):e.__proto__=t}function Nt(e,t){t===void 0&&(t=e.constructor);var r=Error.captureStackTrace;r&&r(e,t)}var Rt=(function(){var e=function(r,n){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(o,i){o.__proto__=i}||function(o,i){for(var a in i)Object.prototype.hasOwnProperty.call(i,a)&&(o[a]=i[a])},e(r,n)};return function(t,r){if(typeof r!="function"&&r!==null)throw new TypeError("Class extends value "+String(r)+" is not a constructor or null");e(t,r);function n(){this.constructor=t}t.prototype=r===null?Object.create(r):(n.prototype=r.prototype,new n)}})(),it=(function(e){Rt(t,e);function t(r,n){var o=this.constructor,i=e.call(this,r,n)||this;return Object.defineProperty(i,"name",{value:o.name,enumerable:!1,configurable:!0}),xt(i,o.prototype),Nt(i),i}return t})(Error);var Tt=(function(){var e=function(t,r){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(n,o){n.__proto__=o}||function(n,o){for(var i in o)o.hasOwnProperty(i)&&(n[i]=o[i])},e(t,r)};return function(t,r){e(t,r);function n(){this.constructor=t}t.prototype=r===null?Object.create(r):(n.prototype=r.prototype,new n)}})(),Pt=(function(e){Tt(t,e);function t(r){r===void 0&&(r=void 0);var n=e.call(this,r)||this;return n.message=r,n}return t.prototype.getKind=function(){var r=this.constructor;return r.kind},t.kind="Exception",t})(it),T=Pt;var Ut=(function(){var e=function(t,r){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(n,o){n.__proto__=o}||function(n,o){for(var i in o)o.hasOwnProperty(i)&&(n[i]=o[i])},e(t,r)};return function(t,r){e(t,r);function n(){this.constructor=t}t.prototype=r===null?Object.create(r):(n.prototype=r.prototype,new n)}})(),Mt=(function(e){Ut(t,e);function t(){return e!==null&&e.apply(this,arguments)||this}return t.kind="IllegalArgumentException",t})(T),w=Mt;var Ft=(function(){var e=function(t,r){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(n,o){n.__proto__=o}||function(n,o){for(var i in o)o.hasOwnProperty(i)&&(n[i]=o[i])},e(t,r)};return function(t,r){e(t,r);function n(){this.constructor=t}t.prototype=r===null?Object.create(r):(n.prototype=r.prototype,new n)}})(),Bt=(function(e){Ft(t,e);function t(){return e!==null&&e.apply(this,arguments)||this}return t.kind="IndexOutOfBoundsException",t})(T),at=Bt;var Dt=(function(){var e=function(t,r){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(n,o){n.__proto__=o}||function(n,o){for(var i in o)o.hasOwnProperty(i)&&(n[i]=o[i])},e(t,r)};return function(t,r){e(t,r);function n(){this.constructor=t}t.prototype=r===null?Object.create(r):(n.prototype=r.prototype,new n)}})(),bt=(function(e){Dt(t,e);function t(r,n){r===void 0&&(r=void 0),n===void 0&&(n=void 0);var o=e.call(this,n)||this;return o.index=r,o.message=n,o}return t.kind="ArrayIndexOutOfBoundsException",t})(at),J=bt;var Lt=function(e){var t=typeof Symbol=="function"&&Symbol.iterator,r=t&&e[t],n=0;if(r)return r.call(e);if(e&&typeof e.length=="number")return{next:function(){return e&&n>=e.length&&(e=void 0),{value:e&&e[n++],done:!e}}};throw new TypeError(t?"Object is not iterable.":"Symbol.iterator is not defined.")},kt=(function(){function e(){}return e.fill=function(t,r){for(var n=0,o=t.length;n<o;n++)t[n]=r},e.fillWithin=function(t,r,n,o){e.rangeCheck(t.length,r,n);for(var i=r;i<n;i++)t[i]=o},e.rangeCheck=function(t,r,n){if(r>n)throw new w("fromIndex("+r+") > toIndex("+n+")");if(r<0)throw new J(r);if(n>t)throw new J(n)},e.asList=function(){for(var t=[],r=0;r<arguments.length;r++)t[r]=arguments[r];return t},e.create=function(t,r,n){var o=Array.from({length:t});return o.map(function(i){return Array.from({length:r}).fill(n)})},e.createInt32Array=function(t,r,n){var o=Array.from({length:t});return o.map(function(i){return Int32Array.from({length:r}).fill(n)})},e.equals=function(t,r){if(!t||!r||!t.length||!r.length||t.length!==r.length)return!1;for(var n=0,o=t.length;n<o;n++)if(t[n]!==r[n])return!1;return!0},e.hashCode=function(t){var r,n;if(t===null)return 0;var o=1;try{for(var i=Lt(t),a=i.next();!a.done;a=i.next()){var f=a.value;o=31*o+f}}catch(u){r={error:u}}finally{try{a&&!a.done&&(n=i.return)&&n.call(i)}finally{if(r)throw r.error}}return o},e.fillUint8Array=function(t,r){for(var n=0;n!==t.length;n++)t[n]=r},e.copyOf=function(t,r){return t.slice(0,r)},e.copyOfUint8Array=function(t,r){if(t.length<=r){var n=new Uint8Array(r);return n.set(t),n}return t.slice(0,r)},e.copyOfRange=function(t,r,n){var o=n-r,i=new Int32Array(o);return R.arraycopy(t,r,i,0,o),i},e.binarySearch=function(t,r,n){n===void 0&&(n=e.numberComparator);for(var o=0,i=t.length-1;o<=i;){var a=i+o>>1,f=n(r,t[a]);if(f>0)o=a+1;else if(f<0)i=a-1;else return a}return-o-1},e.numberComparator=function(t,r){return t-r},e})(),z=kt;var zt=(function(){function e(){}return e.numberOfTrailingZeros=function(t){var r;if(t===0)return 32;var n=31;return r=t<<16,r!==0&&(n-=16,t=r),r=t<<8,r!==0&&(n-=8,t=r),r=t<<4,r!==0&&(n-=4,t=r),r=t<<2,r!==0&&(n-=2,t=r),n-(t<<1>>>31)},e.numberOfLeadingZeros=function(t){if(t===0)return 32;var r=1;return t>>>16||(r+=16,t<<=16),t>>>24||(r+=8,t<<=8),t>>>28||(r+=4,t<<=4),t>>>30||(r+=2,t<<=2),r-=t>>>31,r},e.toHexString=function(t){return t.toString(16)},e.toBinaryString=function(t){return String(parseInt(String(t),2))},e.bitCount=function(t){return t=t-(t>>>1&1431655765),t=(t&858993459)+(t>>>2&858993459),t=t+(t>>>4)&252645135,t=t+(t>>>8),t=t+(t>>>16),t&63},e.truncDivision=function(t,r){return Math.trunc(t/r)},e.parseInt=function(t,r){return r===void 0&&(r=void 0),parseInt(t,r)},e.MIN_VALUE_32_BITS=-2147483648,e.MAX_VALUE=Number.MAX_SAFE_INTEGER,e})(),q=zt;var Gt=(function(){function e(t,r){t===void 0?(this.size=0,this.bits=new Int32Array(1)):(this.size=t,r==null?this.bits=e.makeArray(t):this.bits=r)}return e.prototype.getSize=function(){return this.size},e.prototype.getSizeInBytes=function(){return Math.floor((this.size+7)/8)},e.prototype.ensureCapacity=function(t){if(t>this.bits.length*32){var r=e.makeArray(t);R.arraycopy(this.bits,0,r,0,this.bits.length),this.bits=r}},e.prototype.get=function(t){return(this.bits[Math.floor(t/32)]&1<<(t&31))!==0},e.prototype.set=function(t){this.bits[Math.floor(t/32)]|=1<<(t&31)},e.prototype.flip=function(t){this.bits[Math.floor(t/32)]^=1<<(t&31)},e.prototype.getNextSet=function(t){var r=this.size;if(t>=r)return r;var n=this.bits,o=Math.floor(t/32),i=n[o];i&=~((1<<(t&31))-1);for(var a=n.length;i===0;){if(++o===a)return r;i=n[o]}var f=o*32+q.numberOfTrailingZeros(i);return f>r?r:f},e.prototype.getNextUnset=function(t){var r=this.size;if(t>=r)return r;var n=this.bits,o=Math.floor(t/32),i=~n[o];i&=~((1<<(t&31))-1);for(var a=n.length;i===0;){if(++o===a)return r;i=~n[o]}var f=o*32+q.numberOfTrailingZeros(i);return f>r?r:f},e.prototype.setBulk=function(t,r){this.bits[Math.floor(t/32)]=r},e.prototype.setRange=function(t,r){if(r<t||t<0||r>this.size)throw new w;if(r!==t){r--;for(var n=Math.floor(t/32),o=Math.floor(r/32),i=this.bits,a=n;a<=o;a++){var f=a>n?0:t&31,u=a<o?31:r&31,s=(2<<u)-(1<<f);i[a]|=s}}},e.prototype.clear=function(){for(var t=this.bits.length,r=this.bits,n=0;n<t;n++)r[n]=0},e.prototype.isRange=function(t,r,n){if(r<t||t<0||r>this.size)throw new w;if(r===t)return!0;r--;for(var o=Math.floor(t/32),i=Math.floor(r/32),a=this.bits,f=o;f<=i;f++){var u=f>o?0:t&31,s=f<i?31:r&31,h=(2<<s)-(1<<u)&4294967295;if((a[f]&h)!==(n?h:0))return!1}return!0},e.prototype.appendBit=function(t){this.ensureCapacity(this.size+1),t&&(this.bits[Math.floor(this.size/32)]|=1<<(this.size&31)),this.size++},e.prototype.appendBits=function(t,r){if(r<0||r>32)throw new w("Num bits must be between 0 and 32");this.ensureCapacity(this.size+r);for(var n=r;n>0;n--)this.appendBit((t>>n-1&1)===1)},e.prototype.appendBitArray=function(t){var r=t.size;this.ensureCapacity(this.size+r);for(var n=0;n<r;n++)this.appendBit(t.get(n))},e.prototype.xor=function(t){if(this.size!==t.size)throw new w("Sizes don't match");for(var r=this.bits,n=0,o=r.length;n<o;n++)r[n]^=t.bits[n]},e.prototype.toBytes=function(t,r,n,o){for(var i=0;i<o;i++){for(var a=0,f=0;f<8;f++)this.get(t)&&(a|=1<<7-f),t++;r[n+i]=a}},e.prototype.getBitArray=function(){return this.bits},e.prototype.reverse=function(){for(var t=new Int32Array(this.bits.length),r=Math.floor((this.size-1)/32),n=r+1,o=this.bits,i=0;i<n;i++){var a=o[i];a=a>>1&1431655765|(a&1431655765)<<1,a=a>>2&858993459|(a&858993459)<<2,a=a>>4&252645135|(a&252645135)<<4,a=a>>8&16711935|(a&16711935)<<8,a=a>>16&65535|(a&65535)<<16,t[r-i]=a}if(this.size!==n*32){for(var f=n*32-this.size,u=t[0]>>>f,i=1;i<n;i++){var s=t[i];u|=s<<32-f,t[i-1]=u,u=s>>>f}t[n-1]=u}this.bits=t},e.makeArray=function(t){return new Int32Array(Math.floor((t+31)/32))},e.prototype.equals=function(t){if(!(t instanceof e))return!1;var r=t;return this.size===r.size&&z.equals(this.bits,r.bits)},e.prototype.hashCode=function(){return 31*this.size+z.hashCode(this.bits)},e.prototype.toString=function(){for(var t="",r=0,n=this.size;r<n;r++)(r&7)===0&&(t+=" "),t+=this.get(r)?"X":".";return t},e.prototype.clone=function(){return new e(this.size,this.bits.slice())},e.prototype.toArray=function(){for(var t=[],r=0,n=this.size;r<n;r++)t.push(this.get(r));return t},e})(),b=Gt;var Q;(function(e){e[e.OTHER=0]="OTHER",e[e.ORIENTATION=1]="ORIENTATION",e[e.BYTE_SEGMENTS=2]="BYTE_SEGMENTS",e[e.ERROR_CORRECTION_LEVEL=3]="ERROR_CORRECTION_LEVEL",e[e.ISSUE_NUMBER=4]="ISSUE_NUMBER",e[e.SUGGESTED_PRICE=5]="SUGGESTED_PRICE",e[e.POSSIBLE_COUNTRY=6]="POSSIBLE_COUNTRY",e[e.UPC_EAN_EXTENSION=7]="UPC_EAN_EXTENSION",e[e.PDF417_EXTRA_METADATA=8]="PDF417_EXTRA_METADATA",e[e.STRUCTURED_APPEND_SEQUENCE=9]="STRUCTURED_APPEND_SEQUENCE",e[e.STRUCTURED_APPEND_PARITY=10]="STRUCTURED_APPEND_PARITY"})(Q||(Q={}));var P=Q;var jt=(function(){function e(){}return e.round=function(t){return isNaN(t)?0:t<=Number.MIN_SAFE_INTEGER?Number.MIN_SAFE_INTEGER:t>=Number.MAX_SAFE_INTEGER?Number.MAX_SAFE_INTEGER:t+(t<0?-.5:.5)|0},e.distance=function(t,r,n,o){var i=t-n,a=r-o;return Math.sqrt(i*i+a*a)},e.sum=function(t){for(var r=0,n=0,o=t.length;n!==o;n++){var i=t[n];r+=i}return r},e})(),ft=jt;var Kt=(function(){function e(){}return e.floatToIntBits=function(t){return t},e.MAX_VALUE=Number.MAX_SAFE_INTEGER,e})(),$=Kt;var Wt=(function(){function e(t,r){this.x=t,this.y=r}return e.prototype.getX=function(){return this.x},e.prototype.getY=function(){return this.y},e.prototype.equals=function(t){if(t instanceof e){var r=t;return this.x===r.x&&this.y===r.y}return!1},e.prototype.hashCode=function(){return 31*$.floatToIntBits(this.x)+$.floatToIntBits(this.y)},e.prototype.toString=function(){return"("+this.x+","+this.y+")"},e.orderBestPatterns=function(t){var r=this.distance(t[0],t[1]),n=this.distance(t[1],t[2]),o=this.distance(t[0],t[2]),i,a,f;if(n>=r&&n>=o?(a=t[0],i=t[1],f=t[2]):o>=n&&o>=r?(a=t[1],i=t[0],f=t[2]):(a=t[2],i=t[0],f=t[1]),this.crossProductZ(i,a,f)<0){var u=i;i=f,f=u}t[0]=i,t[1]=a,t[2]=f},e.distance=function(t,r){return ft.distance(t.x,t.y,r.x,r.y)},e.crossProductZ=function(t,r,n){var o=r.x,i=r.y;return(n.x-o)*(t.y-i)-(n.y-i)*(t.x-o)},e})(),N=Wt;var Xt=(function(){var e=function(t,r){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(n,o){n.__proto__=o}||function(n,o){for(var i in o)o.hasOwnProperty(i)&&(n[i]=o[i])},e(t,r)};return function(t,r){e(t,r);function n(){this.constructor=t}t.prototype=r===null?Object.create(r):(n.prototype=r.prototype,new n)}})(),Ht=(function(e){Xt(t,e);function t(){return e!==null&&e.apply(this,arguments)||this}return t.getNotFoundInstance=function(){return new t},t.kind="NotFoundException",t})(T),y=Ht;var Zt=(function(){function e(){}return e.prototype.decode=function(t,r){try{return this.doDecode(t,r)}catch{var n=r&&r.get(x.TRY_HARDER)===!0;if(n&&t.isRotateSupported()){var o=t.rotateCounterClockwise(),i=this.doDecode(o,r),a=i.getResultMetadata(),f=270;a!==null&&a.get(P.ORIENTATION)===!0&&(f=f+a.get(P.ORIENTATION)%360),i.putMetadata(P.ORIENTATION,f);var u=i.getResultPoints();if(u!==null)for(var s=o.getHeight(),h=0;h<u.length;h++)u[h]=new N(s-u[h].getY()-1,u[h].getX());return i}else throw new y}},e.prototype.reset=function(){},e.prototype.doDecode=function(t,r){var n=t.getWidth(),o=t.getHeight(),i=new b(n),a=r&&r.get(x.TRY_HARDER)===!0,f=Math.max(1,o>>(a?8:5)),u;a?u=o:u=15;for(var s=Math.trunc(o/2),h=0;h<u;h++){var c=Math.trunc((h+1)/2),l=(h&1)===0,v=s+f*(l?c:-c);if(v<0||v>=o)break;try{i=t.getBlackRow(v,i)}catch{continue}for(var p=function(m){if(m===1&&(i.reverse(),r&&r.get(x.NEED_RESULT_POINT_CALLBACK)===!0)){var g=new Map;r.forEach(function(F,L){return g.set(L,F)}),g.delete(x.NEED_RESULT_POINT_CALLBACK),r=g}try{var E=d.decodeRow(v,i,r);if(m===1){E.putMetadata(P.ORIENTATION,180);var C=E.getResultPoints();C!==null&&(C[0]=new N(n-C[0].getX()-1,C[0].getY()),C[1]=new N(n-C[1].getX()-1,C[1].getY()))}return{value:E}}catch{}},d=this,_=0;_<2;_++){var I=p(_);if(typeof I=="object")return I.value}}throw new y},e.recordPattern=function(t,r,n){for(var o=n.length,i=0;i<o;i++)n[i]=0;var a=t.getSize();if(r>=a)throw new y;for(var f=!t.get(r),u=0,s=r;s<a;){if(t.get(s)!==f)n[u]++;else{if(++u===o)break;n[u]=1,f=!f}s++}if(!(u===o||u===o-1&&s===a))throw new y},e.recordPatternInReverse=function(t,r,n){for(var o=n.length,i=t.get(r);r>0&&o>=0;)t.get(--r)!==i&&(o--,i=!i);if(o>=0)throw new y;e.recordPattern(t,r+1,n)},e.patternMatchVariance=function(t,r,n){for(var o=t.length,i=0,a=0,f=0;f<o;f++)i+=t[f],a+=r[f];if(i<a)return Number.POSITIVE_INFINITY;var u=i/a;n*=u;for(var s=0,h=0;h<o;h++){var c=t[h],l=r[h]*u,v=c>l?c-l:l-c;if(v>n)return Number.POSITIVE_INFINITY;s+=v}return s/i},e})(),G=Zt;var Yt=(function(){var e=function(t,r){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(n,o){n.__proto__=o}||function(n,o){for(var i in o)o.hasOwnProperty(i)&&(n[i]=o[i])},e(t,r)};return function(t,r){e(t,r);function n(){this.constructor=t}t.prototype=r===null?Object.create(r):(n.prototype=r.prototype,new n)}})(),Jt=(function(e){Yt(t,e);function t(){return e!==null&&e.apply(this,arguments)||this}return t.getFormatInstance=function(){return new t},t.kind="FormatException",t})(T),U=Jt;var qt=(function(){var e=function(t,r){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(n,o){n.__proto__=o}||function(n,o){for(var i in o)o.hasOwnProperty(i)&&(n[i]=o[i])},e(t,r)};return function(t,r){e(t,r);function n(){this.constructor=t}t.prototype=r===null?Object.create(r):(n.prototype=r.prototype,new n)}})(),Qt=(function(e){qt(t,e);function t(){var r=e!==null&&e.apply(this,arguments)||this;return r.decodeRowStringBuffer="",r}return t.findStartGuardPattern=function(r){for(var n=!1,o,i=0,a=Int32Array.from([0,0,0]);!n;){a=Int32Array.from([0,0,0]),o=t.findGuardPattern(r,i,!1,this.START_END_PATTERN,a);var f=o[0];i=o[1];var u=f-(i-f);u>=0&&(n=r.isRange(u,f,!1))}return o},t.checkChecksum=function(r){return t.checkStandardUPCEANChecksum(r)},t.checkStandardUPCEANChecksum=function(r){var n=r.length;if(n===0)return!1;var o=parseInt(r.charAt(n-1),10);return t.getStandardUPCEANChecksum(r.substring(0,n-1))===o},t.getStandardUPCEANChecksum=function(r){for(var n=r.length,o=0,i=n-1;i>=0;i-=2){var a=r.charAt(i).charCodeAt(0)-48;if(a<0||a>9)throw new U;o+=a}o*=3;for(var i=n-2;i>=0;i-=2){var a=r.charAt(i).charCodeAt(0)-48;if(a<0||a>9)throw new U;o+=a}return(1e3-o)%10},t.decodeEnd=function(r,n){return t.findGuardPattern(r,n,!1,t.START_END_PATTERN,new Int32Array(t.START_END_PATTERN.length).fill(0))},t.findGuardPatternWithoutCounters=function(r,n,o,i){return this.findGuardPattern(r,n,o,i,new Int32Array(i.length))},t.findGuardPattern=function(r,n,o,i,a){var f=r.getSize();n=o?r.getNextUnset(n):r.getNextSet(n);for(var u=0,s=n,h=i.length,c=o,l=n;l<f;l++)if(r.get(l)!==c)a[u]++;else{if(u===h-1){if(G.patternMatchVariance(a,i,t.MAX_INDIVIDUAL_VARIANCE)<t.MAX_AVG_VARIANCE)return Int32Array.from([s,l]);s+=a[0]+a[1];for(var v=a.slice(2,a.length),p=0;p<u-1;p++)a[p]=v[p];a[u-1]=0,a[u]=0,u--}else u++;a[u]=1,c=!c}throw new y},t.decodeDigit=function(r,n,o,i){this.recordPattern(r,o,n);for(var a=this.MAX_AVG_VARIANCE,f=-1,u=i.length,s=0;s<u;s++){var h=i[s],c=G.patternMatchVariance(n,h,t.MAX_INDIVIDUAL_VARIANCE);c<a&&(a=c,f=s)}if(f>=0)return f;throw new y},t.MAX_AVG_VARIANCE=.48,t.MAX_INDIVIDUAL_VARIANCE=.7,t.START_END_PATTERN=Int32Array.from([1,1,1]),t.MIDDLE_PATTERN=Int32Array.from([1,1,1,1,1]),t.END_PATTERN=Int32Array.from([1,1,1,1,1,1]),t.L_PATTERNS=[Int32Array.from([3,2,1,1]),Int32Array.from([2,2,2,1]),Int32Array.from([2,1,2,2]),Int32Array.from([1,4,1,1]),Int32Array.from([1,1,3,2]),Int32Array.from([1,2,3,1]),Int32Array.from([1,1,1,4]),Int32Array.from([1,3,1,2]),Int32Array.from([1,2,1,3]),Int32Array.from([3,1,1,2])],t})(G),D=Qt;var $t=function(e){var t=typeof Symbol=="function"&&Symbol.iterator,r=t&&e[t],n=0;if(r)return r.call(e);if(e&&typeof e.length=="number")return{next:function(){return e&&n>=e.length&&(e=void 0),{value:e&&e[n++],done:!e}}};throw new TypeError(t?"Object is not iterable.":"Symbol.iterator is not defined.")},Vt=(function(){function e(){this.CHECK_DIGIT_ENCODINGS=[24,20,18,17,12,6,3,10,9,5],this.decodeMiddleCounters=Int32Array.from([0,0,0,0]),this.decodeRowStringBuffer=""}return e.prototype.decodeRow=function(t,r,n){var o=this.decodeRowStringBuffer,i=this.decodeMiddle(r,n,o),a=o.toString(),f=e.parseExtensionString(a),u=[new N((n[0]+n[1])/2,t),new N(i,t)],s=new B(a,null,0,u,S.UPC_EAN_EXTENSION,new Date().getTime());return f!=null&&s.putAllMetadata(f),s},e.prototype.decodeMiddle=function(t,r,n){var o,i,a=this.decodeMiddleCounters;a[0]=0,a[1]=0,a[2]=0,a[3]=0;for(var f=t.getSize(),u=r[1],s=0,h=0;h<5&&u<f;h++){var c=D.decodeDigit(t,a,u,D.L_AND_G_PATTERNS);n+=String.fromCharCode(48+c%10);try{for(var l=(o=void 0,$t(a)),v=l.next();!v.done;v=l.next()){var p=v.value;u+=p}}catch(_){o={error:_}}finally{try{v&&!v.done&&(i=l.return)&&i.call(l)}finally{if(o)throw o.error}}c>=10&&(s|=1<<4-h),h!==4&&(u=t.getNextSet(u),u=t.getNextUnset(u))}if(n.length!==5)throw new y;var d=this.determineCheckDigit(s);if(e.extensionChecksum(n.toString())!==d)throw new y;return u},e.extensionChecksum=function(t){for(var r=t.length,n=0,o=r-2;o>=0;o-=2)n+=t.charAt(o).charCodeAt(0)-48;n*=3;for(var o=r-1;o>=0;o-=2)n+=t.charAt(o).charCodeAt(0)-48;return n*=3,n%10},e.prototype.determineCheckDigit=function(t){for(var r=0;r<10;r++)if(t===this.CHECK_DIGIT_ENCODINGS[r])return r;throw new y},e.parseExtensionString=function(t){if(t.length!==5)return null;var r=e.parseExtension5String(t);return r==null?null:new Map([[P.SUGGESTED_PRICE,r]])},e.parseExtension5String=function(t){var r;switch(t.charAt(0)){case"0":r="\xA3";break;case"5":r="$";break;case"9":switch(t){case"90000":return null;case"99991":return"0.00";case"99990":return"Used"}r="";break;default:r="";break}var n=parseInt(t.substring(1)),o=(n/100).toString(),i=n%100,a=i<10?"0"+i:i.toString();return r+o+"."+a},e})(),ut=Vt;var tr=function(e){var t=typeof Symbol=="function"&&Symbol.iterator,r=t&&e[t],n=0;if(r)return r.call(e);if(e&&typeof e.length=="number")return{next:function(){return e&&n>=e.length&&(e=void 0),{value:e&&e[n++],done:!e}}};throw new TypeError(t?"Object is not iterable.":"Symbol.iterator is not defined.")},rr=(function(){function e(){this.decodeMiddleCounters=Int32Array.from([0,0,0,0]),this.decodeRowStringBuffer=""}return e.prototype.decodeRow=function(t,r,n){var o=this.decodeRowStringBuffer,i=this.decodeMiddle(r,n,o),a=o.toString(),f=e.parseExtensionString(a),u=[new N((n[0]+n[1])/2,t),new N(i,t)],s=new B(a,null,0,u,S.UPC_EAN_EXTENSION,new Date().getTime());return f!=null&&s.putAllMetadata(f),s},e.prototype.decodeMiddle=function(t,r,n){var o,i,a=this.decodeMiddleCounters;a[0]=0,a[1]=0,a[2]=0,a[3]=0;for(var f=t.getSize(),u=r[1],s=0,h=0;h<2&&u<f;h++){var c=D.decodeDigit(t,a,u,D.L_AND_G_PATTERNS);n+=String.fromCharCode(48+c%10);try{for(var l=(o=void 0,tr(a)),v=l.next();!v.done;v=l.next()){var p=v.value;u+=p}}catch(d){o={error:d}}finally{try{v&&!v.done&&(i=l.return)&&i.call(l)}finally{if(o)throw o.error}}c>=10&&(s|=1<<1-h),h!==1&&(u=t.getNextSet(u),u=t.getNextUnset(u))}if(n.length!==2)throw new y;if(parseInt(n.toString())%4!==s)throw new y;return u},e.parseExtensionString=function(t){return t.length!==2?null:new Map([[P.ISSUE_NUMBER,parseInt(t)]])},e})(),st=rr;var er=(function(){function e(){}return e.decodeRow=function(t,r,n){var o=D.findGuardPattern(r,n,!1,this.EXTENSION_START_PATTERN,new Int32Array(this.EXTENSION_START_PATTERN.length).fill(0));try{var i=new ut;return i.decodeRow(t,r,o)}catch{var a=new st;return a.decodeRow(t,r,o)}},e.EXTENSION_START_PATTERN=Int32Array.from([1,1,2]),e})(),ct=er;var nr=(function(){var e=function(t,r){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(n,o){n.__proto__=o}||function(n,o){for(var i in o)o.hasOwnProperty(i)&&(n[i]=o[i])},e(t,r)};return function(t,r){e(t,r);function n(){this.constructor=t}t.prototype=r===null?Object.create(r):(n.prototype=r.prototype,new n)}})(),or=(function(e){nr(t,e);function t(){return e!==null&&e.apply(this,arguments)||this}return t.getChecksumInstance=function(){return new t},t.kind="ChecksumException",t})(T),ht=or;var ir=(function(){var e=function(t,r){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(n,o){n.__proto__=o}||function(n,o){for(var i in o)o.hasOwnProperty(i)&&(n[i]=o[i])},e(t,r)};return function(t,r){e(t,r);function n(){this.constructor=t}t.prototype=r===null?Object.create(r):(n.prototype=r.prototype,new n)}})(),ar=(function(e){ir(t,e);function t(){var r=e.call(this)||this;r.decodeRowStringBuffer="",t.L_AND_G_PATTERNS=t.L_PATTERNS.map(function(f){return Int32Array.from(f)});for(var n=10;n<20;n++){for(var o=t.L_PATTERNS[n-10],i=new Int32Array(o.length),a=0;a<o.length;a++)i[a]=o[o.length-a-1];t.L_AND_G_PATTERNS[n]=i}return r}return t.prototype.decodeRow=function(r,n,o){var i=t.findStartGuardPattern(n),a=o==null?null:o.get(x.NEED_RESULT_POINT_CALLBACK);if(a!=null){var f=new N((i[0]+i[1])/2,r);a.foundPossibleResultPoint(f)}var u=this.decodeMiddle(n,i,this.decodeRowStringBuffer),s=u.rowOffset,h=u.resultString;if(a!=null){var c=new N(s,r);a.foundPossibleResultPoint(c)}var l=t.decodeEnd(n,s);if(a!=null){var v=new N((l[0]+l[1])/2,r);a.foundPossibleResultPoint(v)}var p=l[1],d=p+(p-l[0]);if(d>=n.getSize()||!n.isRange(p,d,!1))throw new y;var _=h.toString();if(_.length<8)throw new U;if(!t.checkChecksum(_))throw new ht;var I=(i[1]+i[0])/2,m=(l[1]+l[0])/2,g=this.getBarcodeFormat(),E=[new N(I,r),new N(m,r)],C=new B(_,null,0,E,g,new Date().getTime()),F=0;try{var L=ct.decodeRow(r,n,l[1]);C.putMetadata(P.UPC_EAN_EXTENSION,L.getText()),C.putAllMetadata(L.getResultMetadata()),C.addResultPoints(L.getResultPoints()),F=L.getText().length}catch{}var nt=o==null?null:o.get(x.ALLOWED_EAN_EXTENSIONS);if(nt!=null){var ot=!1;for(var It in nt)if(F.toString()===It){ot=!0;break}if(!ot)throw new y}return g===S.EAN_13||S.UPC_A,C},t.checkChecksum=function(r){return t.checkStandardUPCEANChecksum(r)},t.checkStandardUPCEANChecksum=function(r){var n=r.length;if(n===0)return!1;var o=parseInt(r.charAt(n-1),10);return t.getStandardUPCEANChecksum(r.substring(0,n-1))===o},t.getStandardUPCEANChecksum=function(r){for(var n=r.length,o=0,i=n-1;i>=0;i-=2){var a=r.charAt(i).charCodeAt(0)-48;if(a<0||a>9)throw new U;o+=a}o*=3;for(var i=n-2;i>=0;i-=2){var a=r.charAt(i).charCodeAt(0)-48;if(a<0||a>9)throw new U;o+=a}return(1e3-o)%10},t.decodeEnd=function(r,n){return t.findGuardPattern(r,n,!1,t.START_END_PATTERN,new Int32Array(t.START_END_PATTERN.length).fill(0))},t})(D),O=ar;var fr=(function(){var e=function(t,r){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(n,o){n.__proto__=o}||function(n,o){for(var i in o)o.hasOwnProperty(i)&&(n[i]=o[i])},e(t,r)};return function(t,r){e(t,r);function n(){this.constructor=t}t.prototype=r===null?Object.create(r):(n.prototype=r.prototype,new n)}})(),lt=function(e){var t=typeof Symbol=="function"&&Symbol.iterator,r=t&&e[t],n=0;if(r)return r.call(e);if(e&&typeof e.length=="number")return{next:function(){return e&&n>=e.length&&(e=void 0),{value:e&&e[n++],done:!e}}};throw new TypeError(t?"Object is not iterable.":"Symbol.iterator is not defined.")},ur=(function(e){fr(t,e);function t(){var r=e.call(this)||this;return r.decodeMiddleCounters=Int32Array.from([0,0,0,0]),r}return t.prototype.decodeMiddle=function(r,n,o){var i,a,f,u,s=this.decodeMiddleCounters;s[0]=0,s[1]=0,s[2]=0,s[3]=0;for(var h=r.getSize(),c=n[1],l=0,v=0;v<6&&c<h;v++){var p=O.decodeDigit(r,s,c,O.L_AND_G_PATTERNS);o+=String.fromCharCode(48+p%10);try{for(var d=(i=void 0,lt(s)),_=d.next();!_.done;_=d.next()){var I=_.value;c+=I}}catch(C){i={error:C}}finally{try{_&&!_.done&&(a=d.return)&&a.call(d)}finally{if(i)throw i.error}}p>=10&&(l|=1<<5-v)}o=t.determineFirstDigit(o,l);var m=O.findGuardPattern(r,c,!0,O.MIDDLE_PATTERN,new Int32Array(O.MIDDLE_PATTERN.length).fill(0));c=m[1];for(var v=0;v<6&&c<h;v++){var p=O.decodeDigit(r,s,c,O.L_PATTERNS);o+=String.fromCharCode(48+p);try{for(var g=(f=void 0,lt(s)),E=g.next();!E.done;E=g.next()){var I=E.value;c+=I}}catch(L){f={error:L}}finally{try{E&&!E.done&&(u=g.return)&&u.call(g)}finally{if(f)throw f.error}}}return{rowOffset:c,resultString:o}},t.prototype.getBarcodeFormat=function(){return S.EAN_13},t.determineFirstDigit=function(r,n){for(var o=0;o<10;o++)if(n===this.FIRST_DIGIT_ENCODINGS[o])return r=String.fromCharCode(48+o)+r,r;throw new y},t.FIRST_DIGIT_ENCODINGS=[0,11,13,14,19,25,28,21,22,26],t})(O),K=ur;var sr=(function(){var e=function(t,r){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(n,o){n.__proto__=o}||function(n,o){for(var i in o)o.hasOwnProperty(i)&&(n[i]=o[i])},e(t,r)};return function(t,r){e(t,r);function n(){this.constructor=t}t.prototype=r===null?Object.create(r):(n.prototype=r.prototype,new n)}})(),pt=function(e){var t=typeof Symbol=="function"&&Symbol.iterator,r=t&&e[t],n=0;if(r)return r.call(e);if(e&&typeof e.length=="number")return{next:function(){return e&&n>=e.length&&(e=void 0),{value:e&&e[n++],done:!e}}};throw new TypeError(t?"Object is not iterable.":"Symbol.iterator is not defined.")},cr=(function(e){sr(t,e);function t(){var r=e.call(this)||this;return r.decodeMiddleCounters=Int32Array.from([0,0,0,0]),r}return t.prototype.decodeMiddle=function(r,n,o){var i,a,f,u,s=this.decodeMiddleCounters;s[0]=0,s[1]=0,s[2]=0,s[3]=0;for(var h=r.getSize(),c=n[1],l=0;l<4&&c<h;l++){var v=O.decodeDigit(r,s,c,O.L_PATTERNS);o+=String.fromCharCode(48+v);try{for(var p=(i=void 0,pt(s)),d=p.next();!d.done;d=p.next()){var _=d.value;c+=_}}catch(E){i={error:E}}finally{try{d&&!d.done&&(a=p.return)&&a.call(p)}finally{if(i)throw i.error}}}var I=O.findGuardPattern(r,c,!0,O.MIDDLE_PATTERN,new Int32Array(O.MIDDLE_PATTERN.length).fill(0));c=I[1];for(var l=0;l<4&&c<h;l++){var v=O.decodeDigit(r,s,c,O.L_PATTERNS);o+=String.fromCharCode(48+v);try{for(var m=(f=void 0,pt(s)),g=m.next();!g.done;g=m.next()){var _=g.value;c+=_}}catch(F){f={error:F}}finally{try{g&&!g.done&&(u=m.return)&&u.call(m)}finally{if(f)throw f.error}}}return{rowOffset:c,resultString:o}},t.prototype.getBarcodeFormat=function(){return S.EAN_8},t})(O),V=cr;var hr=(function(){var e=function(t,r){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(n,o){n.__proto__=o}||function(n,o){for(var i in o)o.hasOwnProperty(i)&&(n[i]=o[i])},e(t,r)};return function(t,r){e(t,r);function n(){this.constructor=t}t.prototype=r===null?Object.create(r):(n.prototype=r.prototype,new n)}})(),lr=(function(e){hr(t,e);function t(){var r=e!==null&&e.apply(this,arguments)||this;return r.ean13Reader=new K,r}return t.prototype.getBarcodeFormat=function(){return S.UPC_A},t.prototype.decode=function(r,n){return this.maybeReturnResult(this.ean13Reader.decode(r))},t.prototype.decodeRow=function(r,n,o){return this.maybeReturnResult(this.ean13Reader.decodeRow(r,n,o))},t.prototype.decodeMiddle=function(r,n,o){return this.ean13Reader.decodeMiddle(r,n,o)},t.prototype.maybeReturnResult=function(r){var n=r.getText();if(n.charAt(0)==="0"){var o=new B(n.substring(1),null,null,r.getResultPoints(),S.UPC_A);return r.getResultMetadata()!=null&&o.putAllMetadata(r.getResultMetadata()),o}else throw new y},t.prototype.reset=function(){this.ean13Reader.reset()},t})(O),tt=lr;var pr=function(e){var t=typeof Symbol=="function"&&Symbol.iterator,r=t&&e[t],n=0;if(r)return r.call(e);if(e&&typeof e.length=="number")return{next:function(){return e&&n>=e.length&&(e=void 0),{value:e&&e[n++],done:!e}}};throw new TypeError(t?"Object is not iterable.":"Symbol.iterator is not defined.")},A;(function(e){e[e.Cp437=0]="Cp437",e[e.ISO8859_1=1]="ISO8859_1",e[e.ISO8859_2=2]="ISO8859_2",e[e.ISO8859_3=3]="ISO8859_3",e[e.ISO8859_4=4]="ISO8859_4",e[e.ISO8859_5=5]="ISO8859_5",e[e.ISO8859_6=6]="ISO8859_6",e[e.ISO8859_7=7]="ISO8859_7",e[e.ISO8859_8=8]="ISO8859_8",e[e.ISO8859_9=9]="ISO8859_9",e[e.ISO8859_10=10]="ISO8859_10",e[e.ISO8859_11=11]="ISO8859_11",e[e.ISO8859_13=12]="ISO8859_13",e[e.ISO8859_14=13]="ISO8859_14",e[e.ISO8859_15=14]="ISO8859_15",e[e.ISO8859_16=15]="ISO8859_16",e[e.SJIS=16]="SJIS",e[e.Cp1250=17]="Cp1250",e[e.Cp1251=18]="Cp1251",e[e.Cp1252=19]="Cp1252",e[e.Cp1256=20]="Cp1256",e[e.UnicodeBigUnmarked=21]="UnicodeBigUnmarked",e[e.UTF8=22]="UTF8",e[e.ASCII=23]="ASCII",e[e.Big5=24]="Big5",e[e.GB18030=25]="GB18030",e[e.EUC_KR=26]="EUC_KR"})(A||(A={}));var vr=(function(){function e(t,r,n){for(var o,i,a=[],f=3;f<arguments.length;f++)a[f-3]=arguments[f];this.valueIdentifier=t,this.name=n,typeof r=="number"?this.values=Int32Array.from([r]):this.values=r,this.otherEncodingNames=a,e.VALUE_IDENTIFIER_TO_ECI.set(t,this),e.NAME_TO_ECI.set(n,this);for(var u=this.values,s=0,h=u.length;s!==h;s++){var c=u[s];e.VALUES_TO_ECI.set(c,this)}try{for(var l=pr(a),v=l.next();!v.done;v=l.next()){var p=v.value;e.NAME_TO_ECI.set(p,this)}}catch(d){o={error:d}}finally{try{v&&!v.done&&(i=l.return)&&i.call(l)}finally{if(o)throw o.error}}}return e.prototype.getValueIdentifier=function(){return this.valueIdentifier},e.prototype.getName=function(){return this.name},e.prototype.getValue=function(){return this.values[0]},e.getCharacterSetECIByValue=function(t){if(t<0||t>=900)throw new U("incorect value");var r=e.VALUES_TO_ECI.get(t);if(r===void 0)throw new U("incorect value");return r},e.getCharacterSetECIByName=function(t){var r=e.NAME_TO_ECI.get(t);if(r===void 0)throw new U("incorect value");return r},e.prototype.equals=function(t){if(!(t instanceof e))return!1;var r=t;return this.getName()===r.getName()},e.VALUE_IDENTIFIER_TO_ECI=new Map,e.VALUES_TO_ECI=new Map,e.NAME_TO_ECI=new Map,e.Cp437=new e(A.Cp437,Int32Array.from([0,2]),"Cp437"),e.ISO8859_1=new e(A.ISO8859_1,Int32Array.from([1,3]),"ISO-8859-1","ISO88591","ISO8859_1"),e.ISO8859_2=new e(A.ISO8859_2,4,"ISO-8859-2","ISO88592","ISO8859_2"),e.ISO8859_3=new e(A.ISO8859_3,5,"ISO-8859-3","ISO88593","ISO8859_3"),e.ISO8859_4=new e(A.ISO8859_4,6,"ISO-8859-4","ISO88594","ISO8859_4"),e.ISO8859_5=new e(A.ISO8859_5,7,"ISO-8859-5","ISO88595","ISO8859_5"),e.ISO8859_6=new e(A.ISO8859_6,8,"ISO-8859-6","ISO88596","ISO8859_6"),e.ISO8859_7=new e(A.ISO8859_7,9,"ISO-8859-7","ISO88597","ISO8859_7"),e.ISO8859_8=new e(A.ISO8859_8,10,"ISO-8859-8","ISO88598","ISO8859_8"),e.ISO8859_9=new e(A.ISO8859_9,11,"ISO-8859-9","ISO88599","ISO8859_9"),e.ISO8859_10=new e(A.ISO8859_10,12,"ISO-8859-10","ISO885910","ISO8859_10"),e.ISO8859_11=new e(A.ISO8859_11,13,"ISO-8859-11","ISO885911","ISO8859_11"),e.ISO8859_13=new e(A.ISO8859_13,15,"ISO-8859-13","ISO885913","ISO8859_13"),e.ISO8859_14=new e(A.ISO8859_14,16,"ISO-8859-14","ISO885914","ISO8859_14"),e.ISO8859_15=new e(A.ISO8859_15,17,"ISO-8859-15","ISO885915","ISO8859_15"),e.ISO8859_16=new e(A.ISO8859_16,18,"ISO-8859-16","ISO885916","ISO8859_16"),e.SJIS=new e(A.SJIS,20,"SJIS","Shift_JIS"),e.Cp1250=new e(A.Cp1250,21,"Cp1250","windows-1250"),e.Cp1251=new e(A.Cp1251,22,"Cp1251","windows-1251"),e.Cp1252=new e(A.Cp1252,23,"Cp1252","windows-1252"),e.Cp1256=new e(A.Cp1256,24,"Cp1256","windows-1256"),e.UnicodeBigUnmarked=new e(A.UnicodeBigUnmarked,25,"UnicodeBigUnmarked","UTF-16BE","UnicodeBig"),e.UTF8=new e(A.UTF8,26,"UTF8","UTF-8"),e.ASCII=new e(A.ASCII,Int32Array.from([27,170]),"ASCII","US-ASCII"),e.Big5=new e(A.Big5,28,"Big5"),e.GB18030=new e(A.GB18030,29,"GB18030","GB2312","EUC_CN","GBK"),e.EUC_KR=new e(A.EUC_KR,30,"EUC_KR","EUC-KR"),e})(),M=vr;var dr=(function(){var e=function(t,r){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(n,o){n.__proto__=o}||function(n,o){for(var i in o)o.hasOwnProperty(i)&&(n[i]=o[i])},e(t,r)};return function(t,r){e(t,r);function n(){this.constructor=t}t.prototype=r===null?Object.create(r):(n.prototype=r.prototype,new n)}})(),_r=(function(e){dr(t,e);function t(){return e!==null&&e.apply(this,arguments)||this}return t.kind="UnsupportedOperationException",t})(T),j=_r;var Er=(function(){function e(){}return e.decode=function(t,r){var n=this.encodingName(r);return this.customDecoder?this.customDecoder(t,n):typeof TextDecoder>"u"||this.shouldDecodeOnFallback(n)?this.decodeFallback(t,n):new TextDecoder(n).decode(t)},e.shouldDecodeOnFallback=function(t){return!e.isBrowser()&&t==="ISO-8859-1"},e.encode=function(t,r){var n=this.encodingName(r);return this.customEncoder?this.customEncoder(t,n):typeof TextEncoder>"u"?this.encodeFallback(t):new TextEncoder().encode(t)},e.isBrowser=function(){return typeof window<"u"&&{}.toString.call(window)==="[object Window]"},e.encodingName=function(t){return typeof t=="string"?t:t.getName()},e.encodingCharacterSet=function(t){return t instanceof M?t:M.getCharacterSetECIByName(t)},e.decodeFallback=function(t,r){var n=this.encodingCharacterSet(r);if(e.isDecodeFallbackSupported(n)){for(var o="",i=0,a=t.length;i<a;i++){var f=t[i].toString(16);f.length<2&&(f="0"+f),o+="%"+f}return decodeURIComponent(o)}if(n.equals(M.UnicodeBigUnmarked))return String.fromCharCode.apply(null,new Uint16Array(t.buffer));throw new j("Encoding "+this.encodingName(r)+" not supported by fallback.")},e.isDecodeFallbackSupported=function(t){return t.equals(M.UTF8)||t.equals(M.ISO8859_1)||t.equals(M.ASCII)},e.encodeFallback=function(t){for(var r=btoa(unescape(encodeURIComponent(t))),n=r.split(""),o=[],i=0;i<n.length;i++)o.push(n[i].charCodeAt(0));return new Uint8Array(o)},e})(),rt=Er;var gr=(function(){function e(){}return e.castAsNonUtf8Char=function(t,r){r===void 0&&(r=null);var n=r?r.getName():this.ISO88591;return rt.decode(new Uint8Array([t]),n)},e.guessEncoding=function(t,r){if(r!=null&&r.get(x.CHARACTER_SET)!==void 0)return r.get(x.CHARACTER_SET).toString();for(var n=t.length,o=!0,i=!0,a=!0,f=0,u=0,s=0,h=0,c=0,l=0,v=0,p=0,d=0,_=0,I=0,m=t.length>3&&t[0]===239&&t[1]===187&&t[2]===191,g=0;g<n&&(o||i||a);g++){var E=t[g]&255;a&&(f>0?(E&128)===0?a=!1:f--:(E&128)!==0&&((E&64)===0?a=!1:(f++,(E&32)===0?u++:(f++,(E&16)===0?s++:(f++,(E&8)===0?h++:a=!1))))),o&&(E>127&&E<160?o=!1:E>159&&(E<192||E===215||E===247)&&I++),i&&(c>0?E<64||E===127||E>252?i=!1:c--:E===128||E===160||E>239?i=!1:E>160&&E<224?(l++,p=0,v++,v>d&&(d=v)):E>127?(c++,v=0,p++,p>_&&(_=p)):(v=0,p=0))}return a&&f>0&&(a=!1),i&&c>0&&(i=!1),a&&(m||u+s+h>0)?e.UTF8:i&&(e.ASSUME_SHIFT_JIS||d>=3||_>=3)?e.SHIFT_JIS:o&&i?d===2&&l===2||I*10>=n?e.SHIFT_JIS:e.ISO88591:o?e.ISO88591:i?e.SHIFT_JIS:a?e.UTF8:e.PLATFORM_DEFAULT_ENCODING},e.format=function(t){for(var r=[],n=1;n<arguments.length;n++)r[n-1]=arguments[n];var o=-1;function i(f,u,s,h,c,l){if(f==="%%")return"%";if(r[++o]!==void 0){f=h?parseInt(h.substr(1)):void 0;var v=c?parseInt(c.substr(1)):void 0,p;switch(l){case"s":p=r[o];break;case"c":p=r[o][0];break;case"f":p=parseFloat(r[o]).toFixed(f);break;case"p":p=parseFloat(r[o]).toPrecision(f);break;case"e":p=parseFloat(r[o]).toExponential(f);break;case"x":p=parseInt(r[o]).toString(v||16);break;case"d":p=parseFloat(parseInt(r[o],v||10).toPrecision(f)).toFixed(0);break}p=typeof p=="object"?JSON.stringify(p):(+p).toString(v);for(var d=parseInt(s),_=s&&s[0]+""=="0"?"0":" ";p.length<d;)p=u!==void 0?p+_:_+p;return p}}var a=/%(-)?(0?[0-9]+)?([.][0-9]+)?([#][0-9]+)?([scfpexd%])/g;return t.replace(a,i)},e.getBytes=function(t,r){return rt.encode(t,r)},e.getCharCode=function(t,r){return r===void 0&&(r=0),t.charCodeAt(r)},e.getCharAt=function(t){return String.fromCharCode(t)},e.SHIFT_JIS=M.SJIS.getName(),e.GB2312="GB2312",e.ISO88591=M.ISO8859_1.getName(),e.EUC_JP="EUC_JP",e.UTF8=M.UTF8.getName(),e.PLATFORM_DEFAULT_ENCODING=e.UTF8,e.ASSUME_SHIFT_JIS=!1,e})(),vt=gr;var Sr=(function(){function e(t){t===void 0&&(t=""),this.value=t}return e.prototype.enableDecoding=function(t){return this.encoding=t,this},e.prototype.append=function(t){return typeof t=="string"?this.value+=t.toString():this.encoding?this.value+=vt.castAsNonUtf8Char(t,this.encoding):this.value+=String.fromCharCode(t),this},e.prototype.appendChars=function(t,r,n){for(var o=r;r<r+n;o++)this.append(t[o]);return this},e.prototype.length=function(){return this.value.length},e.prototype.charAt=function(t){return this.value.charAt(t)},e.prototype.deleteCharAt=function(t){this.value=this.value.substr(0,t)+this.value.substring(t+1)},e.prototype.setCharAt=function(t,r){this.value=this.value.substr(0,t)+r+this.value.substr(t+1)},e.prototype.substring=function(t,r){return this.value.substring(t,r)},e.prototype.setLengthToZero=function(){this.value=""},e.prototype.toString=function(){return this.value},e.prototype.insert=function(t,r){this.value=this.value.substring(0,t)+r+this.value.substring(t)},e})(),k=Sr;var yr=(function(){var e=function(t,r){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(n,o){n.__proto__=o}||function(n,o){for(var i in o)o.hasOwnProperty(i)&&(n[i]=o[i])},e(t,r)};return function(t,r){e(t,r);function n(){this.constructor=t}t.prototype=r===null?Object.create(r):(n.prototype=r.prototype,new n)}})(),Ar=function(e){var t=typeof Symbol=="function"&&Symbol.iterator,r=t&&e[t],n=0;if(r)return r.call(e);if(e&&typeof e.length=="number")return{next:function(){return e&&n>=e.length&&(e=void 0),{value:e&&e[n++],done:!e}}};throw new TypeError(t?"Object is not iterable.":"Symbol.iterator is not defined.")},mr=(function(e){yr(t,e);function t(){var r=e.call(this)||this;return r.decodeMiddleCounters=new Int32Array(4),r}return t.prototype.decodeMiddle=function(r,n,o){var i,a,f=this.decodeMiddleCounters.map(function(_){return _});f[0]=0,f[1]=0,f[2]=0,f[3]=0;for(var u=r.getSize(),s=n[1],h=0,c=0;c<6&&s<u;c++){var l=t.decodeDigit(r,f,s,t.L_AND_G_PATTERNS);o+=String.fromCharCode(48+l%10);try{for(var v=(i=void 0,Ar(f)),p=v.next();!p.done;p=v.next()){var d=p.value;s+=d}}catch(_){i={error:_}}finally{try{p&&!p.done&&(a=v.return)&&a.call(v)}finally{if(i)throw i.error}}l>=10&&(h|=1<<5-c)}return t.determineNumSysAndCheckDigit(new k(o),h),s},t.prototype.decodeEnd=function(r,n){return t.findGuardPatternWithoutCounters(r,n,!0,t.MIDDLE_END_PATTERN)},t.prototype.checkChecksum=function(r){return O.checkChecksum(t.convertUPCEtoUPCA(r))},t.determineNumSysAndCheckDigit=function(r,n){for(var o=0;o<=1;o++)for(var i=0;i<10;i++)if(n===this.NUMSYS_AND_CHECK_DIGIT_PATTERNS[o][i]){r.insert(0,"0"+o),r.append("0"+i);return}throw y.getNotFoundInstance()},t.prototype.getBarcodeFormat=function(){return S.UPC_E},t.convertUPCEtoUPCA=function(r){var n=r.slice(1,7).split("").map(function(a){return a.charCodeAt(0)}),o=new k;o.append(r.charAt(0));var i=n[5];switch(i){case 0:case 1:case 2:o.appendChars(n,0,2),o.append(i),o.append("0000"),o.appendChars(n,2,3);break;case 3:o.appendChars(n,0,3),o.append("00000"),o.appendChars(n,3,2);break;case 4:o.appendChars(n,0,4),o.append("00000"),o.append(n[4]);break;default:o.appendChars(n,0,5),o.append("0000"),o.append(i);break}return r.length>=8&&o.append(r.charAt(7)),o.toString()},t.MIDDLE_END_PATTERN=Int32Array.from([1,1,1,1,1,1]),t.NUMSYS_AND_CHECK_DIGIT_PATTERNS=[Int32Array.from([56,52,50,49,44,38,35,42,41,37]),Int32Array.from([7,11,13,14,19,25,28,21,22,1])],t})(O),et=mr;var Or=(function(){var e=function(t,r){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(n,o){n.__proto__=o}||function(n,o){for(var i in o)o.hasOwnProperty(i)&&(n[i]=o[i])},e(t,r)};return function(t,r){e(t,r);function n(){this.constructor=t}t.prototype=r===null?Object.create(r):(n.prototype=r.prototype,new n)}})(),dt=function(e){var t=typeof Symbol=="function"&&Symbol.iterator,r=t&&e[t],n=0;if(r)return r.call(e);if(e&&typeof e.length=="number")return{next:function(){return e&&n>=e.length&&(e=void 0),{value:e&&e[n++],done:!e}}};throw new TypeError(t?"Object is not iterable.":"Symbol.iterator is not defined.")},Ir=(function(e){Or(t,e);function t(r){var n=e.call(this)||this,o=r==null?null:r.get(x.POSSIBLE_FORMATS),i=[];return o!=null&&(o.indexOf(S.EAN_13)>-1&&i.push(new K),o.indexOf(S.UPC_A)>-1&&i.push(new tt),o.indexOf(S.EAN_8)>-1&&i.push(new V),o.indexOf(S.UPC_E)>-1&&i.push(new et)),i.length===0&&(i.push(new K),i.push(new tt),i.push(new V),i.push(new et)),n.readers=i,n}return t.prototype.decodeRow=function(r,n,o){var i,a;try{for(var f=dt(this.readers),u=f.next();!u.done;u=f.next()){var s=u.value;try{var h=s.decodeRow(r,n,o),c=h.getBarcodeFormat()===S.EAN_13&&h.getText().charAt(0)==="0",l=o==null?null:o.get(x.POSSIBLE_FORMATS),v=l==null||l.includes(S.UPC_A);if(c&&v){var p=h.getRawBytes(),d=new B(h.getText().substring(1),p,p?p.length:null,h.getResultPoints(),S.UPC_A);return d.putAllMetadata(h.getResultMetadata()),d}return h}catch{}}}catch(_){i={error:_}}finally{try{u&&!u.done&&(a=f.return)&&a.call(f)}finally{if(i)throw i.error}}throw new y},t.prototype.reset=function(){var r,n;try{for(var o=dt(this.readers),i=o.next();!i.done;i=o.next()){var a=i.value;a.reset()}}catch(f){r={error:f}}finally{try{i&&!i.done&&(n=o.return)&&n.call(o)}finally{if(r)throw r.error}}},t})(G),_t=Ir;var wr=(function(){function e(t){if(this.binarizer=t,t===null)throw new w("Binarizer must be non-null.")}return e.prototype.getWidth=function(){return this.binarizer.getWidth()},e.prototype.getHeight=function(){return this.binarizer.getHeight()},e.prototype.getBlackRow=function(t,r){return this.binarizer.getBlackRow(t,r)},e.prototype.getBlackMatrix=function(){return(this.matrix===null||this.matrix===void 0)&&(this.matrix=this.binarizer.getBlackMatrix()),this.matrix},e.prototype.isCropSupported=function(){return this.binarizer.getLuminanceSource().isCropSupported()},e.prototype.crop=function(t,r,n,o){var i=this.binarizer.getLuminanceSource().crop(t,r,n,o);return new e(this.binarizer.createBinarizer(i))},e.prototype.isRotateSupported=function(){return this.binarizer.getLuminanceSource().isRotateSupported()},e.prototype.rotateCounterClockwise=function(){var t=this.binarizer.getLuminanceSource().rotateCounterClockwise();return new e(this.binarizer.createBinarizer(t))},e.prototype.rotateCounterClockwise45=function(){var t=this.binarizer.getLuminanceSource().rotateCounterClockwise45();return new e(this.binarizer.createBinarizer(t))},e.prototype.toString=function(){try{return this.getBlackMatrix().toString()}catch{return""}},e})(),Et=wr;var Cr=(function(){function e(t){this.source=t}return e.prototype.getLuminanceSource=function(){return this.source},e.prototype.getWidth=function(){return this.source.getWidth()},e.prototype.getHeight=function(){return this.source.getHeight()},e})(),gt=Cr;var xr=(function(){function e(t,r,n,o){if(this.width=t,this.height=r,this.rowSize=n,this.bits=o,r==null&&(r=t),this.height=r,t<1||r<1)throw new w("Both dimensions must be greater than 0");n==null&&(n=Math.floor((t+31)/32)),this.rowSize=n,o==null&&(this.bits=new Int32Array(this.rowSize*this.height))}return e.parseFromBooleanArray=function(t){for(var r=t.length,n=t[0].length,o=new e(n,r),i=0;i<r;i++)for(var a=t[i],f=0;f<n;f++)a[f]&&o.set(f,i);return o},e.parseFromString=function(t,r,n){if(t===null)throw new w("stringRepresentation cannot be null");for(var o=new Array(t.length),i=0,a=0,f=-1,u=0,s=0;s<t.length;)if(t.charAt(s)===`
+`||t.charAt(s)==="\r"){if(i>a){if(f===-1)f=i-a;else if(i-a!==f)throw new w("row lengths do not match");a=i,u++}s++}else if(t.substring(s,s+r.length)===r)s+=r.length,o[i]=!0,i++;else if(t.substring(s,s+n.length)===n)s+=n.length,o[i]=!1,i++;else throw new w("illegal character encountered: "+t.substring(s));if(i>a){if(f===-1)f=i-a;else if(i-a!==f)throw new w("row lengths do not match");u++}for(var h=new e(f,u),c=0;c<i;c++)o[c]&&h.set(Math.floor(c%f),Math.floor(c/f));return h},e.prototype.get=function(t,r){var n=r*this.rowSize+Math.floor(t/32);return(this.bits[n]>>>(t&31)&1)!==0},e.prototype.set=function(t,r){var n=r*this.rowSize+Math.floor(t/32);this.bits[n]|=1<<(t&31)&4294967295},e.prototype.unset=function(t,r){var n=r*this.rowSize+Math.floor(t/32);this.bits[n]&=~(1<<(t&31)&4294967295)},e.prototype.flip=function(t,r){var n=r*this.rowSize+Math.floor(t/32);this.bits[n]^=1<<(t&31)&4294967295},e.prototype.xor=function(t){if(this.width!==t.getWidth()||this.height!==t.getHeight()||this.rowSize!==t.getRowSize())throw new w("input matrix dimensions do not match");for(var r=new b(Math.floor(this.width/32)+1),n=this.rowSize,o=this.bits,i=0,a=this.height;i<a;i++)for(var f=i*n,u=t.getRow(i,r).getBitArray(),s=0;s<n;s++)o[f+s]^=u[s]},e.prototype.clear=function(){for(var t=this.bits,r=t.length,n=0;n<r;n++)t[n]=0},e.prototype.setRegion=function(t,r,n,o){if(r<0||t<0)throw new w("Left and top must be nonnegative");if(o<1||n<1)throw new w("Height and width must be at least 1");var i=t+n,a=r+o;if(a>this.height||i>this.width)throw new w("The region must fit inside the matrix");for(var f=this.rowSize,u=this.bits,s=r;s<a;s++)for(var h=s*f,c=t;c<i;c++)u[h+Math.floor(c/32)]|=1<<(c&31)&4294967295},e.prototype.getRow=function(t,r){r==null||r.getSize()<this.width?r=new b(this.width):r.clear();for(var n=this.rowSize,o=this.bits,i=t*n,a=0;a<n;a++)r.setBulk(a*32,o[i+a]);return r},e.prototype.setRow=function(t,r){R.arraycopy(r.getBitArray(),0,this.bits,t*this.rowSize,this.rowSize)},e.prototype.rotate180=function(){for(var t=this.getWidth(),r=this.getHeight(),n=new b(t),o=new b(t),i=0,a=Math.floor((r+1)/2);i<a;i++)n=this.getRow(i,n),o=this.getRow(r-1-i,o),n.reverse(),o.reverse(),this.setRow(i,o),this.setRow(r-1-i,n)},e.prototype.getEnclosingRectangle=function(){for(var t=this.width,r=this.height,n=this.rowSize,o=this.bits,i=t,a=r,f=-1,u=-1,s=0;s<r;s++)for(var h=0;h<n;h++){var c=o[s*n+h];if(c!==0){if(s<a&&(a=s),s>u&&(u=s),h*32<i){for(var l=0;(c<<31-l&4294967295)===0;)l++;h*32+l<i&&(i=h*32+l)}if(h*32+31>f){for(var l=31;!(c>>>l);)l--;h*32+l>f&&(f=h*32+l)}}}return f<i||u<a?null:Int32Array.from([i,a,f-i+1,u-a+1])},e.prototype.getTopLeftOnBit=function(){for(var t=this.rowSize,r=this.bits,n=0;n<r.length&&r[n]===0;)n++;if(n===r.length)return null;for(var o=n/t,i=n%t*32,a=r[n],f=0;(a<<31-f&4294967295)===0;)f++;return i+=f,Int32Array.from([i,o])},e.prototype.getBottomRightOnBit=function(){for(var t=this.rowSize,r=this.bits,n=r.length-1;n>=0&&r[n]===0;)n--;if(n<0)return null;for(var o=Math.floor(n/t),i=Math.floor(n%t)*32,a=r[n],f=31;!(a>>>f);)f--;return i+=f,Int32Array.from([i,o])},e.prototype.getWidth=function(){return this.width},e.prototype.getHeight=function(){return this.height},e.prototype.getRowSize=function(){return this.rowSize},e.prototype.equals=function(t){if(!(t instanceof e))return!1;var r=t;return this.width===r.width&&this.height===r.height&&this.rowSize===r.rowSize&&z.equals(this.bits,r.bits)},e.prototype.hashCode=function(){var t=this.width;return t=31*t+this.width,t=31*t+this.height,t=31*t+this.rowSize,t=31*t+z.hashCode(this.bits),t},e.prototype.toString=function(t,r,n){return t===void 0&&(t="X "),r===void 0&&(r="  "),n===void 0&&(n=`
+`),this.buildToString(t,r,n)},e.prototype.buildToString=function(t,r,n){for(var o=new k,i=0,a=this.height;i<a;i++){for(var f=0,u=this.width;f<u;f++)o.append(this.get(f,i)?t:r);o.append(n)}return o.toString()},e.prototype.clone=function(){return new e(this.width,this.height,this.rowSize,this.bits.slice())},e})(),W=xr;var Nr=(function(){var e=function(t,r){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(n,o){n.__proto__=o}||function(n,o){for(var i in o)o.hasOwnProperty(i)&&(n[i]=o[i])},e(t,r)};return function(t,r){e(t,r);function n(){this.constructor=t}t.prototype=r===null?Object.create(r):(n.prototype=r.prototype,new n)}})(),Rr=(function(e){Nr(t,e);function t(r){var n=e.call(this,r)||this;return n.luminances=t.EMPTY,n.buckets=new Int32Array(t.LUMINANCE_BUCKETS),n}return t.prototype.getBlackRow=function(r,n){var o=this.getLuminanceSource(),i=o.getWidth();n==null||n.getSize()<i?n=new b(i):n.clear(),this.initArrays(i);for(var a=o.getRow(r,this.luminances),f=this.buckets,u=0;u<i;u++)f[(a[u]&255)>>t.LUMINANCE_SHIFT]++;var s=t.estimateBlackPoint(f);if(i<3)for(var u=0;u<i;u++)(a[u]&255)<s&&n.set(u);else for(var h=a[0]&255,c=a[1]&255,u=1;u<i-1;u++){var l=a[u+1]&255;(c*4-h-l)/2<s&&n.set(u),h=c,c=l}return n},t.prototype.getBlackMatrix=function(){var r=this.getLuminanceSource(),n=r.getWidth(),o=r.getHeight(),i=new W(n,o);this.initArrays(n);for(var a=this.buckets,f=1;f<5;f++)for(var u=Math.floor(o*f/5),s=r.getRow(u,this.luminances),h=Math.floor(n*4/5),c=Math.floor(n/5);c<h;c++){var l=s[c]&255;a[l>>t.LUMINANCE_SHIFT]++}for(var v=t.estimateBlackPoint(a),p=r.getMatrix(),f=0;f<o;f++)for(var d=f*n,c=0;c<n;c++){var l=p[d+c]&255;l<v&&i.set(c,f)}return i},t.prototype.createBinarizer=function(r){return new t(r)},t.prototype.initArrays=function(r){this.luminances.length<r&&(this.luminances=new Uint8ClampedArray(r));for(var n=this.buckets,o=0;o<t.LUMINANCE_BUCKETS;o++)n[o]=0},t.estimateBlackPoint=function(r){for(var n=r.length,o=0,i=0,a=0,f=0;f<n;f++)r[f]>a&&(i=f,a=r[f]),r[f]>o&&(o=r[f]);for(var u=0,s=0,f=0;f<n;f++){var h=f-i,c=r[f]*h*h;c>s&&(u=f,s=c)}if(i>u){var l=i;i=u,u=l}if(u-i<=n/16)throw new y;for(var v=u-1,p=-1,f=u-1;f>i;f--){var d=f-i,c=d*d*(u-f)*(o-r[f]);c>p&&(v=f,p=c)}return v<<t.LUMINANCE_SHIFT},t.LUMINANCE_BITS=5,t.LUMINANCE_SHIFT=8-t.LUMINANCE_BITS,t.LUMINANCE_BUCKETS=1<<t.LUMINANCE_BITS,t.EMPTY=Uint8ClampedArray.from([0]),t})(gt),St=Rr;var Tr=(function(){var e=function(t,r){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(n,o){n.__proto__=o}||function(n,o){for(var i in o)o.hasOwnProperty(i)&&(n[i]=o[i])},e(t,r)};return function(t,r){e(t,r);function n(){this.constructor=t}t.prototype=r===null?Object.create(r):(n.prototype=r.prototype,new n)}})(),Pr=(function(e){Tr(t,e);function t(r){var n=e.call(this,r)||this;return n.matrix=null,n}return t.prototype.getBlackMatrix=function(){if(this.matrix!==null)return this.matrix;var r=this.getLuminanceSource(),n=r.getWidth(),o=r.getHeight();if(n>=t.MINIMUM_DIMENSION&&o>=t.MINIMUM_DIMENSION){var i=r.getMatrix(),a=n>>t.BLOCK_SIZE_POWER;(n&t.BLOCK_SIZE_MASK)!==0&&a++;var f=o>>t.BLOCK_SIZE_POWER;(o&t.BLOCK_SIZE_MASK)!==0&&f++;var u=t.calculateBlackPoints(i,a,f,n,o),s=new W(n,o);t.calculateThresholdForBlock(i,a,f,n,o,u,s),this.matrix=s}else this.matrix=e.prototype.getBlackMatrix.call(this);return this.matrix},t.prototype.createBinarizer=function(r){return new t(r)},t.calculateThresholdForBlock=function(r,n,o,i,a,f,u){for(var s=a-t.BLOCK_SIZE,h=i-t.BLOCK_SIZE,c=0;c<o;c++){var l=c<<t.BLOCK_SIZE_POWER;l>s&&(l=s);for(var v=t.cap(c,2,o-3),p=0;p<n;p++){var d=p<<t.BLOCK_SIZE_POWER;d>h&&(d=h);for(var _=t.cap(p,2,n-3),I=0,m=-2;m<=2;m++){var g=f[v+m];I+=g[_-2]+g[_-1]+g[_]+g[_+1]+g[_+2]}var E=I/25;t.thresholdBlock(r,d,l,E,i,u)}}},t.cap=function(r,n,o){return r<n?n:r>o?o:r},t.thresholdBlock=function(r,n,o,i,a,f){for(var u=0,s=o*a+n;u<t.BLOCK_SIZE;u++,s+=a)for(var h=0;h<t.BLOCK_SIZE;h++)(r[s+h]&255)<=i&&f.set(n+h,o+u)},t.calculateBlackPoints=function(r,n,o,i,a){for(var f=a-t.BLOCK_SIZE,u=i-t.BLOCK_SIZE,s=new Array(o),h=0;h<o;h++){s[h]=new Int32Array(n);var c=h<<t.BLOCK_SIZE_POWER;c>f&&(c=f);for(var l=0;l<n;l++){var v=l<<t.BLOCK_SIZE_POWER;v>u&&(v=u);for(var p=0,d=255,_=0,I=0,m=c*i+v;I<t.BLOCK_SIZE;I++,m+=i){for(var g=0;g<t.BLOCK_SIZE;g++){var E=r[m+g]&255;p+=E,E<d&&(d=E),E>_&&(_=E)}if(_-d>t.MIN_DYNAMIC_RANGE)for(I++,m+=i;I<t.BLOCK_SIZE;I++,m+=i)for(var g=0;g<t.BLOCK_SIZE;g++)p+=r[m+g]&255}var C=p>>t.BLOCK_SIZE_POWER*2;if(_-d<=t.MIN_DYNAMIC_RANGE&&(C=d/2,h>0&&l>0)){var F=(s[h-1][l]+2*s[h][l-1]+s[h-1][l-1])/4;d<F&&(C=F)}s[h][l]=C}}return s},t.BLOCK_SIZE_POWER=3,t.BLOCK_SIZE=1<<t.BLOCK_SIZE_POWER,t.BLOCK_SIZE_MASK=t.BLOCK_SIZE-1,t.MINIMUM_DIMENSION=t.BLOCK_SIZE*5,t.MIN_DYNAMIC_RANGE=24,t})(St),yt=Pr;var Ur=(function(){function e(t,r){this.width=t,this.height=r}return e.prototype.getWidth=function(){return this.width},e.prototype.getHeight=function(){return this.height},e.prototype.isCropSupported=function(){return!1},e.prototype.crop=function(t,r,n,o){throw new j("This luminance source does not support cropping.")},e.prototype.isRotateSupported=function(){return!1},e.prototype.rotateCounterClockwise=function(){throw new j("This luminance source does not support rotation by 90 degrees.")},e.prototype.rotateCounterClockwise45=function(){throw new j("This luminance source does not support rotation by 45 degrees.")},e.prototype.toString=function(){for(var t=new Uint8ClampedArray(this.width),r=new k,n=0;n<this.height;n++){for(var o=this.getRow(n,t),i=0;i<this.width;i++){var a=o[i]&255,f=void 0;a<64?f="#":a<128?f="+":a<192?f=".":f=" ",r.append(f)}r.append(`
+`)}return r.toString()},e})(),X=Ur;var Mr=(function(){var e=function(t,r){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(n,o){n.__proto__=o}||function(n,o){for(var i in o)o.hasOwnProperty(i)&&(n[i]=o[i])},e(t,r)};return function(t,r){e(t,r);function n(){this.constructor=t}t.prototype=r===null?Object.create(r):(n.prototype=r.prototype,new n)}})(),Fr=(function(e){Mr(t,e);function t(r){var n=e.call(this,r.getWidth(),r.getHeight())||this;return n.delegate=r,n}return t.prototype.getRow=function(r,n){for(var o=this.delegate.getRow(r,n),i=this.getWidth(),a=0;a<i;a++)o[a]=255-(o[a]&255);return o},t.prototype.getMatrix=function(){for(var r=this.delegate.getMatrix(),n=this.getWidth()*this.getHeight(),o=new Uint8ClampedArray(n),i=0;i<n;i++)o[i]=255-(r[i]&255);return o},t.prototype.isCropSupported=function(){return this.delegate.isCropSupported()},t.prototype.crop=function(r,n,o,i){return new t(this.delegate.crop(r,n,o,i))},t.prototype.isRotateSupported=function(){return this.delegate.isRotateSupported()},t.prototype.invert=function(){return this.delegate},t.prototype.rotateCounterClockwise=function(){return new t(this.delegate.rotateCounterClockwise())},t.prototype.rotateCounterClockwise45=function(){return new t(this.delegate.rotateCounterClockwise45())},t})(X),At=Fr;var Br=(function(){var e=function(t,r){return e=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(n,o){n.__proto__=o}||function(n,o){for(var i in o)o.hasOwnProperty(i)&&(n[i]=o[i])},e(t,r)};return function(t,r){e(t,r);function n(){this.constructor=t}t.prototype=r===null?Object.create(r):(n.prototype=r.prototype,new n)}})(),Dr=(function(e){Br(t,e);function t(r,n,o,i,a,f,u){var s=e.call(this,n,o)||this;if(s.dataWidth=i,s.dataHeight=a,s.left=f,s.top=u,r.BYTES_PER_ELEMENT===4){for(var h=n*o,c=new Uint8ClampedArray(h),l=0;l<h;l++){var v=r[l],p=v>>16&255,d=v>>7&510,_=v&255;c[l]=(p+d+_)/4&255}s.luminances=c}else s.luminances=r;if(i===void 0&&(s.dataWidth=n),a===void 0&&(s.dataHeight=o),f===void 0&&(s.left=0),u===void 0&&(s.top=0),s.left+n>s.dataWidth||s.top+o>s.dataHeight)throw new w("Crop rectangle does not fit within image data.");return s}return t.prototype.getRow=function(r,n){if(r<0||r>=this.getHeight())throw new w("Requested row is outside the image: "+r);var o=this.getWidth();(n==null||n.length<o)&&(n=new Uint8ClampedArray(o));var i=(r+this.top)*this.dataWidth+this.left;return R.arraycopy(this.luminances,i,n,0,o),n},t.prototype.getMatrix=function(){var r=this.getWidth(),n=this.getHeight();if(r===this.dataWidth&&n===this.dataHeight)return this.luminances;var o=r*n,i=new Uint8ClampedArray(o),a=this.top*this.dataWidth+this.left;if(r===this.dataWidth)return R.arraycopy(this.luminances,a,i,0,o),i;for(var f=0;f<n;f++){var u=f*r;R.arraycopy(this.luminances,a,i,u,r),a+=this.dataWidth}return i},t.prototype.isCropSupported=function(){return!0},t.prototype.crop=function(r,n,o,i){return new t(this.luminances,o,i,this.dataWidth,this.dataHeight,this.left+r,this.top+n)},t.prototype.invert=function(){return new At(this)},t})(X),mt=Dr;var H=new Map;H.set(x.POSSIBLE_FORMATS,[S.EAN_13,S.EAN_8,S.UPC_A,S.UPC_E]);H.set(x.TRY_HARDER,!0);var Ot=new _t(H);window.zxDecode=function(e,t,r){try{let n=Ot.decode(new Et(new yt(new mt(e,t,r))),H);return n?n.getText():null}catch{return null}finally{Ot.reset()}};})();
+// ---------- Scan en direct : la caméra du téléphone lit le code-barres toute seule ----------
+// Chaque image est lue sur le téléphone puis oubliée : aucune image n'est envoyée ni gardée.
+// Trois lecteurs : celui du téléphone (BarcodeDetector, Android/Chrome), ZXing et le décodeur maison.
+// Un code n'est accepté que s'il est lu deux fois de suite à l'identique.
+const LIVE = { on: false, stream: null, timer: 0, el: null, det: null, last: "", hits: 0, t0: 0, onKey: null, back: null };
+const LIVE_FAIL = {
+  frame: "Ici, dans l’aperçu Claude, la caméra en direct est bloquée. Elle marche dans l’appli en ligne (version GitHub). En attendant : prends une photo du code ou tape les chiffres.",
+  denied: "La caméra n’est pas autorisée. Sur iPhone : dans Safari, touche « aA » puis « Réglages du site web » → Caméra → Autoriser, et réessaie. Tu peux aussi prendre une photo ou taper les chiffres.",
+  none: "Pas de caméra trouvée sur cet appareil. Prends une photo du code ou tape les chiffres.",
+  error: "La caméra n’a pas pu démarrer. Prends une photo du code ou tape les chiffres."
+};
+const liveCss = () => {
+  if (document.getElementById("pm-live-css")) return;
+  const st = document.createElement("style"); st.id = "pm-live-css";
+  st.textContent = "@keyframes pmScan{0%{top:10%}50%{top:86%}100%{top:10%}}.pm-live-line{animation:pmScan 2.2s ease-in-out infinite}@media (prefers-reduced-motion: reduce){.pm-live-line{animation:none}}" +
+    ".pm-live button,.pm-live label{min-height:50px;padding:0 18px;border-radius:999px;border:0;font:inherit;font-size:15px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}";
+  document.head.appendChild(st);
+};
+const liveClose = () => {
+  if (!LIVE.on && !LIVE.el) return;
+  LIVE.on = false; clearTimeout(LIVE.timer);
+  try { (LIVE.stream ? LIVE.stream.getTracks() : []).forEach((t) => t.stop()); } catch (e) {}
+  LIVE.stream = null; LIVE.det = null;
+  if (LIVE.el) { LIVE.el.remove(); LIVE.el = null; }
+  if (LIVE.onKey) { document.removeEventListener("keydown", LIVE.onKey, true); LIVE.onKey = null; }
+  const b = LIVE.back; LIVE.back = null;
+  if (b && b.isConnected) { try { b.focus(); } catch (e) {} }
+};
+const lumOf = (im) => {
+  const d = im.data, out = new Uint8ClampedArray(im.width * im.height);
+  for (let i = 0, j = 0; i < out.length; i++, j += 4) out[i] = (d[j] * 77 + d[j + 1] * 150 + d[j + 2] * 29) >> 8;
+  return out;
+};
+const liveFrame = async (video, cv) => {
+  const vw = video.videoWidth, vh = video.videoHeight;
+  if (!vw || !vh) return null;
+  if (LIVE.det) {
+    try { const r = await LIVE.det.detect(video); const c = r && r[0] && String(r[0].rawValue || ""); if (/^\d{8,14}$/.test(c)) return c; }
+    catch (e) { LIVE.det = null; }
+  }
+  // Bande centrale de l'image (là où se trouve le cadre), réduite à 1000 px de large au plus.
+  const sc = Math.min(1, 1000 / vw), w = Math.round(vw * sc), h = Math.round(vh * 0.5 * sc);
+  if (cv.width !== w) cv.width = w;
+  if (cv.height !== h) cv.height = h;
+  const cx = cv.getContext("2d", { willReadFrequently: true });
+  cx.drawImage(video, 0, vh * 0.25, vw, vh * 0.5, 0, 0, w, h);
+  const im = cx.getImageData(0, 0, w, h);
+  let c = null;
+  if (typeof window.zxDecode === "function") { try { c = window.zxDecode(lumOf(im), w, h); } catch (e) {} }
+  if (!c) c = bcFromImageData(im);
+  return c && /^\d{8,14}$/.test(c) ? c : null;
+};
+const liveLoop = async (video, cv, st, onCode) => {
+  if (!LIVE.on) return;
+  let c = null;
+  try { c = await liveFrame(video, cv); } catch (e) {}
+  if (!LIVE.on) return;
+  if (c) {
+    if (c === LIVE.last) LIVE.hits++; else { LIVE.last = c; LIVE.hits = 1; }
+    if (LIVE.hits >= 2) {
+      try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {}
+      liveClose(); onCode(c.length === 12 ? "0" + c : c); return;
+    }
+  }
+  if (Date.now() - LIVE.t0 > 12000 && st.dataset.hint !== "1") { st.dataset.hint = "1"; st.textContent = "Rapproche ou éloigne un peu le téléphone, avec assez de lumière. Ça ne lit pas ? Prends une photo ou tape les chiffres."; }
+  LIVE.timer = setTimeout(() => liveLoop(video, cv, st, onCode), 80);
+};
+const liveOpen = async (o) => {
+  if (LIVE.on) return;
+  const md = typeof navigator !== "undefined" ? navigator.mediaDevices : null;
+  const inFrame = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+  if (!md || !md.getUserMedia) { o.fail(inFrame ? "frame" : "none"); return; }
+  liveCss();
+  LIVE.on = true; LIVE.last = ""; LIVE.hits = 0; LIVE.back = document.activeElement;
+  let font = "system-ui, sans-serif"; try { const fe = document.querySelector("#app button") || document.querySelector("#app span"); if (fe) font = getComputedStyle(fe).fontFamily || font; } catch (e) {}
+  const el = document.createElement("div");
+  el.className = "pm-live";
+  el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Scanner un code-barres");
+  el.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:#10140f;color:#fff;display:flex;flex-direction:column;font-family:" + font;
+  el.innerHTML =
+    '<div style="position:relative;flex:1;overflow:hidden">' +
+      '<video playsinline muted autoplay style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000"></video>' +
+      '<div aria-hidden="true" style="position:absolute;left:8%;right:8%;top:37%;height:26%;border-radius:18px;border:3px solid #fff;box-shadow:0 0 0 2000px rgba(0,0,0,.5)">' +
+        '<div class="pm-live-line" style="position:absolute;left:5%;right:5%;top:50%;height:3px;border-radius:2px;background:#ff5a4e;box-shadow:0 0 12px #ff5a4e"></div>' +
+      '</div>' +
+      '<div style="position:absolute;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 18px) 20px 12px;display:flex;flex-direction:column;gap:6px;text-align:center">' +
+        '<strong style="font-size:20px">Scanner un code-barres</strong>' +
+        '<span data-st role="status" style="font-size:14px;line-height:1.45;opacity:.92">Ouverture de la caméra…</span>' +
+      '</div>' +
+    '</div>' +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:14px 18px calc(env(safe-area-inset-bottom) + 16px)">' +
+      '<button type="button" data-x style="background:#fff;color:#10140f">Annuler</button>' +
+      '<button type="button" data-torch hidden style="background:#2c3a2a;color:#fff">🔦 Lampe</button>' +
+      '<label style="background:#2c3a2a;color:#fff;position:relative">🖼️ Photo<input type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden"></label>' +
+    '</div>';
+  document.body.appendChild(el); LIVE.el = el;
+  const video = el.querySelector("video"), st = el.querySelector("[data-st]"), cv = document.createElement("canvas");
+  video.muted = true; video.setAttribute("muted", ""); video.setAttribute("playsinline", "");
+  const xb = el.querySelector("[data-x]");
+  xb.addEventListener("click", () => { liveClose(); if (o.cancel) o.cancel(); });
+  try { xb.focus(); } catch (e) {}
+  LIVE.onKey = (e) => { if (e.key === "Escape") { e.preventDefault(); liveClose(); if (o.cancel) o.cancel(); } };
+  document.addEventListener("keydown", LIVE.onKey, true);
+  el.querySelector("input[type=file]").addEventListener("change", (e) => { const f = e.target.files && e.target.files[0]; liveClose(); if (f) o.photo(f); });
+  try {
+    const stream = await md.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+    if (!LIVE.on) { stream.getTracks().forEach((t) => t.stop()); return; }
+    LIVE.stream = stream; video.srcObject = stream;
+    try { await video.play(); } catch (e) {}
+    const track = stream.getVideoTracks()[0];
+    try {
+      const caps = track && track.getCapabilities ? track.getCapabilities() : {};
+      if (caps.focusMode && caps.focusMode.indexOf("continuous") >= 0) track.applyConstraints({ advanced: [{ focusMode: "continuous" }] }).catch(() => {});
+      if (caps.torch) {
+        const tb = el.querySelector("[data-torch]"); let on = false; tb.hidden = false;
+        tb.addEventListener("click", () => { on = !on; track.applyConstraints({ advanced: [{ torch: on }] }).catch(() => {}); tb.setAttribute("aria-pressed", String(on)); });
+      }
+    } catch (e) {}
+    if (typeof window.BarcodeDetector === "function") {
+      try {
+        const f = await window.BarcodeDetector.getSupportedFormats();
+        const want = ["ean_13", "ean_8", "upc_a", "upc_e"].filter((x) => f.indexOf(x) >= 0);
+        if (want.length) LIVE.det = new window.BarcodeDetector({ formats: want });
+      } catch (e) {}
+    }
+    st.textContent = "Mets le code-barres dans le cadre : il se lit tout seul.";
+    LIVE.t0 = Date.now();
+    liveLoop(video, cv, st, o.code);
+  } catch (err) {
+    liveClose();
+    const n = err && err.name;
+    o.fail(inFrame ? "frame" : n === "NotAllowedError" || n === "SecurityError" ? "denied" : n === "NotFoundError" || n === "OverconstrainedError" ? "none" : "error");
+  }
+};
+
 // ---------- Données personnelles : gardées seulement sur l'appareil, avec l'accord de la personne ----------
 const LS = (k, v) => { try { if (v === undefined) return window.localStorage.getItem(k); if (v === null) window.localStorage.removeItem(k); else window.localStorage.setItem(k, v); } catch (e) {} return null; };
-const KEEP = ["stores", "diet", "batch", "nutri", "others", "profiles", "nextId", "custom", "theme", "noSauce", "feteGuests", "fetePrefs", "feteDate", "batchDay", "batchTime", "remindOn", "remindWhen", "remindTime", "shopOn", "shopDay", "shopTime", "pseudo", "perso", "favs", "buys", "favAlert", "favSeen", "feteChoice"];
+const KEEP = ["stores", "diet", "batch", "nutri", "others", "profiles", "nextId", "custom", "theme", "noSauce", "feteGuests", "fetePrefs", "feteDate", "batchDay", "batchTime", "remindOn", "remindWhen", "remindTime", "shopOn", "shopDay", "shopTime", "pseudo", "perso", "favs", "buys", "favAlert", "favSeen", "feteChoice", "weekStart", "mealsN", "weekPins", "weekPinsFor", "saved", "track", "trackMe", "journal"];
 const loadFoyer = () => {
   if (LS("promenu.consent") !== "1") return {};
   try { const o = JSON.parse(LS("promenu.foyer") || "{}") || {}; const out = {}; KEEP.forEach((k) => { if (o[k] !== undefined) out[k] = o[k]; }); return out; } catch (e) { return {}; }
@@ -2249,9 +2608,9 @@ class Component extends DCLogic {
       diet: "omni", batch: !!props.batch, nutri: !!props.nutri, others: 0,
       profiles: DEMO_PROFILES(),
       nextId: 3, recipeId: props.recipe || null, excluded: [], checked: {}, cat: "tous", custom: [], draft: NEW_DRAFT(), noSauce: {}, pot: {},
-      theme: props.theme || "auto", sysDark: false, dayIdx: 0, rtab: "ing", showSafety: false, showSeas: false, promoStore: "all", editId: 1, ptab: "alg",
+      theme: props.theme || "auto", sysDark: false, dayIdx: -1, rtab: "ing", showSafety: false, showSeas: false, promoStore: "all", editId: 1, ptab: "alg",
       feteOn: feteDefault(), feteGuests: 4, fetePrefs: {}, feteDate: "24/12", feteAlt: {}, feteCat: "all", feteChoice: {}, feteOpen: "",
-      perso: [], persoDraft: "", favs: {}, buys: {}, favAlert: true, favSeen: "", scanFor: "", scanBusy: false, scanMsg: "", scanErr: false, scanCode: "", prodEdit: "", mineDel: "",
+      weekStart: 0, mealsN: 5, weekPins: {}, weekPinsFor: "", weekEdit: false, pickSlot: -1, saved: {}, track: false, trackMe: null, journal: {}, trackDay: 0, trackPend: null, trackSearch: false, foodQ: "", sportType: "marche", sportMin: "30", trackMeal: "", trackWipe: false, perso: [], persoDraft: "", favs: {}, buys: {}, favAlert: true, favSeen: "", scanFor: "", scanBusy: false, scanMsg: "", scanErr: false, scanCode: "", prodEdit: "", mineDel: "",
       showExpired: false, batchDay: 6, batchTime: "10:00", remindOn: true, remindWhen: "same", remindTime: "09:00", shopOn: true, shopDay: 5, shopTime: "10:00",
       consent: LS("promenu.consent") === "1", consentDraft: false, setup: false, qStep: 0, qAskSave: false,
       splash: !(typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches), wipeAsk: false, recTab: "lib",
@@ -2315,13 +2674,25 @@ class Component extends DCLogic {
     this.setState({
       screen: "welcome", back: "menus", setup: false, wipeAsk: false, consent: false, consentDraft: false,
       stores: DEMO_STORES(), diet: "omni", batch: false, nutri: false, others: 0, profiles: DEMO_PROFILES(), nextId: 3, custom: [], excluded: [], checked: {}, noSauce: {},
-      feteOn: feteDefault(), feteGuests: 4, fetePrefs: {}, feteDate: "24/12", feteAlt: {}, feteChoice: {}, perso: [], favs: {}, buys: {}, favAlert: true, favSeen: "", pseudo: "", commOk: false, reported: {}, recTab: "lib", cat: "tous", editId: 1
+      feteOn: feteDefault(), feteGuests: 4, fetePrefs: {}, feteDate: "24/12", feteAlt: {}, feteChoice: {}, perso: [], favs: {}, buys: {}, favAlert: true, favSeen: "", weekStart: 0, mealsN: 5, weekPins: {}, weekPinsFor: "", weekEdit: false, pickSlot: -1, saved: {}, track: false, trackMe: null, journal: {}, trackDay: 0, trackPend: null, trackSearch: false, foodQ: "", sportType: "marche", sportMin: "30", trackMeal: "", trackWipe: false, dayIdx: -1, pseudo: "", commOk: false, reported: {}, recTab: "lib", cat: "tous", editId: 1
+    });
+  }
+  scanLive(target) {
+    if (this.state.scanBusy) return;
+    this.setState({ scanFor: target, scanErr: false, scanMsg: "" });
+    liveOpen({
+      code: (c) => this.addCode(c, target),
+      photo: (f) => this.scanBlob(f, target),
+      fail: (why) => this.setState({ scanFor: target, scanErr: true, scanMsg: LIVE_FAIL[why] || LIVE_FAIL.error })
     });
   }
   async scanFile(e, target) {
     const f = e && e.target && e.target.files && e.target.files[0];
     if (e && e.target) { try { e.target.value = ""; } catch (x) {} }
     if (!f) return;
+    await this.scanBlob(f, target);
+  }
+  async scanBlob(f, target) {
     this.setState({ scanFor: target, scanBusy: true, scanErr: false, scanMsg: "Lecture du code-barres…" });
     let code = null;
     try { code = await readBarcode(f); } catch (x) {}
@@ -2335,6 +2706,14 @@ class Component extends DCLogic {
     const info = await lookupProduct(code);
     const pd = makeProd(code, info);
     const S = this.state;
+    if (target === "track") {
+      const ok = info.status === "ok", k100 = ok && info.kcal100 != null ? String(info.kcal100) : "";
+      const tmsg = ok ? (k100 ? "✓ " + prodLabel(pd) + " : " + k100 + " kcal pour 100 g. Indique la quantité mangée." : "✓ " + prodLabel(pd) + " trouvé, mais sans calories dans la base : recopie les kcal pour 100 g écrites sur l’étiquette.")
+        : info.status === "absent" ? "Code " + code + " lu, mais ce produit n’est pas dans la base Open Food Facts : écris son nom et les kcal pour 100 g (sur l’étiquette)."
+        : "Code " + code + " lu. La fiche produit n’est pas accessible ici : écris son nom et les kcal pour 100 g (sur l’étiquette).";
+      this.setState({ trackPend: { mode: "per100", name: ok ? prodLabel(pd) : "", q: String(info.serving || 100), k100, src: "scan", code }, trackSearch: false, scanBusy: false, scanErr: !k100, scanMsg: tmsg, scanCode: "" });
+      return;
+    }
     const msg = info.status === "ok" ? "✓ Ajouté : " + prodLabel(pd) + "." : info.status === "absent" ? "Code " + code + " lu, mais ce produit n’est pas dans la base Open Food Facts : écris son nom" + (target === "draft" ? " et coche ses allergènes." : ".") : "Code " + code + " lu. La fiche produit n’est pas accessible ici : écris son nom" + (target === "draft" ? " et coche ses allergènes." : ".");
     if (target === "list") {
       const item = { id: pd.id, name: pd.name ? prodLabel(pd) : "Produit " + code, code, done: false };
@@ -2355,10 +2734,12 @@ class Component extends DCLogic {
     } catch (e) {}
   }
   componentWillUnmount() {
+    liveClose();
     try { this.mq.removeEventListener("change", this.onMq); } catch (e) {}
     try { if (this.unsubComm) this.unsubComm(); if (this.unsubRep) this.unsubRep(); } catch (e) {}
   }
   componentDidUpdate(prev, ps) {
+    if (ps && ps.screen !== this.state.screen && LIVE.on) liveClose();
     const P = this.props;
     if (ps && this.state.consent && KEEP.some((k) => ps[k] !== this.state[k])) this.saveFoyer();
     if (prev.theme !== P.theme && P.theme) this.setState({ theme: P.theme });
@@ -2496,6 +2877,20 @@ class Component extends DCLogic {
       return { love, hate };
     };
 
+    // ---------- Ma semaine : jour de départ, nombre de repas ----------
+    const mon0 = (d) => (d.getDay() + 6) % 7;
+    const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    const dm = (d) => d.getDate() + "/" + (d.getMonth() + 1);
+    const wStart = clamp(+S.weekStart || 0, 0, 6);
+    const mealsN = clamp(+S.mealsN || 5, 1, 7);
+    // Si les jours de repas de cette semaine sont passés, on prépare la semaine qui vient.
+    const nowSlot = (mon0(now) - wStart + 7) % 7, upcoming = nowSlot >= mealsN;
+    const todaySlot = upcoming ? -1 : nowSlot;
+    const wkStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - nowSlot + (upcoming ? 7 : 0));
+    const weekKey = ymd(wkStart);
+    const DAYS_W = WEEKDAYS.map((x, d) => WEEKDAYS[(wStart + d) % 7]);
+    const pins = S.weekPinsFor === weekKey ? S.weekPins || {} : {};
+
     // ---------- Choix des menus ----------
     const dinners = allRecipes.filter((r) => r.cat === "diner" && r.ing.length > 0);
     const okDinners = dinners.filter(recipeOK);
@@ -2503,10 +2898,10 @@ class Component extends DCLogic {
       .map((r, i) => { const t = tasteOf(r); return { r, i, score: keysOf(r.ing).filter((k) => ING[k].role !== "assais" && promoOf(k)).length + t.love.length * 0.6 - t.hate.length * 3 + (r.custom ? 0.5 : 0) }; })
       .filter((o) => o.score > -2)
       .sort((a, b) => b.score - a.score || a.i - b.i);
-    const pickFrom = (list) => {
-      const out = []; let meat = 0;
+    const pickFrom = (list, n, meat0) => {
+      const out = []; let meat = meat0 || 0;
       list.forEach((o) => {
-        if (out.length >= 5) return;
+        if (out.length >= n) return;
         const animal = !dietOK("vege", keysOf(o.r.ing));
         if (S.diet === "flexi" && animal && meat >= 2) return;
         if (animal) meat++;
@@ -2515,8 +2910,16 @@ class Component extends DCLogic {
       return out;
     };
     let cand = scored.filter((o) => S.excluded.indexOf(o.r.id) < 0);
-    if (cand.length < Math.min(5, scored.length)) cand = scored;
-    const picked = pickFrom(cand);
+    if (cand.length < Math.min(mealsN, scored.length)) cand = scored;
+    // Les plats choisis à la main gardent leur jour ; Promenu remplit les autres jours.
+    const pinned = {};
+    Object.keys(pins).forEach((sl) => { const r = okDinners.find((x) => x.id === pins[sl]); if (r && +sl < mealsN && !Object.keys(pinned).some((o) => pinned[o] === r)) pinned[sl] = r; });
+    const pinIds = Object.keys(pinned).map((sl) => pinned[sl].id);
+    const pinMeat = Object.keys(pinned).filter((sl) => !dietOK("vege", keysOf(pinned[sl].ing))).length;
+    const freeR = pickFrom(cand.filter((o) => pinIds.indexOf(o.r.id) < 0), mealsN - pinIds.length, pinMeat);
+    const picked = []; let fi = 0;
+    for (let sl = 0; sl < mealsN; sl++) { if (pinned[sl]) picked.push(pinned[sl]); else if (fi < freeR.length) picked.push(freeR[fi++]); }
+    const keepWeek = (patch) => { const np = {}; picked.forEach((x, j) => { np[j] = x.id; }); return Object.assign({ weekPins: Object.assign(np, patch), weekPinsFor: weekKey, pickSlot: -1 }); };
     const plans = picked.map(plan);
 
     let total = 0, saving = 0, promoIng = 0, allIng = 0;
@@ -2526,7 +2929,7 @@ class Component extends DCLogic {
       const watch = keysOf(r.ing).concat(pl.sauce ? keysOf(pl.sauce.ing) : []).filter((k) => ltpWatch(k).length);
       const warns = t.hate.slice(0, 1).concat(watch.length ? ["⚠️ LTP à surveiller : " + watch.map((k) => ING[k].n.toLowerCase()).join(", ")] : []);
       return {
-        day: DAYS[d], emo: remo(r), name: r.name, time: r.time, costTxt: eur(pl.cost),
+        day: DAYS_W[d], emo: remo(r), name: r.name, time: r.time, costTxt: eur(pl.cost),
         sauce: pl.sauce ? "+ " + pl.sauce.n.charAt(0).toLowerCase() + pl.sauce.n.slice(1) : [r.leg, r.prot, r.fec].filter((x) => x && x !== "—").join(" · "),
         promoTxt: pl.promoN + (pl.promoN > 1 ? " ingrédients en promo" : " ingrédient en promo"),
         dietTxt: dietTag(keysOf(r.ing).concat(pl.sauce ? keysOf(pl.sauce.ing) : [])),
@@ -2535,7 +2938,8 @@ class Component extends DCLogic {
         open: go("recipe", { recipeId: r.id, back: "menus" }),
         swap: () => {
           const left = scored.filter((o) => S.excluded.indexOf(o.r.id) < 0).length;
-          this.setState({ excluded: left > 5 ? S.excluded.concat([r.id]) : [r.id] });
+          const st = keepWeek({}); delete st.weekPins[d];
+          this.setState(Object.assign(st, { excluded: left > mealsN ? S.excluded.concat([r.id]) : [r.id] }));
         }
       };
     });
@@ -2644,8 +3048,17 @@ class Component extends DCLogic {
     plans.forEach((pl) => Object.keys(pl.tot).forEach((k) => { agg[k] = (agg[k] || 0) + pl.tot[k]; }));
     const items = Object.keys(agg).map((k) => {
       const p = promoOf(k); const base = ING[k].c * factorOf(k, agg[k]);
-      return { key: k, q: agg[k], p, cost: base * ratioOf(p) };
+      return { key: k, q: agg[k], p, cost: base * ratioOf(p), save: base * (1 - ratioOf(p)) };
     });
+    // Économies du mois : chaque article en promo coché ajoute ce qu'il fait gagner (une fois par semaine).
+    const monthKey = ymd(now).slice(0, 7);
+    const ledger = (k, amt) => {
+      const id = weekKey + ":" + k, out = {};
+      Object.keys(S.saved || {}).forEach((m) => { const e = Object.assign({}, S.saved[m]); delete e[id]; if (Object.keys(e).length) out[m] = e; });
+      if (amt > 0.004) out[monthKey] = Object.assign({}, out[monthKey] || {}, { [id]: Math.round(amt * 100) / 100 });
+      const keep = {}; Object.keys(out).sort().slice(-13).forEach((m) => { keep[m] = out[m]; });
+      return keep;
+    };
     let doneN = 0;
     const mkItem = (a) => {
       const checked = !!S.checked[a.key];
@@ -2653,7 +3066,7 @@ class Component extends DCLogic {
       return {
         name: a.p ? (EMO[a.key] ? EMO[a.key] + " " : "") + a.p.name : nm(a.key), qty: (a.p ? "il te faut " : "") + qtyTxt(a.key, a.q), promo: !!a.p, tag: a.p ? pctOf(a.p) + (a.p.cond && /Plus|appli|SuperPlus/.test(a.p.cond) ? " · carte/appli" : "") : "", checked,
         textStyle: checked ? "flex: 1; font-size: 15px; color: var(--muted); text-decoration: line-through" : "flex: 1; font-size: 15px; color: var(--ink)",
-        toggle: () => this.setState(Object.assign({ checked: Object.assign({}, S.checked, { [a.key]: !checked }) }, checked ? {} : { buys: Object.assign({}, S.buys, { [a.key]: ((S.buys || {})[a.key] || 0) + 1 }) }))
+        toggle: () => this.setState(Object.assign({ checked: Object.assign({}, S.checked, { [a.key]: !checked }), saved: ledger(a.key, checked ? 0 : a.save || 0) }, checked ? {} : { buys: Object.assign({}, S.buys, { [a.key]: ((S.buys || {})[a.key] || 0) + 1 }) }))
       };
     };
     const groups = [];
@@ -2701,7 +3114,7 @@ class Component extends DCLogic {
       const gap = (d - S.batchDay + 7) % 7;
       const frigo = gap <= 3;
       return {
-        day: DAYS[d], name: remo(r) + " " + r.name,
+        day: DAYS_W[d], name: remo(r) + " " + r.name,
         note: (frigo ? "à manger dans les 3 jours" : "sortir la veille au frigo") + (fresh.length ? " · " + fresh.join(", ") + " à cuire le jour J" : ""),
         where: frigo ? "🧊 Frigo" : "❄️ Congél.",
         whereStyle: frigo ? "flex: none; font-size: 12px; font-weight: 700; background: var(--brand-soft); color: var(--brand-text); border-radius: 999px; padding: 4px 9px" : "flex: none; font-size: 12px; font-weight: 700; background: var(--surface2); color: var(--ink); border-radius: 999px; padding: 4px 9px"
@@ -2711,7 +3124,7 @@ class Component extends DCLogic {
 
 
     // ---------- Questionnaire d'accueil ----------
-    const Q_STEPS = ["stores", "count", "names", "diet", "alg", "likes", "options"].concat(S.nutri ? ["body"] : [], S.qAskSave ? ["save"] : [], ["done"]);
+    const Q_STEPS = ["stores", "count", "names", "diet", "alg", "likes", "options"].concat(S.nutri || S.track ? ["body"] : [], S.qAskSave ? ["save"] : [], ["done"]);
     const qi = Math.min(S.qStep || 0, Q_STEPS.length - 1), qs = Q_STEPS[qi];
     const STICK = [["#2F7D55", "#FFFBEA"], ["#E04E39", "#FFFBEA"], ["#F6C343", "#3F2E00"], ["#F2A07F", "#3B1A0E"], ["#6F7F2C", "#FFFBEA"]];
     const tilt = (i) => [-2.5, 2, -1.5, 3, -3, 1.5][i % 6];
@@ -2743,9 +3156,10 @@ class Component extends DCLogic {
           cycle: () => setProfile(p.id, { likes: Object.assign({}, p.likes, { [k]: v === 0 ? 1 : v === 1 ? -1 : 0 }) }) }; }) })),
       qOpts: [
         ["batch", "Batch cooking", "On cuisine une fois le week-end, on réchauffe la semaine. Promenu te donne le plan et l’ordre des étapes.", "st-carrot"],
-        ["nutri", "Calories adaptées à chacun", "Portions calculées selon l’âge, le poids, la taille, le sport, le travail et l’objectif de chaque personne.", "st-pear"]
+        ["nutri", "Calories adaptées à chacun", "Portions calculées selon l’âge, le poids, la taille, le sport, le travail et l’objectif de chaque personne.", "st-pear"],
+        ["track", "Suivre mes calories à moi", "Ton journal perso : tes repas, les aliments scannés, ton sport, ce qu’il te reste. Pas celui de la famille.", "st-lemon"]
       ].map(([id, label, sub, img], i) => { const on = !!S[id];
-        return { label, sub, img: PHOTO[img], on, mark: on ? "✓" : "+", toggle: () => this.setState({ [id]: !on }),
+        return { label, sub, img: PHOTO[img], on, mark: on ? "✓" : "+", toggle: () => this.setState(Object.assign({ [id]: !on }, id === "track" && !S.trackMe && S.profiles[0] ? { trackMe: S.profiles[0].id } : {})),
           style: (on ? stickOn(i ? 2 : 0) : stickOff()) + "display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 22px; min-height: 96px" }; }),
       qBody: S.profiles.map((p, pi) => { const nd = needsOf(p);
         return { name: qWho(p, pi), age: p.age, weight: p.weight, height: p.height,
@@ -2903,9 +3317,143 @@ class Component extends DCLogic {
         delStyle: "min-height: 40px; padding: 0 14px; border-radius: 999px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; " + (S.mineDel === r.id ? "border: 0; background: var(--danger-ink); color: #fff" : "border: 1px solid var(--line); background: transparent; color: var(--danger-ink)"),
         del: () => (S.mineDel === r.id ? this.setState({ custom: S.custom.filter((x) => x.id !== r.id), mineDel: "", feteChoice: Object.keys(S.feteChoice || {}).reduce((o, c) => Object.assign(o, { [c]: S.feteChoice[c] === r.id ? "" : S.feteChoice[c] }), {}) }) : this.setState({ mineDel: r.id })) };
     });
+    // ---------- Accueil : économies du mois ----------
+    const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+    const mSum = (m) => Object.keys((S.saved || {})[m] || {}).reduce((t, k) => t + (+S.saved[m][k] || 0), 0);
+    const curSaved = mSum(monthKey), curN = Object.keys((S.saved || {})[monthKey] || {}).length;
+    const prevD = new Date(now.getFullYear(), now.getMonth() - 1, 1), prevSaved = mSum(ymd(prevD).slice(0, 7));
+
+    // ---------- Changer les repas de la semaine ----------
+    const choiceList = scored.map((o) => o.r).concat(okDinners.filter((r) => !scored.some((o) => o.r === r)));
+    const weekRows = picked.map((r, d) => {
+      const open = S.pickSlot === d;
+      const others = picked.filter((x, j) => j !== d).map((x) => x.id);
+      const dd = new Date(wkStart.getFullYear(), wkStart.getMonth(), wkStart.getDate() + d);
+      return {
+        day: DAYS_W[d] + " " + dm(dd), name: remo(r) + " " + r.name, open,
+        swap: menu[d].swap, swapAria: "Autre idée pour " + DAYS_W[d].toLowerCase(),
+        togglePick: () => this.setState({ pickSlot: open ? -1 : d }),
+        pickStyle: (open ? CHIP_ON : CHIP_OFF) + "; flex: none",
+        choices: open ? choiceList.filter((x) => others.indexOf(x.id) < 0).map((x) => {
+          const on = x.id === r.id, t = tasteOf(x), pn = keysOf(x.ing).filter((k) => ING[k].role !== "assais" && promoOf(k)).length;
+          return { name: remo(x) + " " + x.name, on,
+            sub: [on ? "✓ Au menu" : "", x.custom ? "Ma recette" : "", pn ? pn + " en promo" : "pas de promo", x.time, t.hate[0] || t.love[0] || ""].filter(Boolean).join(" · "),
+            pick: () => this.setState(Object.assign(keepWeek({ [d]: x.id }), { excluded: S.excluded.filter((id) => id !== x.id), dayIdx: -1 })),
+            style: "flex: none; text-align: left; display: flex; flex-direction: column; gap: 2px; min-height: 52px; padding: 8px 12px; border-radius: 14px; font-family: inherit; cursor: pointer; color: var(--ink); " + (on ? "border: 2px solid var(--brand); background: var(--brand-soft)" : "border: 1px solid var(--line); background: var(--surface)") };
+        }) : []
+      };
+    });
+    const stepBtn = "width: 44px; height: 44px; flex: none; border-radius: 22px; border: 1px solid var(--line); background: var(--surface2); color: var(--ink); font-family: inherit; font-size: 20px; font-weight: 700; cursor: pointer";
+    const weekVals = {
+      monthLabel: "Économisé en " + MONTHS[now.getMonth()], monthSavedTxt: eur(curSaved),
+      monthSub: (curN ? curN + " article" + (curN > 1 ? "s" : "") + " en promo coché" + (curN > 1 ? "s" : "") + " dans ta liste" : "Coche tes promos dans ta liste en faisant tes courses : on les additionne.") + (prevSaved > 0 ? " · " + MONTHS[prevD.getMonth()] + " : " + eur(prevSaved) : ""),
+      monthAria: "Économisé en " + MONTHS[now.getMonth()] + " : " + eur(curSaved) + ". Ouvrir ma liste de courses",
+      weekTitle: "La semaine · " + picked.length + (picked.length > 1 ? " repas" : " repas"), weekEdit: !!S.weekEdit,
+      weekEditCta: S.weekEdit ? "Terminé" : "✏️ Changer", toggleWeekEdit: () => this.setState({ weekEdit: !S.weekEdit, pickSlot: -1 }),
+      weekRows, weekHasPins: Object.keys(pins).length > 0 || S.excluded.length > 0,
+      resetWeek: () => this.setState({ weekPins: {}, weekPinsFor: "", excluded: [], pickSlot: -1, dayIdx: -1 }),
+      startDays: WEEKDAYS.map((full, i) => ({ full, short: full.charAt(0), on: wStart === i, style: wStart === i ? DAY_ON : DAY_OFF, pick: () => this.setState({ weekStart: i, dayIdx: -1, pickSlot: -1 }) })),
+      mealsN, stepBtn, mealsHelp: mealsN + (mealsN > 1 ? " dîners" : " dîner") + " par semaine, du " + DAYS_W[0].toLowerCase() + " au " + DAYS_W[mealsN - 1].toLowerCase(),
+      mealsMinus: () => this.setState({ mealsN: Math.max(1, mealsN - 1), dayIdx: -1 }), mealsPlus: () => this.setState({ mealsN: Math.min(7, mealsN + 1), dayIdx: -1 })
+    };
+
+    // ---------- Mon suivi calories : option perso, désactivée au départ ----------
+    const me = S.profiles.find((x) => x.id === S.trackMe) || S.profiles[0] || null;
+    const myNeed = me ? needsOf(me) : null;
+    const myW = me ? parseFloat(me.weight) : NaN;
+    const statsOf = (date) => {
+      const key = ymd(date), J = Object.assign({ food: [], sport: [], dinnerOff: false }, (S.journal || {})[key] || {});
+      const diff = Math.round((new Date(date.getFullYear(), date.getMonth(), date.getDate()) - wkStart) / 864e5);
+      const pl = diff >= 0 && diff < picked.length ? plans[diff] : null;
+      const eat = pl && me ? pl.eaters.find((e) => e.name === nameOf(me)) : null;
+      const dinK = eat ? Math.round(macrosOf(eat.qs).k) : 0;
+      const foodK = J.food.reduce((t, f) => t + (+f.kcal || 0), 0), sportK = J.sport.reduce((t, x) => t + (+x.kcal || 0), 0);
+      const eaten = foodK + (eat && !J.dinnerOff ? dinK : 0), goal = myNeed ? myNeed.kcal : 0;
+      return { key, J, r: eat ? picked[diff] : null, dinK, eaten, sportK, goal, left: goal + sportK - eaten };
+    };
+    const tDay = clamp(+S.trackDay || 0, -60, 0);
+    const tDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + tDay);
+    const T = statsOf(tDate), T0 = tDay === 0 ? T : statsOf(now);
+    const setJ = (patch, extra) => {
+      const nj = Object.assign({}, S.journal || {}); nj[T.key] = Object.assign({}, T.J, patch);
+      const ks = Object.keys(nj).sort(); ks.slice(0, Math.max(0, ks.length - 60)).forEach((k) => { delete nj[k]; });
+      this.setState(Object.assign({ journal: nj }, extra || {}));
+    };
+    const MEALS = [["matin", "☕", "Petit-déj"], ["midi", "🥗", "Midi"], ["soir", "🍽️", "Soir"], ["encas", "🍎", "En-cas"]];
+    const hr = now.getHours(), autoMeal = hr < 10 ? "matin" : hr < 15 ? "midi" : hr < 18 ? "encas" : "soir";
+    const meal = S.trackMeal || autoMeal;
+    const SPORTS = [["marche", "🚶 Marche", 3.5], ["rapide", "🚶 Marche rapide", 4.8], ["course", "🏃 Course", 9], ["velo", "🚴 Vélo", 7], ["natation", "🏊 Natation", 7], ["muscu", "🏋️ Muscu", 5], ["fitness", "💃 Fitness, danse", 6], ["yoga", "🧘 Yoga, étirements", 2.8], ["maison", "🧹 Ménage, jardin", 3.5]];
+    const sp = SPORTS.find((x) => x[0] === S.sportType) || SPORTS[0], spMin = parseFloat(S.sportMin) || 0;
+    // (MET - 1) : on ne compte que l'effort en plus du repos, déjà dans l'objectif du jour.
+    const spK = myW >= 35 && spMin > 0 ? Math.round((sp[2] - 1) * myW * spMin / 60) : 0;
+    const P = S.trackPend;
+    const pq = P ? parseFloat(String(P.q || "").replace(",", ".")) || 0 : 0;
+    const pendK = !P ? 0 : P.mode === "ing" ? (ING[P.key] ? ING[P.key].k * factorOf(P.key, pq) : 0) : P.mode === "per100" ? (parseFloat(String(P.k100 || "").replace(",", ".")) || 0) * pq / 100 : parseFloat(P.kcal) || 0;
+    const setPend = (patch) => this.setState({ trackPend: Object.assign({}, S.trackPend, patch) });
+    const numIn = (v, n) => String(v).replace(/[^\d.,]/g, "").slice(0, n);
+    const pUnit = P && P.mode === "ing" && ING[P.key] ? ING[P.key].u : "g";
+    const tp = P ? {
+      name: P.name || "", onName: (e) => setPend({ name: e.target.value.slice(0, 60) }),
+      hasQty: P.mode !== "manual", q: P.q || "", onQ: (e) => setPend({ q: numIn(e.target.value, 6) }), unit: pUnit,
+      needK100: P.mode === "per100", k100: P.k100 || "", onK100: (e) => setPend({ k100: numIn(e.target.value, 5) }),
+      manual: P.mode === "manual", kcal: P.kcal || "", onKcal: (e) => setPend({ kcal: numIn(e.target.value, 5) }),
+      total: pendK > 0 ? "≈ " + fmtNum(pendK) + " kcal" : P.mode === "per100" ? "Indique les kcal pour 100 g (écrites sur l’étiquette)." : P.mode === "manual" ? "Indique les calories." : "Indique la quantité.",
+      cant: !(pendK > 0) || !String(P.name || "").trim(),
+      add: () => { if (!(pendK > 0) || !String(P.name || "").trim()) return;
+        setJ({ food: T.J.food.concat([{ id: "f" + Date.now().toString(36), name: clip(String(P.name).trim(), 60), kcal: Math.round(pendK), meal, q: P.mode === "manual" ? "" : String(P.q) + " " + pUnit }]) }, { trackPend: null, scanMsg: "", foodQ: "" }); },
+      cancel: () => this.setState({ trackPend: null, scanMsg: "" })
+    } : {};
+    const fq = normTxt(S.foodQ || "").trim();
+    const trackVals = {
+      trackOn: !!S.track, isTrack: S.screen === "track",
+      toggleTrack: () => this.setState({ track: !S.track, trackMe: S.trackMe || (S.profiles[0] ? S.profiles[0].id : null) }),
+      goTrack: go("track", { back: S.screen === "start" ? "start" : "menus", trackDay: 0 }), trackBack: back(S.back === "start" ? "start" : "menus"),
+      trackWhoChips: S.profiles.map((x) => ({ label: nameOf(x), on: me && me.id === x.id, style: me && me.id === x.id ? CHIP_ON : CHIP_OFF, pick: () => this.setState({ trackMe: x.id }) })),
+      trackNoNeed: !!S.track && !myNeed,
+      trackNoNeedTxt: "Pour calculer ton objectif du jour, complète le profil de " + (me ? nameOf(me) : "toi") + " : sexe, âge, poids, taille, activité et objectif.",
+      trackEditMe: () => me && this.setState({ screen: "profiles", editId: me.id, ptab: "goal" }),
+      trackWhoTxt: "Journal perso de " + (me ? nameOf(me) : "toi") + " · rien n’est partagé avec la famille",
+      trackDayTxt: tDay === 0 ? "Aujourd’hui" : tDay === -1 ? "Hier · " + dm(tDate) : WEEKDAYS[mon0(tDate)] + " " + dm(tDate),
+      trackPrev: () => this.setState({ trackDay: Math.max(-60, tDay - 1), trackPend: null }),
+      trackNext: () => this.setState({ trackDay: Math.min(0, tDay + 1), trackPend: null }), trackIsToday: tDay === 0,
+      trackNextStyle: "width: 44px; height: 44px; flex: none; border-radius: 22px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-family: inherit; font-size: 22px; font-weight: 700; cursor: pointer" + (tDay === 0 ? "; opacity: .35; cursor: default" : ""),
+      tGoal: myNeed ? fmtNum(T.goal) : "—", tEaten: fmtNum(T.eaten), tSport: (T.sportK ? "+" : "") + fmtNum(T.sportK),
+      tLeftTxt: !myNeed ? "Objectif à compléter" : T.left >= 0 ? "Reste " + fmtNum(T.left) + " kcal" : "Dépassé de " + fmtNum(-T.left) + " kcal",
+      tBar: "display: block; height: 100%; border-radius: 999px; background: " + (myNeed && T.left < 0 ? "var(--warm-ink)" : "var(--brand-ink)") + "; width: " + (myNeed && T.goal + T.sportK > 0 ? Math.min(100, Math.round(T.eaten / (T.goal + T.sportK) * 100)) : 0) + "%",
+      tNote: myNeed ? "Objectif : tes besoins du jour selon ton profil (activité habituelle comprise" + (me.goal && me.goal !== "maintien" ? ", avec ton objectif" : "") + "). Le sport ajouté ici s’y ajoute." : "",
+      trackHomeTitle: myNeed ? "Aujourd’hui : " + fmtNum(T0.eaten) + " / " + fmtNum(T0.goal + T0.sportK) + " kcal" : "Mon suivi calories",
+      trackHomeSub: myNeed ? (T0.left >= 0 ? "Il te reste " + fmtNum(T0.left) + " kcal" : "Dépassé de " + fmtNum(-T0.left) + " kcal") + (T0.sportK ? " · sport +" + fmtNum(T0.sportK) : "") : "Complète ton profil pour ton objectif",
+      trackHomeBar: "display: block; height: 100%; border-radius: 999px; background: " + (myNeed && T0.left < 0 ? "var(--warm-ink)" : "var(--brand)") + "; width: " + (myNeed && T0.goal + T0.sportK > 0 ? Math.min(100, Math.round(T0.eaten / (T0.goal + T0.sportK) * 100)) : 0) + "%",
+      trackHasDinner: !!T.r, trackDinnerOn: !!T.r && !T.J.dinnerOff,
+      trackDinnerTxt: T.r ? "Dîner Promenu : " + T.r.name : "", trackDinnerK: T.r ? "≈ " + fmtNum(T.dinK) + " kcal · ta portion" : "",
+      toggleTrackDinner: () => setJ({ dinnerOff: !T.J.dinnerOff }),
+      trackFoods: MEALS.map(([id, emo, label]) => T.J.food.filter((f) => (f.meal || "midi") === id).map((f) => ({ emo, label, name: f.name, q: f.q || "", kcal: fmtNum(f.kcal) + " kcal", aria: "Retirer " + f.name,
+        remove: () => setJ({ food: T.J.food.filter((x) => x.id !== f.id) }) }))).reduce((a, b) => a.concat(b), []),
+      trackFoodEmpty: T.J.food.length === 0 && !T.r,
+      trackMeals: MEALS.map(([id, emo, label]) => ({ label: emo + " " + label, on: meal === id, style: meal === id ? CHIP_ON : CHIP_OFF, pick: () => this.setState({ trackMeal: id }) })),
+      trackSearchOpen: !!S.trackSearch && !P, toggleTrackSearch: () => this.setState({ trackSearch: !S.trackSearch, trackPend: null, scanMsg: "" }),
+      foodQ: S.foodQ || "", onFoodQ: (e) => this.setState({ foodQ: e.target.value.slice(0, 40) }),
+      foodHits: fq.length >= 2 ? Object.keys(ING).filter((k) => normTxt(ING[k].n).indexOf(fq) >= 0).slice(0, 8).map((k) => ({ label: (EMO[k] ? EMO[k] + " " : "") + ING[k].n, sub: fmtNum(ING[k].k) + " kcal " + (isPiece(k) ? "par " + ING[k].u.replace(/s$/, "") : "pour 100 " + ING[k].u),
+        pick: () => this.setState({ trackPend: { mode: "ing", key: k, name: ING[k].n, q: isPiece(k) ? "1" : "100", src: "ing" }, trackSearch: false, foodQ: "" }) })) : [],
+      foodNoHit: fq.length >= 2 && !Object.keys(ING).some((k) => normTxt(ING[k].n).indexOf(fq) >= 0),
+      trackManual: () => this.setState({ trackPend: { mode: "manual", name: S.foodQ || "", kcal: "", src: "manual" }, trackSearch: false, scanMsg: "" }),
+      trackHasPend: !!P, tp,
+      trackSports: T.J.sport.map((x) => ({ name: x.name, min: x.min + " min", kcal: "+" + fmtNum(x.kcal) + " kcal", aria: "Retirer " + x.name, remove: () => setJ({ sport: T.J.sport.filter((y) => y.id !== x.id) }) })),
+      sportChips: SPORTS.map(([id, label]) => ({ label, on: sp[0] === id, style: sp[0] === id ? CHIP_ON : CHIP_OFF, pick: () => this.setState({ sportType: id }) })),
+      sportMin: S.sportMin || "", onSportMin: (e) => this.setState({ sportMin: String(e.target.value).replace(/\D/g, "").slice(0, 3) }),
+      sportCalc: !(myW >= 35) ? "Ajoute ton poids dans ton profil pour calculer." : spK ? "≈ " + fmtNum(spK) + " kcal brûlées en plus" : "Indique la durée.",
+      sportCant: !spK, addSport: (e) => { if (e && e.preventDefault) e.preventDefault(); if (!spK) return; setJ({ sport: T.J.sport.concat([{ id: "s" + Date.now().toString(36), name: sp[1], min: spMin, kcal: spK }]) }); },
+      trackWipeAsk: !!S.trackWipe, askTrackWipe: () => this.setState({ trackWipe: !S.trackWipe }),
+      doTrackWipe: () => this.setState({ journal: {}, trackWipe: false, trackPend: null })
+    };
     const scanVals = {
       scanBtnStyle: "position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; border-radius: 14px; border: 0; background: var(--promo-bg); color: var(--promo-ink); font-size: 15px; font-weight: 800; cursor: pointer" + (S.scanBusy ? "; opacity: .6" : ""),
-      scanFileDraft: (e) => this.scanFile(e, "draft"), scanFileList: (e) => this.scanFile(e, "list"),
+      scanFileDraft: (e) => this.scanFile(e, "draft"), scanFileList: (e) => this.scanFile(e, "list"), scanFileTrack: (e) => this.scanFile(e, "track"),
+      scanLiveDraft: () => this.scanLive("draft"), scanLiveList: () => this.scanLive("list"), scanLiveTrack: () => this.scanLive("track"),
+      scanLiveStyle: "flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; border-radius: 14px; border: 0; background: var(--promo-bg); color: var(--promo-ink); font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer" + (S.scanBusy ? "; opacity: .6" : ""),
+      scanPhotoStyle: "position: relative; flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 50px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 800; cursor: pointer",
+      scanSubmitTrack: (e) => { if (e && e.preventDefault) e.preventDefault(); this.addCode(S.scanCode, "track"); },
+      scanMsgOnTrack: !!S.scanMsg && S.scanFor === "track" && S.screen === "track",
       scanSubmitDraft: (e) => { if (e && e.preventDefault) e.preventDefault(); this.addCode(S.scanCode, "draft"); },
       scanSubmitList: (e) => { if (e && e.preventDefault) e.preventDefault(); this.addCode(S.scanCode, "list"); },
       scanCode: S.scanCode || "", onScanCode: (e) => this.setState({ scanCode: e.target.value.replace(/[^\d ]/g, "").slice(0, 16) }),
@@ -2997,11 +3545,11 @@ class Component extends DCLogic {
     const isDark = S.theme === "dark" || (S.theme === "auto" && S.sysDark);
     const photoOf = (r) => PHOTO[R_PHOTO[r.id] || "hero-panier2"];
     const kcalOf = (pl) => { const e = pl.eaters.find((x) => !x.std) || pl.eaters[0]; return e ? fmtNum(macrosOf(e.qs).k) + " kcal" : "—"; };
-    const dIdx = Math.min(S.dayIdx, Math.max(0, picked.length - 1));
+    const dIdx = Math.min(S.dayIdx >= 0 ? S.dayIdx : todaySlot >= 0 && todaySlot < picked.length ? todaySlot : 0, Math.max(0, picked.length - 1));
     const week = picked.map((r, d) => ({
-      day: DAYS[d], name: r.name, img: photoOf(r), costTxt: eur(plans[d].cost),
+      day: DAYS_W[d], name: r.name, img: photoOf(r), costTxt: eur(plans[d].cost),
       hasBadge: plans[d].promoN > 0, badge: plans[d].promoN + " promo" + (plans[d].promoN > 1 ? "s" : ""),
-      aria: DAYS[d] + " : " + r.name, pick: () => this.setState({ dayIdx: d }),
+      aria: DAYS_W[d] + " : " + r.name, pick: () => this.setState({ dayIdx: d }),
       cardStyle: WEEK_CARD + (d === dIdx ? "; outline: 2.5px solid var(--brand); outline-offset: 0" : "")
     }));
     const tn = picked.length ? Object.assign({}, menu[dIdx], { img: photoOf(picked[dIdx]), kcal: kcalOf(plans[dIdx]) }) : {};
@@ -3166,12 +3714,12 @@ class Component extends DCLogic {
     const certAny = hhCert || prefN("halal") > 0 || prefN("kasher") > 0;
     const seasK = rv.seas.reduce((t, x) => t + parseInt(String(x.kcal).replace(/\D/g, ""), 10), 0);
     const ep = profiles.find((p) => p.id === S.editId) || profiles[0];
-    const nav = (id) => (({ recipe: S.back, batch: "menus", create: "recipes", profiles: "start" })[S.screen] || S.screen) === id ? NAV_ON : NAV_OFF;
+    const nav = (id) => (({ recipe: S.back, batch: "menus", create: "recipes", profiles: "start", track: S.back === "start" ? "start" : "menus" })[S.screen] || S.screen) === id ? NAV_ON : NAV_OFF;
     const remaining = items.length - doneN;
 
     return {
       welcomeImg: PHOTO.accueil,
-      ...qVals, ...scanVals,
+      ...qVals, ...scanVals, ...weekVals, ...trackVals,
       isWelcome: S.screen === "welcome", isPrivacy: S.screen === "privacy", setup: !!S.setup, showNav: S.screen !== "welcome" && !S.setup,
       consent: !!S.consent, consentDraft: !!S.consentDraft, btnMain: BTN_MAIN,
       toggleConsentDraft: () => this.setState({ consentDraft: !S.consentDraft }),
@@ -3306,7 +3854,7 @@ class Component extends DCLogic {
       rootStyle: (isDark ? DARK : LIGHT) + ROOT,
       hello: "Bonjour " + firstName + " 👋", initial: firstName.charAt(0).toUpperCase(),
       photoHero: PHOTO["hero-panier"],
-      week, tn, hasTonight: picked.length > 0, tonightLabel: dIdx === 0 ? "Ce soir" : "Au menu " + DAYS[dIdx].toLowerCase(),
+      week, tn, hasTonight: picked.length > 0, tonightLabel: dIdx === todaySlot ? "Ce soir" : "Au menu " + DAYS_W[dIdx].toLowerCase(),
       hasTop: !!tpm, topStore: tpm ? STORES.find((s) => s.id === tpm.store).name : "", topTitle: tpm ? pctOf(tpm) + " · " + tpm.name : "", topEmo: tpm ? EMO[tpm.key] || "🛒" : "",
       goPromos: go("promos"), goStartTab: go("start"),
       allergyShort: allergySummary ? "Allergies respectées · " + S.profiles.filter((pr) => hasAlg(pr)).map(nameOf).join(", ") : "",
@@ -3383,7 +3931,7 @@ class Component extends DCLogic {
   }
 }
 
-DC.mount(Component, document.getElementById("dc-tpl"), document.getElementById("app"), {"start":"start","nutri":false,"batch":false,"theme":"auto"}, ["welcome","quiz","privacy","start","profiles","menus","recipe","batch","recipes","create","promos","list","fetes"]);
+DC.mount(Component, document.getElementById("dc-tpl"), document.getElementById("app"), {"start":"start","nutri":false,"batch":false,"theme":"auto"}, ["welcome","quiz","privacy","start","profiles","menus","recipe","batch","recipes","create","promos","list","fetes","track"]);
 }
 </script>
 </body>
