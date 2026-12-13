@@ -673,7 +673,7 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
   <div class="qin" style="display: flex; flex-direction: column; gap: 14px">
     <span style="font-size: 13px; font-weight: 700; color: var(--muted)">Question 5 sur 5</span>
     <h1 style="margin: 0; font-size: 34px; line-height: 1.08; font-weight: 800">Quelqu’un est allergique ?</h1>
-    <p style="margin: 0; font-size: 15px; line-height: 1.5; color: var(--muted)">Colle les bons autocollants. Une recette qui contient un de ces allergènes ne sera jamais proposée.</p>
+    <p style="margin: 0; font-size: 15px; line-height: 1.5; color: var(--muted)">Colle les bons autocollants, ou écris une autre allergie. Une recette qui en contient ne sera jamais proposée.</p>
     <template data-for list="{{qAlgs}}" as="qa">
       <section style="background: var(--surface); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px; gap: 10px">
         <span style="font-size: 16px; font-weight: 800">{{qa.name}}</span>
@@ -682,7 +682,9 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
             <button type="button" onClick="{{ch.toggle}}" aria-pressed="{{ch.on}}" style="{{ch.style}}">{{ch.label}}</button>
           </template>
         </div>
-        <input type="text" value="{{qa.other}}" onChange="{{qa.onOther}}" aria-label="{{qa.otherAria}}" placeholder="Autre allergie ? Ex. : kiwi, tomate" autocomplete="off" style="width: 100%; min-height: 46px; box-sizing: border-box; border: 2px dashed var(--line); border-radius: 14px; padding: 0 14px; background: var(--bg); color: var(--ink); font-family: inherit; font-size: 16px">
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 800; color: var(--brand-text)">✏️ Une autre allergie ? Écris-la ici
+        <input type="text" value="{{qa.other}}" onChange="{{qa.onOther}}" aria-label="{{qa.otherAria}}" placeholder="Ex. : kiwi, tomate" autocomplete="off" style="width: 100%; min-height: 46px; box-sizing: border-box; border: 2px solid var(--brand); border-radius: 14px; padding: 0 14px; background: var(--surface); color: var(--ink); font-family: inherit; font-size: 16px">
+        </label>
         <template data-if value="{{qa.hasOtherNote}}"><span style="font-size: 12px; line-height: 1.45; font-weight: 600; color: var(--warm-ink)">{{qa.otherNote}}</span></template>
       </section>
     </template>
@@ -883,8 +885,8 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
           <button type="button" onClick="{{a.toggle}}" aria-pressed="{{a.on}}" style="{{a.style}}">{{a.label}}</button>
         </template>
       </div>
-      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700">Une autre allergie ?
-        <input type="text" value="{{ep.other}}" onChange="{{ep.onOther}}" aria-label="Autre allergie" placeholder="Autre allergie ? Ex. : kiwi, tomate" autocomplete="off" style="width: 100%; min-height: 46px; box-sizing: border-box; border: 2px dashed var(--line); border-radius: 14px; padding: 0 14px; background: var(--bg); color: var(--ink); font-family: inherit; font-size: 16px">
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 800; color: var(--brand-text)">✏️ Une autre allergie ? Écris-la ici
+        <input type="text" value="{{ep.other}}" onChange="{{ep.onOther}}" aria-label="Autre allergie" placeholder="Ex. : kiwi, tomate" autocomplete="off" style="width: 100%; min-height: 46px; box-sizing: border-box; border: 2px solid var(--brand); border-radius: 14px; padding: 0 14px; background: var(--surface); color: var(--ink); font-family: inherit; font-size: 16px">
         <template data-if value="{{ep.hasOtherNote}}"><span style="font-size: 12px; line-height: 1.45; font-weight: 600; color: var(--warm-ink)">{{ep.otherNote}}</span></template>
       </label>
       <template data-if value="{{ep.ltpOn}}">
