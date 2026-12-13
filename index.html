@@ -73,6 +73,16 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
     <button type="button" onClick="{{goStartTab}}" aria-label="Membres de la famille" style="width: 44px; height: 44px; flex: none; border-radius: 22px; border: 0; background: var(--brand-soft); color: var(--brand-text); font-family: inherit; font-size: 17px; font-weight: 800; cursor: pointer">{{initial}}</button>
   </div>
   <h1 style="margin: 0; font-size: 28px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em">Tes dîners de la semaine, <span style="color: var(--brand-text)">sains et malins</span></h1>
+  <template data-if value="{{favAlertOn}}">
+    <div role="status" style="background: var(--promo-bg); color: var(--promo-ink); border-radius: 20px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 15px; font-weight: 800">🔔 {{favAlertTitle}}</span>
+      <span style="font-size: 13px; line-height: 1.45">{{favAlertTxt}}</span>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap">
+        <button type="button" onClick="{{favAlertSee}}" style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 0; background: var(--promo-ink); color: var(--promo-bg); font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer">Voir mes favoris</button>
+        <button type="button" onClick="{{favAlertOk}}" style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid currentColor; background: transparent; color: inherit; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer">OK</button>
+      </div>
+    </div>
+  </template>
 
   <div style="display: flex; align-items: center; gap: 14px; background: var(--brand); color: var(--brand-ink); border-radius: 24px; padding: 16px 16px 16px 20px">
     <div style="flex: 1; display: flex; flex-direction: column; gap: 4px">
@@ -235,6 +245,12 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
             <template data-if value="{{i.noUrl}}"><span style="{{i.tagStyle}}">{{i.tag}}</span></template>
           </div>
         </template>
+        <template data-for list="{{rv.prods}}" as="pd">
+          <div style="display: flex; align-items: center; gap: 12px; background: var(--surface); border-radius: 16px; padding: 8px 12px 8px 8px; box-shadow: var(--shadow)">
+            <span aria-hidden="true" style="width: 44px; height: 44px; flex: none; border-radius: 12px; background: var(--surface2); display: flex; align-items: center; justify-content: center; font-size: 22px">🏷️</span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0"><span style="font-size: 14px; font-weight: 700">{{pd.name}}</span><span style="font-size: 13px; color: var(--muted)">{{pd.qty}}</span><span style="{{pd.algStyle}}">{{pd.algTxt}}</span></span>
+          </div>
+        </template>
         <button type="button" onClick="{{toggleSeas}}" aria-expanded="{{showSeas}}" style="display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 14px; border-radius: 16px; border: 1px dashed var(--line); background: transparent; color: var(--ink); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer"><span>🧂 {{seasTitle}}</span><span style="color: var(--brand-text)">{{seasCta}}</span></button>
         <template data-if value="{{showSeas}}">
           <div style="display: flex; flex-wrap: wrap; gap: 6px">
@@ -306,11 +322,31 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>Créer
     </button>
   </div>
-  <div role="group" aria-label="Recettes" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: var(--surface2); padding: 4px; border-radius: 14px">
+  <div role="group" aria-label="Recettes" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: var(--surface2); padding: 4px; border-radius: 14px">
     <template data-for list="{{recTabs}}" as="rt">
       <button type="button" onClick="{{rt.pick}}" aria-pressed="{{rt.on}}" style="{{rt.style}}">{{rt.label}}</button>
     </template>
   </div>
+  <template data-if value="{{recMine}}">
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <p style="margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted)">Tes propres recettes. Choisis les ingrédients dans la liste ou scanne le code-barres d’un produit : Promenu vérifie les allergies et le régime de la famille.</p>
+    <button type="button" onClick="{{goCreate}}" style="{{btnMain}}">➕ Ajouter une recette</button>
+    <template data-if value="{{mineEmpty}}"><p style="margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); text-align: center; padding: 18px 0">Pas encore de recette perso. Ajoute ta première !</p></template>
+    <template data-for list="{{mineCards}}" as="mc">
+      <div style="background: var(--surface); border-radius: 22px; padding: 14px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px">
+        <button type="button" onClick="{{mc.open}}" style="text-align: left; border: 0; background: none; padding: 0; color: var(--ink); font-family: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 16px; font-weight: 800">{{mc.name}}</span>
+          <span style="font-size: 12px; color: var(--muted)">{{mc.meta}}</span>
+          <span style="{{mc.fitStyle}}">{{mc.fit}}</span>
+        </button>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap">
+          <button type="button" onClick="{{mc.open}}" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer">Voir la recette</button>
+          <button type="button" onClick="{{mc.del}}" style="{{mc.delStyle}}">{{mc.delTxt}}</button>
+        </div>
+      </div>
+    </template>
+  </div>
+  </template>
   <template data-if value="{{recComm}}">
   <div style="display: flex; flex-direction: column; gap: 14px">
     <p style="margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted)">Les recettes partagées par les autres. Les allergènes sont calculés d’après les ingrédients : Promenu te dit si une recette convient à ta famille.</p>
@@ -407,6 +443,29 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
       <button type="button" onClick="{{pc.pick}}" aria-pressed="{{pc.on}}" style="{{pc.style}}">{{pc.label}}</button>
     </template>
   </div>
+  <template data-if value="{{favView}}">
+    <section style="background: var(--surface); border-radius: 22px; padding: 14px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 800">⭐ Mes favoris</h2>
+      <p style="margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted)">Touche l’étoile d’une promo pour suivre cet aliment chaque semaine. Ce que tu coches souvent dans ta liste de courses s’ajoute tout seul (🛒).</p>
+      <template data-if value="{{favHasChips}}">
+        <div style="display: flex; flex-wrap: wrap; gap: 6px">
+          <template data-for list="{{favChips}}" as="fv">
+            <button type="button" onClick="{{fv.remove}}" aria-label="{{fv.aria}}" style="min-height: 38px; padding: 0 12px; border-radius: 999px; border: 0; background: var(--promo-bg); color: var(--promo-ink); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer">{{fv.label}} ✕</button>
+          </template>
+        </div>
+      </template>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: var(--muted)">Ajouter un aliment
+        <select value="" onChange="{{favAdd}}" style="min-height: 46px; border: 1px solid var(--line); border-radius: 12px; padding: 0 8px; background: var(--surface); color: var(--ink); font-family: inherit; font-size: 16px">
+          <option value="">Choisir…</option>
+          <template data-for list="{{favOptions}}" as="o"><option value="{{o.key}}">{{o.label}}</option></template>
+        </select>
+      </label>
+      <label style="display: flex; align-items: center; gap: 12px; min-height: 48px; font-size: 14px; font-weight: 700; cursor: pointer">
+        <input type="checkbox" checked="{{favAlert}}" onChange="{{toggleFavAlert}}" style="width: 22px; height: 22px; accent-color: var(--brand); margin: 0">🔔 Me prévenir à l’ouverture quand un favori est en promo
+      </label>
+    </section>
+    <template data-if value="{{favNone}}"><p style="margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); text-align: center">{{favNoneTxt}}</p></template>
+  </template>
   <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
     <template data-for list="{{promoCards}}" as="p">
       <div style="{{p.cardStyle}}">
@@ -414,6 +473,7 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
           <template data-if value="{{p.img}}"><img src="{{p.img}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 14px; display: block"></template>
           <template data-if value="{{p.noImg}}"><span aria-hidden="true" style="font-size: 48px">{{p.emo}}</span></template>
           <span style="position: absolute; top: 6px; left: 6px; font-size: 11px; font-weight: 800; background: var(--promo-bg); color: var(--promo-ink); padding: 3px 8px; border-radius: 999px">{{p.pct}}</span>
+          <button type="button" onClick="{{p.star}}" aria-pressed="{{p.fav}}" aria-label="{{p.starAria}}" style="{{p.starStyle}}">{{p.starTxt}}</button>
           <template data-if value="{{p.app}}">
             <span style="position: absolute; bottom: 6px; right: 6px; font-size: 10px; font-weight: 800; background: var(--surface); color: var(--ink); padding: 3px 7px; border-radius: 999px">📱 carte / appli</span>
           </template>
@@ -474,9 +534,12 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
     <section style="background: var(--surface); border-radius: 22px; padding: 14px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px">
       <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
         <h2 style="margin: 0; font-size: 18px; font-weight: 800">{{fc.title}}</h2>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end">
+        <button type="button" onClick="{{fc.togglePick}}" aria-expanded="{{fc.pickOpen}}" style="min-height: 40px; padding: 0 12px; border-radius: 999px; border: 0; background: var(--brand); color: var(--brand-ink); font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer">✍️ Choisir</button>
         <template data-if value="{{fc.canSwap}}">
           <button type="button" onClick="{{fc.swap}}" style="min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface2); color: var(--ink); font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer">🔄 Autre idée</button>
         </template>
+        </div>
       </div>
       <template data-for list="{{fc.variants}}" as="v">
         <div style="display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 10px">
@@ -496,6 +559,18 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
           <template data-if value="{{v.hasExtra}}">
             <span style="font-size: 12px; color: var(--muted)">{{v.extra}}</span>
           </template>
+        </div>
+      </template>
+      <template data-if value="{{fc.chosen}}">
+        <button type="button" onClick="{{fc.resetPick}}" style="align-self: flex-start; min-height: 40px; border: 0; background: none; padding: 0; color: var(--brand-text); font-family: inherit; font-size: 13px; font-weight: 800; text-decoration: underline; cursor: pointer">✨ Revenir à la proposition de Promenu</button>
+      </template>
+      <template data-if value="{{fc.pickOpen}}">
+        <div style="display: flex; flex-direction: column; gap: 8px; background: var(--surface2); border-radius: 16px; padding: 10px">
+          <span style="font-size: 13px; font-weight: 800">Choisis ton plat :</span>
+          <template data-for list="{{fc.choices}}" as="ch">
+            <button type="button" onClick="{{ch.pick}}" aria-pressed="{{ch.on}}" style="{{ch.style}}"><span style="font-size: 14px; font-weight: 800">{{ch.name}}</span><span style="font-size: 12px; line-height: 1.35; opacity: .85">{{ch.sub}}</span></button>
+          </template>
+          <button type="button" onClick="{{fc.addOwn}}" style="min-height: 46px; border-radius: 14px; border: 1px dashed var(--brand-text); background: transparent; color: var(--brand-text); font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">➕ Ajouter ma propre recette</button>
         </div>
       </template>
       <template data-if value="{{fc.hasMissing}}">
@@ -549,6 +624,38 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
   <template data-if value="{{hasLabelCheck}}">
     <p style="margin: 0; font-size: 12px; line-height: 1.45; color: var(--warm-ink); background: var(--warm-soft); border-radius: 14px; padding: 10px 12px">⚠️ Allergies dans la famille : lis l’étiquette de {{labelCheck}}.</p>
   </template>
+  <section style="background: var(--surface); border-radius: 22px; padding: 14px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 800">🧺 Mes courses perso</h2>
+      <span style="font-size: 12px; color: var(--muted)">{{persoSub}}</span>
+    </div>
+    <form onSubmit="{{persoAdd}}" style="display: flex; gap: 8px">
+      <input type="text" value="{{persoDraft}}" onChange="{{onPersoDraft}}" maxlength="60" placeholder="Ex. : lessive, papier toilette" aria-label="Ajouter un article à ma liste" style="flex: 1; min-width: 0; min-height: 46px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; background: var(--surface); color: var(--ink); font-family: inherit; font-size: 16px">
+      <button type="submit" style="min-height: 46px; padding: 0 16px; border-radius: 12px; border: 0; background: var(--brand); color: var(--brand-ink); font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">Ajouter</button>
+    </form>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px">
+      <template data-for list="{{persoSugg}}" as="sg">
+        <button type="button" onClick="{{sg.add}}" style="min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px dashed var(--line); background: transparent; color: var(--ink); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer">+ {{sg.label}}</button>
+      </template>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <label style="{{scanBtnStyle}}">📷 Scanner un code-barres<input type="file" accept="image/*" capture="environment" onChange="{{scanFileList}}" style="position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none"></label>
+      <form onSubmit="{{scanSubmitList}}" style="display: flex; gap: 8px">
+        <input type="text" inputmode="numeric" autocomplete="off" value="{{scanCode}}" onChange="{{onScanCode}}" placeholder="ou tape les chiffres sous le code" aria-label="Chiffres du code-barres" style="flex: 1; min-width: 0; min-height: 46px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; background: var(--surface); color: var(--ink); font-family: inherit; font-size: 16px">
+        <button type="submit" style="min-height: 46px; padding: 0 16px; border-radius: 12px; border: 0; background: var(--brand); color: var(--brand-ink); font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">Chercher</button>
+      </form>
+      <template data-if value="{{scanMsgOnList}}"><p role="status" style="{{scanMsgStyle}}">{{scanMsg}}</p></template>
+    </div>
+    <template data-for list="{{persoItems}}" as="pi">
+      <div style="display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding: 4px 0">
+        <label style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer">
+          <input type="checkbox" checked="{{pi.checked}}" onChange="{{pi.toggle}}" style="width: 22px; height: 22px; accent-color: var(--brand); margin: 0; flex: none">
+          <span style="{{pi.textStyle}}">{{pi.name}}</span>
+        </label>
+        <button type="button" onClick="{{pi.remove}}" aria-label="{{pi.removeAria}}" style="width: 44px; height: 44px; flex: none; border-radius: 12px; border: 0; background: var(--surface2); color: var(--muted); font-family: inherit; font-size: 16px; cursor: pointer">✕</button>
+      </div>
+    </template>
+  </section>
   <template data-for list="{{groups}}" as="g">
     <section style="background: var(--surface); border-radius: 20px; padding: 14px 14px 6px; box-shadow: var(--shadow); display: flex; flex-direction: column">
       <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 0 2px 6px">
@@ -836,6 +943,8 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
     <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted)">Si tu partages une recette, elle est publiée avec le pseudo que tu choisis et devient visible par les personnes qui ont accès à Promenu. Rien d’autre n’est partagé : ni ta famille, ni tes allergies, ni ton régime. Tu peux retirer tes recettes à tout moment. Une recette signalée est vérifiée par l’éditeur, qui peut la retirer.</p>
   </section>
   <section style="background: var(--surface); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font-size: 16px; font-weight: 800">Scan de codes-barres</h2>
+    <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted)">La photo du code-barres est lue sur ton téléphone et n’est envoyée nulle part. Seuls les chiffres du code sont envoyés à Open Food Facts (base de données libre de produits alimentaires) pour retrouver le nom et les allergènes du produit ; Open Food Facts reçoit aussi ton adresse IP, comme tout site visité. Rien d’autre n’est envoyé : ni ta famille, ni tes allergies.</p>
     <h2 style="margin: 0; font-size: 16px; font-weight: 800">Tes droits</h2>
     <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted)">Tu peux consulter, corriger et effacer tes données et retirer ton accord à tout moment, directement dans l’appli. Pour l’espace communautaire, écris à l’éditeur. Tu peux aussi introduire une plainte auprès de l’Autorité de protection des données (autoriteprotectiondonnees.be).</p>
   </section>
@@ -1161,7 +1270,7 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
 
 <template data-if value="{{isCreate}}">
 <div style="flex: 1; overflow-y: auto; padding: 14px 18px 28px; display: flex; flex-direction: column; gap: 14px">
-  <button type="button" onClick="{{backRecipes}}" style="align-self: flex-start; display: flex; align-items: center; gap: 4px; min-height: 44px; border: 0; background: none; padding: 0; color: var(--brand-text); font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18 9 12l6-6"></path></svg>Recettes</button>
+  <button type="button" onClick="{{backCreate}}" style="align-self: flex-start; display: flex; align-items: center; gap: 4px; min-height: 44px; border: 0; background: none; padding: 0; color: var(--brand-text); font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18 9 12l6-6"></path></svg>Recettes</button>
   <h1 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.02em">Ma recette</h1>
   <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: var(--muted)">Nom
     <input type="text" value="{{draft.name}}" onChange="{{onDraftName}}" placeholder="Ex. : curry de poulet de mamie" style="min-height: 48px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 14px; padding: 0 14px; background: var(--surface); color: var(--ink); font-family: inherit; font-size: 15px">
@@ -1199,6 +1308,40 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
       <span style="font-size: 12px; color: var(--brand-text)">{{draftPromo}}</span>
       <span style="font-size: 12px; color: var(--brand-text)">{{draftAlg}}</span>
     </div>
+    <div style="border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 14px; font-weight: 800">Produits du commerce</span>
+      <p style="margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); font-size: 12px">Un produit emballé (sauce, pâte, biscuits…) ? Prends son code-barres en photo : Promenu lit ses allergènes quand sa fiche est disponible. Sinon, écris son nom et coche ses allergènes.</p>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+      <label style="{{scanBtnStyle}}">📷 Scanner un code-barres<input type="file" accept="image/*" capture="environment" onChange="{{scanFileDraft}}" style="position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none"></label>
+      <form onSubmit="{{scanSubmitDraft}}" style="display: flex; gap: 8px">
+        <input type="text" inputmode="numeric" autocomplete="off" value="{{scanCode}}" onChange="{{onScanCode}}" placeholder="ou tape les chiffres sous le code" aria-label="Chiffres du code-barres" style="flex: 1; min-width: 0; min-height: 46px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; background: var(--surface); color: var(--ink); font-family: inherit; font-size: 16px">
+        <button type="submit" style="min-height: 46px; padding: 0 16px; border-radius: 12px; border: 0; background: var(--brand); color: var(--brand-ink); font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">Chercher</button>
+      </form>
+      <template data-if value="{{scanMsgOnDraft}}"><p role="status" style="{{scanMsgStyle}}">{{scanMsg}}</p></template>
+    </div>
+      <template data-for list="{{draftProds}}" as="pd">
+        <div style="background: var(--surface2); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; gap: 6px; align-items: center">
+            <input type="text" value="{{pd.name}}" onChange="{{pd.onName}}" maxlength="60" placeholder="Nom du produit" aria-label="Nom du produit" style="flex: 1; min-width: 0; min-height: 46px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; background: var(--surface); color: var(--ink); font-family: inherit; font-size: 16px">
+            <button type="button" onClick="{{pd.remove}}" aria-label="Retirer ce produit" style="width: 44px; height: 44px; flex: none; border-radius: 12px; border: 0; background: var(--surface2); color: var(--muted); font-family: inherit; font-size: 16px; cursor: pointer">✕</button>
+          </div>
+          <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap">
+            <input type="number" inputmode="decimal" value="{{pd.q}}" onChange="{{pd.onQ}}" aria-label="Quantité par personne" style="width: 84px; min-height: 46px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; background: var(--surface); color: var(--ink); font-family: inherit; font-size: 16px">
+            <select value="{{pd.u}}" onChange="{{pd.onU}}" aria-label="Unité" style="min-height: 46px; border: 1px solid var(--line); border-radius: 12px; padding: 0 8px; background: var(--surface); color: var(--ink); font-family: inherit; font-size: 16px"><option value="g">g</option><option value="ml">ml</option><option value="pièce">pièce</option></select>
+            <span style="font-size: 12px; color: var(--muted)">par personne · {{pd.codeTxt}}</span>
+          </div>
+          <span style="{{pd.algStyle}}">{{pd.algTxt}}</span>
+          <button type="button" onClick="{{pd.toggleEdit}}" aria-expanded="{{pd.editing}}" style="align-self: flex-start; min-height: 40px; border: 0; background: none; padding: 0; color: var(--brand-text); font-family: inherit; font-size: 13px; font-weight: 800; text-decoration: underline; cursor: pointer">{{pd.editTxt}}</button>
+          <template data-if value="{{pd.editing}}">
+            <div style="display: flex; flex-wrap: wrap; gap: 6px">
+              <template data-for list="{{pd.chips}}" as="ch">
+                <button type="button" onClick="{{ch.toggle}}" aria-pressed="{{ch.on}}" style="{{ch.style}}">{{ch.label}}</button>
+              </template>
+            </div>
+          </template>
+        </div>
+      </template>
+    </div>
     <template data-if value="{{draftUnsafe}}">
       <p style="margin: 0; font-size: 13px; line-height: 1.45; font-weight: 700; color: var(--danger-ink); background: var(--danger-soft); border-radius: 14px; padding: 10px 12px">{{draftUnsafeTxt}}</p>
     </template>
@@ -1214,7 +1357,7 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
 <nav aria-label="Navigation" style="{{navGrid}}">
   <button type="button" onClick="{{goMenus}}" style="{{navMenus}}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>Accueil</button>
   <button type="button" onClick="{{goRecipes}}" style="{{navRecipes}}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2z"></path><path d="M22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"></path></svg>Recettes</button>
-  <button type="button" onClick="{{goPromos}}" style="{{navPromos}}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></svg>Promos</button>
+  <button type="button" onClick="{{goPromos}}" style="{{navPromos}}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></svg>Promos<template data-if value="{{favDot}}"><span aria-hidden="true" style="position: absolute; top: 6px; left: 50%; margin-left: 8px; width: 10px; height: 10px; border-radius: 5px; background: var(--accent)"></span></template></button>
   <button type="button" onClick="{{goList}}" style="{{navList}}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 14H5z"></path><path d="M9 7a3 3 0 0 1 6 0"></path></svg>Liste<template data-if value="{{hasListBadge}}"><span style="position: absolute; top: 2px; left: 50%; margin-left: 6px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: var(--brand); color: var(--brand-ink); font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{listBadge}}</span></template></button>
   <template data-if value="{{feteOn}}"><button type="button" onClick="{{goFetes}}" style="{{navFetes}}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 7 9h3l-4 6h4l-4 6h12l-4-6h4l-4-6h3z"></path><path d="M12 21v1"></path></svg>Fêtes</button></template>
   <button type="button" onClick="{{goStartTab}}" style="{{navStart}}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>Famille</button>
@@ -1302,7 +1445,7 @@ const DC = (() => {
       for (const [k, v] of d.attrs) n.setAttribute(k, v);
       n.__h = {};
       for (const [ev] of d.evts) {
-        const real = ev === "change" && !(n.type === "checkbox" || n.type === "radio" || d.tag === "select") ? "input" : ev;
+        const real = ev === "change" && !(n.type === "checkbox" || n.type === "radio" || n.type === "file" || d.tag === "select") ? "input" : ev;
         n.__h[ev] = null;
         n.addEventListener(real, (e) => { const h = n.__h[ev]; if (typeof h === "function") h(e); n.__dc && n.__dc.schedule(); });
       }
@@ -1912,7 +2055,7 @@ const BTN_MAIN = "min-height: 54px; border-radius: 999px; border: 0; background:
 const BTN_OFF = "min-height: 54px; border-radius: 999px; border: 0; background: var(--surface2); color: var(--muted); font-family: inherit; font-size: 16px; font-weight: 700";
 const PILL_PROMO = "flex: none; font-size: 11px; font-weight: 800; background: var(--promo-bg); color: var(--promo-ink); border-radius: 999px; padding: 4px 8px";
 const PILL_MUTED = "flex: none; font-size: 11px; font-weight: 600; color: var(--muted)";
-const NEW_DRAFT = () => ({ name: "", cat: "diner", time: "30", mixed: false, rows: [{ k: "poulet", q: "150" }, { k: "riz", q: "70" }, { k: "brocoli", q: "150" }, { k: "huile", q: "10" }], steps: "" });
+const NEW_DRAFT = () => ({ name: "", cat: "diner", time: "30", mixed: false, rows: [{ k: "poulet", q: "150" }, { k: "riz", q: "70" }, { k: "brocoli", q: "150" }, { k: "huile", q: "10" }], steps: "", prods: [], feteCourse: "" });
 const ltpDefault = () => { const o = {}; LTP_OFTEN.forEach((k) => { o[k] = true; }); return o; };
 
 const LIGHT = "--bg:#FBF7E4;--surface:#FFFDF4;--surface2:#F3EDCF;--ink:#1F3B2B;--muted:#62684A;--line:#E6DDB5;--brand:#2F7D55;--brand-ink:#FFFBEA;--brand-soft:#E3EDCC;--brand-text:#24653F;--promo-bg:#F6C343;--promo-ink:#3F2E00;--warm-soft:#FCE6C9;--warm-ink:#8A4B12;--danger-soft:#FBDDD3;--danger-ink:#B3321F;--accent:#E04E39;--shadow:0 1px 2px rgba(31,59,43,.06), 0 10px 26px rgba(98,104,74,.12);--glass:rgba(255,253,244,.94);";
@@ -1934,9 +2077,150 @@ const dayPicker = (cur, set) => WEEKDAYS.map((full, i) => ({ full, short: full.c
 const hFmt = (t) => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ""); return m ? parseInt(m[1], 10) + " h" + (m[2] === "00" ? "" : " " + m[2]) : ""; };
 const SEGS = (items, cur, set) => items.map(([id, label]) => ({ label, on: cur === id, style: cur === id ? SEG_ON : SEG_OFF, pick: () => set(id) }));
 
+// ---------- Lecture d'un code-barres (EAN-13, EAN-8, UPC-A) sur une photo, sans service extérieur ----------
+const BC_L = ["0001101", "0011001", "0010011", "0111101", "0100011", "0110001", "0101111", "0111011", "0110111", "0001011"];
+const BC_W = BC_L.map((c) => { const w = []; let n = 1; for (let i = 1; i <= c.length; i++) { if (i < c.length && c[i] === c[i - 1]) n++; else { w.push(n); n = 1; } } return w; });
+const BC_PAR = ["LLLLLL", "LLGLGG", "LLGGLG", "LLGGGL", "LGLLGG", "LGGLLG", "LGGGLL", "LGLGLG", "LGLGGL", "LGGLGL"];
+const bcDigit = (runs, at, rev) => {
+  const w = runs.slice(at, at + 4); const sum = w[0] + w[1] + w[2] + w[3]; if (!sum) return null;
+  const n = w.map((x) => (x * 7) / sum);
+  let best = null, bd = 9;
+  for (let d = 0; d < 10; d++) for (const g of rev ? [0, 1] : [0]) {
+    const p = g ? BC_W[d].slice().reverse() : BC_W[d];
+    const dist = Math.abs(n[0] - p[0]) + Math.abs(n[1] - p[1]) + Math.abs(n[2] - p[2]) + Math.abs(n[3] - p[3]);
+    if (dist < bd) { bd = dist; best = { d, g }; }
+  }
+  return bd < 2.2 ? best : null;
+};
+const bcGuard = (runs, at, k, mod) => { for (let i = 0; i < k; i++) { const r = runs[at + i] / mod; if (r < 0.4 || r > 2.1) return false; } return true; };
+const bcCheck = (ds) => { const n = ds.length; let s = 0; for (let i = 0; i < n - 1; i++) s += ds[n - 2 - i] * (i % 2 ? 1 : 3); return (10 - (s % 10)) % 10 === ds[n - 1]; };
+// runs : largeurs successives, en commençant par une zone claire (indices pairs = clair, impairs = barres).
+// Un code n'est accepté qu'avec une marge claire avant et après (évite de lire un morceau d'un autre code).
+const bcQuiet = (runs, i, mod) => i >= 0 && i < runs.length && runs[i] >= 2.5 * mod;
+const bcFromRuns = (runs) => {
+  const found = [];
+  for (let st = 1; st + 43 <= runs.length; st += 2) {
+    if (st + 59 < runs.length) {
+      const tot = runs.slice(st, st + 59).reduce((a, b) => a + b, 0), mod = tot / 95;
+      if (bcQuiet(runs, st - 1, mod) && bcQuiet(runs, st + 59, mod) && bcGuard(runs, st, 3, mod) && bcGuard(runs, st + 27, 5, mod) && bcGuard(runs, st + 56, 3, mod)) {
+        const ds = []; let par = ""; let ok = true;
+        for (let i = 0; i < 6 && ok; i++) { const r = bcDigit(runs, st + 3 + i * 4, true); if (!r) ok = false; else { ds.push(r.d); par += r.g ? "G" : "L"; } }
+        for (let i = 0; i < 6 && ok; i++) { const r = bcDigit(runs, st + 32 + i * 4, false); if (!r) ok = false; else ds.push(r.d); }
+        const first = BC_PAR.indexOf(par);
+        if (ok && first >= 0) { const all = [first].concat(ds); if (bcCheck(all)) found.push(all.join("")); }
+      }
+    }
+    if (st + 43 < runs.length) {
+      const tot8 = runs.slice(st, st + 43).reduce((a, b) => a + b, 0), mod8 = tot8 / 67;
+      if (bcQuiet(runs, st - 1, mod8) && bcQuiet(runs, st + 43, mod8) && bcGuard(runs, st, 3, mod8) && bcGuard(runs, st + 19, 5, mod8) && bcGuard(runs, st + 40, 3, mod8)) {
+        const ds = []; let ok = true;
+        for (let i = 0; i < 4 && ok; i++) { const r = bcDigit(runs, st + 3 + i * 4, false); if (!r) ok = false; else ds.push(r.d); }
+        for (let i = 0; i < 4 && ok; i++) { const r = bcDigit(runs, st + 24 + i * 4, false); if (!r) ok = false; else ds.push(r.d); }
+        if (ok && bcCheck(ds)) found.push(ds.join(""));
+      }
+    }
+  }
+  return found;
+};
+const bcLine = (raw) => {
+  const n = raw.length; const soft = new Float64Array(n);
+  for (let i = 0; i < n; i++) soft[i] = (raw[Math.max(0, i - 1)] + raw[i] * 2 + raw[Math.min(n - 1, i + 1)]) / 4;
+  return bcLine1(raw).concat(bcLine1(soft));
+};
+const bcLine1 = (lum) => {
+  const n = lum.length;
+  const srt = Array.from(lum).sort((x, y) => x - y); const lo = srt[Math.floor(n * 0.04)], hi = srt[Math.floor(n * 0.96)];
+  if (hi - lo < 40) return [];
+  // Seuil local (moyenne glissante) pour les photos mal éclairées, puis seuil global.
+  const win = Math.max(8, Math.round(n / 10)); const pre = new Float64Array(n + 1);
+  for (let i = 0; i < n; i++) pre[i + 1] = pre[i] + lum[i];
+  const out = [];
+  for (const mode of [0, 1]) {
+    const runs = []; let cur = 0, len = 0;
+    for (let i = 0; i < n; i++) {
+      const a = Math.max(0, i - win), b = Math.min(n, i + win);
+      const th = mode ? (lo + hi) / 2 : Math.min((pre[b] - pre[a]) / (b - a) - 2, lo + 0.7 * (hi - lo));
+      const bit = lum[i] < th ? 1 : 0;
+      if (bit === cur) len++; else { runs.push(len); cur = bit; len = 1; }
+    }
+    runs.push(len); if (cur === 1) runs.push(0);
+    const rev = runs.slice().reverse(); if (rev[0] !== 0 && runs.length % 2 === 0) rev.unshift(0);
+    out.push(...bcFromRuns(runs), ...bcFromRuns(rev[0] === 0 && runs.length % 2 === 1 ? rev : rev));
+  }
+  return out;
+};
+const bcFromImageData = (img) => {
+  const { width: w, height: h, data } = img;
+  const lumAt = (x, y) => { const i = (y * w + x) * 4; return data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114; };
+  const votes = {};
+  const rows = 48;
+  const scan = (vertical) => {
+    for (let i = 0; i < rows; i++) {
+      const L = vertical ? w : h, M = vertical ? h : w;
+      const pos = Math.round(L * (0.5 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) / (rows + 2)));
+      if (pos < 0 || pos >= L) continue;
+      const lum = new Float64Array(M); for (let j = 0; j < M; j++) lum[j] = vertical ? lumAt(pos, j) : lumAt(j, pos);
+      bcLine(lum).forEach((c) => { votes[c] = (votes[c] || 0) + 1; });
+      const top = Object.keys(votes).filter((c) => c.length === 13 && votes[c] >= 3);
+      if (top.length) return top[0];
+    }
+    return null;
+  };
+  const quick = scan(false) || scan(true);
+  if (quick) return quick;
+  // Plusieurs lectures concordantes exigées ; un EAN-8 seulement s'il n'y a aucun EAN-13.
+  const c13 = Object.keys(votes).filter((c) => c.length === 13).sort((a, b) => votes[b] - votes[a]);
+  if (c13.length && votes[c13[0]] >= 2 && (c13.length === 1 || votes[c13[0]] >= 2 * votes[c13[1]])) return c13[0];
+  const c8 = Object.keys(votes).filter((c) => c.length === 8).sort((a, b) => votes[b] - votes[a]);
+  if (!c13.length && c8.length && votes[c8[0]] >= 3 && (c8.length === 1 || votes[c8[0]] >= 2 * votes[c8[1]])) return c8[0];
+  return null;
+};
+const readBarcode = async (file) => {
+  const bmp = await createImageBitmap(file);
+  if (typeof window !== "undefined" && window.BarcodeDetector) {
+    try {
+      const det = new window.BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e"] });
+      const found = await det.detect(bmp);
+      if (found && found[0] && /^\d{8,14}$/.test(found[0].rawValue)) return found[0].rawValue;
+    } catch (e) {}
+  }
+  for (const max of [1400, 900, 2000]) {
+    const sc = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc);
+    const cx = cv.getContext("2d", { willReadFrequently: true }); cx.drawImage(bmp, 0, 0, cv.width, cv.height);
+    const code = bcFromImageData(cx.getImageData(0, 0, cv.width, cv.height));
+    if (code) return code.length === 12 ? "0" + code : code;
+  }
+  return null;
+};
+// Fiche produit : Open Food Facts (base libre). Bloqué dans certaines versions de l'appli : on demande alors le nom.
+const OFF_ALG = { "en:gluten": "gluten", "en:crustaceans": "crustaces", "en:eggs": "oeufs", "en:fish": "poisson", "en:peanuts": "arachide", "en:soybeans": "soja", "en:milk": "lait", "en:nuts": "fruitscoque", "en:celery": "celeri", "en:mustard": "moutarde", "en:sesame-seeds": "sesame", "en:sulphur-dioxide-and-sulphites": "sulfites", "en:lupin": "lupin", "en:molluscs": "mollusques" };
+const offAlg = (tags) => (Array.isArray(tags) ? tags : []).map((t) => OFF_ALG[t]).filter((a, i, arr) => a && arr.indexOf(a) === i);
+const clip = (v, n) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) : "");
+const lookupProduct = async (code) => {
+  try {
+    const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const t = setTimeout(() => ctl && ctl.abort(), 8000);
+    const r = await fetch("https://world.openfoodfacts.org/api/v2/product/" + encodeURIComponent(code) + ".json?fields=product_name,product_name_fr,brands,quantity,allergens_tags,traces_tags,ingredients_text_fr,ingredients_text,ingredients_analysis_tags", ctl ? { signal: ctl.signal } : {});
+    clearTimeout(t);
+    let j = null; try { j = await r.json(); } catch (e) {}
+    if (!j || j.status !== 1 || !j.product) return { status: r.ok || r.status === 404 ? "absent" : "offline" };
+    const p = j.product; const an = Array.isArray(p.ingredients_analysis_tags) ? p.ingredients_analysis_tags : [];
+    return { status: "ok", name: clip(p.product_name_fr || p.product_name || "", 60), brand: clip(String(p.brands || "").split(",")[0], 40), quantity: clip(p.quantity || "", 20),
+      alg: offAlg(p.allergens_tags), traces: offAlg(p.traces_tags), ingTxt: clip(p.ingredients_text_fr || p.ingredients_text || "", 1500),
+      veg: an.includes("en:non-vegetarian") ? "nonvege" : an.includes("en:non-vegan") ? "nonvegan" : an.includes("en:vegan") ? "vegan" : an.includes("en:vegetarian") ? "vege" : "" };
+  } catch (e) { return { status: "offline" }; }
+};
+const makeProd = (code, info) => ({
+  id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), code, found: info.status === "ok",
+  name: info.name || "", brand: info.brand || "", quantity: info.quantity || "", q: "100", u: "g",
+  alg: info.alg || [], traces: info.traces || [], ingTxt: info.ingTxt || "", veg: info.veg || "", algChecked: info.status === "ok"
+});
+const prodLabel = (pd) => (clip(pd.name, 60) || "Produit " + pd.code) + (pd.brand ? " · " + clip(pd.brand, 40) : "");
+
 // ---------- Données personnelles : gardées seulement sur l'appareil, avec l'accord de la personne ----------
 const LS = (k, v) => { try { if (v === undefined) return window.localStorage.getItem(k); if (v === null) window.localStorage.removeItem(k); else window.localStorage.setItem(k, v); } catch (e) {} return null; };
-const KEEP = ["stores", "diet", "batch", "nutri", "others", "profiles", "nextId", "custom", "theme", "noSauce", "feteGuests", "fetePrefs", "feteDate", "batchDay", "batchTime", "remindOn", "remindWhen", "remindTime", "shopOn", "shopDay", "shopTime", "pseudo"];
+const KEEP = ["stores", "diet", "batch", "nutri", "others", "profiles", "nextId", "custom", "theme", "noSauce", "feteGuests", "fetePrefs", "feteDate", "batchDay", "batchTime", "remindOn", "remindWhen", "remindTime", "shopOn", "shopDay", "shopTime", "pseudo", "perso", "favs", "buys", "favAlert", "favSeen", "feteChoice"];
 const loadFoyer = () => {
   if (LS("promenu.consent") !== "1") return {};
   try { const o = JSON.parse(LS("promenu.foyer") || "{}") || {}; const out = {}; KEEP.forEach((k) => { if (o[k] !== undefined) out[k] = o[k]; }); return out; } catch (e) { return {}; }
@@ -1966,7 +2250,8 @@ class Component extends DCLogic {
       profiles: DEMO_PROFILES(),
       nextId: 3, recipeId: props.recipe || null, excluded: [], checked: {}, cat: "tous", custom: [], draft: NEW_DRAFT(), noSauce: {}, pot: {},
       theme: props.theme || "auto", sysDark: false, dayIdx: 0, rtab: "ing", showSafety: false, showSeas: false, promoStore: "all", editId: 1, ptab: "alg",
-      feteOn: feteDefault(), feteGuests: 4, fetePrefs: {}, feteDate: "24/12", feteAlt: {}, feteCat: "all",
+      feteOn: feteDefault(), feteGuests: 4, fetePrefs: {}, feteDate: "24/12", feteAlt: {}, feteCat: "all", feteChoice: {}, feteOpen: "",
+      perso: [], persoDraft: "", favs: {}, buys: {}, favAlert: true, favSeen: "", scanFor: "", scanBusy: false, scanMsg: "", scanErr: false, scanCode: "", prodEdit: "", mineDel: "",
       showExpired: false, batchDay: 6, batchTime: "10:00", remindOn: true, remindWhen: "same", remindTime: "09:00", shopOn: true, shopDay: 5, shopTime: "10:00",
       consent: LS("promenu.consent") === "1", consentDraft: false, setup: false, qStep: 0, qAskSave: false,
       splash: !(typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches), wipeAsk: false, recTab: "lib",
@@ -2030,8 +2315,34 @@ class Component extends DCLogic {
     this.setState({
       screen: "welcome", back: "menus", setup: false, wipeAsk: false, consent: false, consentDraft: false,
       stores: DEMO_STORES(), diet: "omni", batch: false, nutri: false, others: 0, profiles: DEMO_PROFILES(), nextId: 3, custom: [], excluded: [], checked: {}, noSauce: {},
-      feteOn: feteDefault(), feteGuests: 4, fetePrefs: {}, feteDate: "24/12", feteAlt: {}, pseudo: "", commOk: false, reported: {}, recTab: "lib", cat: "tous", editId: 1
+      feteOn: feteDefault(), feteGuests: 4, fetePrefs: {}, feteDate: "24/12", feteAlt: {}, feteChoice: {}, perso: [], favs: {}, buys: {}, favAlert: true, favSeen: "", pseudo: "", commOk: false, reported: {}, recTab: "lib", cat: "tous", editId: 1
     });
+  }
+  async scanFile(e, target) {
+    const f = e && e.target && e.target.files && e.target.files[0];
+    if (e && e.target) { try { e.target.value = ""; } catch (x) {} }
+    if (!f) return;
+    this.setState({ scanFor: target, scanBusy: true, scanErr: false, scanMsg: "Lecture du code-barres…" });
+    let code = null;
+    try { code = await readBarcode(f); } catch (x) {}
+    if (!code) { this.setState({ scanBusy: false, scanErr: true, scanMsg: "Code-barres pas trouvé sur la photo. Reprends-la de plus près, bien droite et nette, ou tape les chiffres écrits sous les barres." }); return; }
+    await this.addCode(code, target);
+  }
+  async addCode(code, target) {
+    code = String(code || "").replace(/\D/g, "");
+    if (code.length < 8 || code.length > 14) { this.setState({ scanFor: target, scanErr: true, scanMsg: "Un code-barres a 8 ou 13 chiffres." }); return; }
+    this.setState({ scanFor: target, scanBusy: true, scanErr: false, scanMsg: "Code " + code + " : recherche du produit…" });
+    const info = await lookupProduct(code);
+    const pd = makeProd(code, info);
+    const S = this.state;
+    const msg = info.status === "ok" ? "✓ Ajouté : " + prodLabel(pd) + "." : info.status === "absent" ? "Code " + code + " lu, mais ce produit n’est pas dans la base Open Food Facts : écris son nom" + (target === "draft" ? " et coche ses allergènes." : ".") : "Code " + code + " lu. La fiche produit n’est pas accessible ici : écris son nom" + (target === "draft" ? " et coche ses allergènes." : ".");
+    if (target === "list") {
+      const item = { id: pd.id, name: pd.name ? prodLabel(pd) : "Produit " + code, code, done: false };
+      this.setState({ perso: (S.perso || []).concat([item]), scanBusy: false, scanErr: info.status !== "ok", scanMsg: msg, scanCode: "" });
+    } else {
+      const d = Object.assign({}, S.draft); d.prods = (d.prods || []).concat([pd]);
+      this.setState({ draft: d, scanBusy: false, scanErr: info.status !== "ok", scanMsg: msg, scanCode: "", prodEdit: info.status === "ok" ? "" : pd.id });
+    }
   }
   componentDidMount() {
     this.initComm();
@@ -2111,6 +2422,29 @@ class Component extends DCLogic {
       return out;
     };
     const forbidden = (key) => whyForbidden(key).length > 0;
+    // Produits scannés : allergènes et traces d'après la fiche (ou cochés à la main), autre allergie cherchée dans le nom et les ingrédients.
+    const prodWhy = (pd) => {
+      const out = []; const txt = (pd.name || "") + " " + (pd.ingTxt || "");
+      S.profiles.forEach((pr) => {
+        (pd.alg || []).forEach((a) => { if (pr.alg[a]) out.push({ who: nameOf(pr), what: ALG_LABEL[a] }); });
+        (pd.traces || []).forEach((a) => { if (pr.alg[a]) out.push({ who: nameOf(pr), what: ALG_LABEL[a] + " (traces)" }); });
+        if (pr.alg.ltp && txtHit(txt, "pêche")) out.push({ who: nameOf(pr), what: "allergie à la pêche (LTP)" });
+        otherTerms(pr).forEach((t) => { if (txtHit(txt, t)) out.push({ who: nameOf(pr), what: t }); });
+      });
+      return out;
+    };
+    const PORC_RE = /\b(porc|lard|lardons?|jambon|bacon|g[ée]latine|saindoux|chorizo|salami)\b/i;
+    const ALC_RE = /\b(vin|alcool|rhum|kirsch|bi[èe]re|cognac|liqueur|calvados|whisky|amaretto|porto)\b/i;
+    const prodDietOK = (diet, pd) => {
+      const txt = (pd.name || "") + " " + (pd.ingTxt || "");
+      if ((diet === "vege" || diet === "pesco") && pd.veg === "nonvege") return false;
+      if (diet === "vegan" && (pd.veg === "nonvege" || pd.veg === "nonvegan")) return false;
+      if ((diet === "halal" || diet === "kasher") && (PORC_RE.test(txt) || ALC_RE.test(txt) || pd.veg === "nonvege")) return false;
+      if (diet === "kasher" && ((pd.alg || []).includes("crustaces") || (pd.alg || []).includes("mollusques"))) return false;
+      return true;
+    };
+    const prodsOf = (r) => (Array.isArray(r.prods) ? r.prods : []);
+    const prodsOK = (r) => prodsOf(r).every((pd) => !prodWhy(pd).length && prodDietOK(S.diet === "flexi" ? "omni" : S.diet, pd));
     const otherNote = (pr) => {
       const ts = otherTerms(pr); if (!ts.length) return "";
       const ingNames = Object.keys(ING).map((k) => ING[k].n);
@@ -2124,7 +2458,7 @@ class Component extends DCLogic {
     const safeKeys = (keys) => keys.every((k) => !forbidden(k));
     const keysOf = (pairs) => pairs.map(([k]) => k);
     const hasAllergies = S.profiles.some((pr) => hasAlg(pr));
-    const recipeOK = (r) => safeKeys(keysOf(r.ing)) && dietOK(S.diet === "flexi" ? "omni" : S.diet, keysOf(r.ing));
+    const recipeOK = (r) => safeKeys(keysOf(r.ing)) && dietOK(S.diet === "flexi" ? "omni" : S.diet, keysOf(r.ing)) && prodsOK(r);
     const sauceFor = (r) => {
       const id = (r.sauces || []).find((sid) => { const ks = keysOf(SAUCES[sid].ing); return safeKeys(ks) && dietOK(S.diet === "flexi" ? "omni" : S.diet, ks.concat(keysOf(r.ing))); });
       return id ? SAUCES[id] : null;
@@ -2163,7 +2497,7 @@ class Component extends DCLogic {
     };
 
     // ---------- Choix des menus ----------
-    const dinners = allRecipes.filter((r) => r.cat === "diner");
+    const dinners = allRecipes.filter((r) => r.cat === "diner" && r.ing.length > 0);
     const okDinners = dinners.filter(recipeOK);
     const scored = okDinners
       .map((r, i) => { const t = tasteOf(r); return { r, i, score: keysOf(r.ing).filter((k) => ING[k].role !== "assais" && promoOf(k)).length + t.love.length * 0.6 - t.hate.length * 3 + (r.custom ? 0.5 : 0) }; })
@@ -2214,10 +2548,12 @@ class Component extends DCLogic {
     const rp = plan(rr);
     const rKeys = Object.keys(rp.tot);
     const rUnsafe = rKeys.filter((k) => forbidden(k));
+    const rProdBad = prodsOf(rr).filter((pd) => prodWhy(pd).length);
     const rWatch = rKeys.filter((k) => ltpWatch(k).length);
     const algPeople = S.profiles.filter((pr) => hasAlg(pr));
-    const safeLines = rUnsafe.length
+    const safeLines = rUnsafe.length || rProdBad.length
       ? rUnsafe.map((k) => ({ t: "Contient " + ING[k].n.toLowerCase() + " : interdit pour " + whyForbidden(k).map((w) => w.who + " (" + w.what + ")").join(", ") + "." }))
+        .concat(rProdBad.map((pd) => ({ t: "Contient " + prodLabel(pd) + " : interdit pour " + prodWhy(pd).map((w) => w.who + " (" + w.what + ")").join(", ") + "." })))
       : algPeople.map((pr) => ({ t: "✓ Aucun ingrédient interdit pour " + nameOf(pr) + " : " + algNames(pr).join(", ") + "." }));
     const warnLines = rWatch.map((k) => ({ t: "À surveiller : " + ING[k].n.toLowerCase() + " est parfois en cause dans l’allergie LTP (non exclu pour " + ltpWatch(k).join(", ") + "). En cas de doute, demande à l’allergologue." }));
     const pkKeys = rKeys.filter((k) => ING[k].pk);
@@ -2260,7 +2596,7 @@ class Component extends DCLogic {
       leg: rr.leg, prot: rr.prot, fec: rr.fec,
       eaters: rp.eaters.length + (rp.eaters.length > 1 ? " personnes" : " personne"), costTxt: eur(rp.cost),
       stdMac: "Portion standard, sauce et assaisonnement compris : " + macroTxt(macrosOf(rr.ing.concat(rp.sauce ? rp.sauce.ing : []))),
-      hasSafety: hasAllergies, safetyTitle: rUnsafe.length ? "⛔ Attention : pas sûr pour la famille" : "🛡️ Sûr pour les allergies de la famille",
+      hasSafety: hasAllergies, safetyTitle: rUnsafe.length || rProdBad.length ? "⛔ Attention : pas sûr pour la famille" : "🛡️ Sûr pour les allergies de la famille",
       safetyStyle: rUnsafe.length ? "background: var(--danger-soft); border: 2px solid var(--danger-ink); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px" : "background: var(--brand-soft); border: 2px solid var(--brand); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px",
       safeLines, warnLines, tips: tips.map((t, i) => ({ n: i + 1, t })),
       hasSauce: !!sauceAvail, noSauceAvail: !sauceAvail && (rr.sauces || []).length > 0,
@@ -2278,6 +2614,10 @@ class Component extends DCLogic {
         return { emo: EMO[k] || "🍽️", name: ING[k].n, qty: qtyTxt(k, rp.tot[k]), tag: p ? STORES.find((s) => s.id === p.store).name + " " + pctOf(p) : "hors promo", tagStyle: p ? PILL_PROMO : PILL_MUTED,
           url: p ? folderOf(p.store) : "", urlStyle: PILL_PROMO + "; display: flex; flex-direction: column; align-items: center; gap: 1px; text-decoration: none; line-height: 1.2; padding-top: 5px; padding-bottom: 5px", noUrl: !p || !folderOf(p.store), urlAria: p ? "Voir le dépliant " + STORES.find((s) => s.id === p.store).name + " (nouvel onglet)" : "" };
       }),
+      prods: prodsOf(rr).map((pd) => { const n = rp.eaters.length || 1; const q = parseFloat(pd.q) || 0; const why = prodWhy(pd);
+        return { name: prodLabel(pd), qty: fmtNum(q * n) + " " + pd.u + " pour " + n + " (" + fmtNum(q) + " " + pd.u + " par personne)",
+          algTxt: why.length ? "⛔ Interdit pour " + why.map((w) => w.who + " (" + w.what + ")").join(", ") : (pd.alg || []).length ? "Allergènes : " + pd.alg.map((a) => ALG_LABEL[a]).join(", ") : "Produit scanné · lis l’étiquette",
+          algStyle: why.length ? "font-size: 12px; font-weight: 700; color: var(--danger-ink)" : "font-size: 12px; color: var(--muted)" }; }),
       seas: rKeys.filter((k) => ING[k].role === "assais").map((k) => ({ emo: EMO[k] || "🧂", name: ING[k].n, qty: qtyTxt(k, rp.tot[k]), kcal: fmtNum(ING[k].k * factorOf(k, rp.tot[k])) + " kcal" })),
       steps: rr.steps.concat(rp.sauce ? ["Sauce : " + rp.sauce.how] : []).map((t, i) => ({ n: i + 1, t }))
     };
@@ -2313,7 +2653,7 @@ class Component extends DCLogic {
       return {
         name: a.p ? (EMO[a.key] ? EMO[a.key] + " " : "") + a.p.name : nm(a.key), qty: (a.p ? "il te faut " : "") + qtyTxt(a.key, a.q), promo: !!a.p, tag: a.p ? pctOf(a.p) + (a.p.cond && /Plus|appli|SuperPlus/.test(a.p.cond) ? " · carte/appli" : "") : "", checked,
         textStyle: checked ? "flex: 1; font-size: 15px; color: var(--muted); text-decoration: line-through" : "flex: 1; font-size: 15px; color: var(--ink)",
-        toggle: () => this.setState({ checked: Object.assign({}, S.checked, { [a.key]: !checked }) })
+        toggle: () => this.setState(Object.assign({ checked: Object.assign({}, S.checked, { [a.key]: !checked }) }, checked ? {} : { buys: Object.assign({}, S.buys, { [a.key]: ((S.buys || {})[a.key] || 0) + 1 }) }))
       };
     };
     const groups = [];
@@ -2326,6 +2666,19 @@ class Component extends DCLogic {
     const shelf = items.filter((a) => ING[a.key].role === "assais");
     if (shelf.length) groups.push({ title: "🫙 Placard et assaisonnements", sub: "à vérifier chez toi", items: shelf.map(mkItem) });
     const labelCheck = items.filter((a) => ING[a.key].pk).map((a) => ING[a.key].n.toLowerCase());
+    // Produits scannés des recettes de la semaine
+    const prodAgg = {};
+    picked.forEach((r, d) => prodsOf(r).forEach((pd) => { const n = plans[d].eaters.length || 1; const k = "p:" + pd.code + ":" + pd.u; const q = (parseFloat(pd.q) || 0) * n;
+      prodAgg[k] = prodAgg[k] ? Object.assign({}, prodAgg[k], { q: prodAgg[k].q + q }) : { k, pd, q }; }));
+    const prodItems = Object.keys(prodAgg).map((k) => { const a = prodAgg[k]; const checked = !!S.checked[k]; if (checked) doneN++;
+      return { name: "🏷️ " + prodLabel(a.pd), qty: fmtNum(a.q) + " " + a.pd.u, promo: false, tag: "", checked,
+        textStyle: checked ? "flex: 1; font-size: 15px; color: var(--muted); text-decoration: line-through" : "flex: 1; font-size: 15px; color: var(--ink)",
+        toggle: () => this.setState({ checked: Object.assign({}, S.checked, { [k]: !checked }) }) }; });
+    if (prodItems.length) groups.push({ title: "🏷️ Produits scannés", sub: "de tes recettes", items: prodItems });
+    // Courses perso (lessive, etc.)
+    const perso = Array.isArray(S.perso) ? S.perso : [];
+    const persoAddName = (name) => { const n = clip(name, 60); if (!n) return; this.setState({ perso: perso.concat([{ id: "x" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: n, done: false }]), persoDraft: "" }); };
+    const PERSO_SUGG = ["🧺 Lessive", "🧻 Papier toilette", "🧽 Liquide vaisselle", "🪥 Dentifrice", "🧴 Gel douche", "☕ Café", "🍞 Pain", "🥛 Lait"];
 
     // ---------- Batch cooking ----------
     const baseAgg = {};
@@ -2540,6 +2893,26 @@ class Component extends DCLogic {
     });
     const libHidden = inCat.length - libOK.length;
 
+    // ---------- Mes recettes ----------
+    const mineCards = S.custom.map((r) => {
+      const ok = recipeOK(r); const np = prodsOf(r).length;
+      return { name: r.name, meta: CAT_LABEL[r.cat] + " · " + r.time + " · " + r.ing.length + " ingrédient" + (r.ing.length > 1 ? "s" : "") + (np ? " · " + np + " produit" + (np > 1 ? "s" : "") + " scanné" + (np > 1 ? "s" : "") : ""),
+        fit: ok ? "✅ Convient à ta famille" : "⛔ Pas pour ta famille (allergies ou régime)", fitStyle: ok ? "align-self: flex-start; font-size: 12px; font-weight: 700; background: var(--brand-soft); color: var(--brand-text); padding: 5px 10px; border-radius: 999px" : "align-self: flex-start; font-size: 12px; font-weight: 700; background: var(--danger-soft); color: var(--danger-ink); padding: 5px 10px; border-radius: 999px",
+        open: go("recipe", { recipeId: r.id, back: "recipes" }),
+        delTxt: S.mineDel === r.id ? "Confirmer la suppression" : "Supprimer",
+        delStyle: "min-height: 40px; padding: 0 14px; border-radius: 999px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; " + (S.mineDel === r.id ? "border: 0; background: var(--danger-ink); color: #fff" : "border: 1px solid var(--line); background: transparent; color: var(--danger-ink)"),
+        del: () => (S.mineDel === r.id ? this.setState({ custom: S.custom.filter((x) => x.id !== r.id), mineDel: "", feteChoice: Object.keys(S.feteChoice || {}).reduce((o, c) => Object.assign(o, { [c]: S.feteChoice[c] === r.id ? "" : S.feteChoice[c] }), {}) }) : this.setState({ mineDel: r.id })) };
+    });
+    const scanVals = {
+      scanBtnStyle: "position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; border-radius: 14px; border: 0; background: var(--promo-bg); color: var(--promo-ink); font-size: 15px; font-weight: 800; cursor: pointer" + (S.scanBusy ? "; opacity: .6" : ""),
+      scanFileDraft: (e) => this.scanFile(e, "draft"), scanFileList: (e) => this.scanFile(e, "list"),
+      scanSubmitDraft: (e) => { if (e && e.preventDefault) e.preventDefault(); this.addCode(S.scanCode, "draft"); },
+      scanSubmitList: (e) => { if (e && e.preventDefault) e.preventDefault(); this.addCode(S.scanCode, "list"); },
+      scanCode: S.scanCode || "", onScanCode: (e) => this.setState({ scanCode: e.target.value.replace(/[^\d ]/g, "").slice(0, 16) }),
+      scanMsg: S.scanMsg || "", scanMsgOnDraft: !!S.scanMsg && S.scanFor === "draft" && S.screen === "create", scanMsgOnList: !!S.scanMsg && S.scanFor === "list" && S.screen === "list",
+      scanMsgStyle: "margin: 0; font-size: 13px; line-height: 1.45; font-weight: 600; border-radius: 12px; padding: 8px 10px; " + (S.scanErr ? "background: var(--warm-soft); color: var(--warm-ink)" : "background: var(--brand-soft); color: var(--brand-text)")
+    };
+
     // ---------- Création de recette ----------
     const D = S.draft;
     const setDraft = (patch) => this.setState({ draft: Object.assign({}, S.draft, patch) });
@@ -2549,7 +2922,10 @@ class Component extends DCLogic {
     const dAlg = []; dKeys.forEach((k) => ING[k].alg.forEach((a) => { if (dAlg.indexOf(a) < 0) dAlg.push(a); }));
     const dUnsafe = dKeys.filter(forbidden);
     const dPromo = dKeys.filter((k) => promoOf(k)).map((k) => ING[k].n.toLowerCase());
-    const cantSave = !D.name.trim() || validRows.length === 0;
+    const dProds = (D.prods || []).filter((pd) => parseFloat(pd.q) > 0 && (clip(pd.name, 60) || pd.code));
+    const cantSave = !D.name.trim() || (validRows.length === 0 && dProds.length === 0);
+    const dProdBad = dProds.filter((pd) => prodWhy(pd).length || !prodDietOK(S.diet === "flexi" ? "omni" : S.diet, pd));
+    const setProd = (id, patch) => setDraft({ prods: (D.prods || []).map((pd) => (pd.id === id ? Object.assign({}, pd, patch) : pd)) });
     const namesByRole = (role) => validRows.filter(([k]) => ING[k].role === role).map(([k]) => ING[k].n).slice(0, 2).join(", ") || "—";
     const saveDraft = () => {
       if (cantSave) return;
@@ -2557,8 +2933,11 @@ class Component extends DCLogic {
       const rec = R(id, D.cat, D.name.trim(), (parseInt(D.time, 10) || 30) + " min", namesByRole("leg"), namesByRole("prot"), namesByRole("fec"),
         validRows, D.cat === "diner" ? ["skyrCitron", "sojaHerbes", "tahiniCitron"] : [], D.steps.split("\n").map((s) => s.trim()).filter(Boolean), D.mixed);
       rec.custom = true;
+      rec.prods = dProds.map((pd) => ({ id: pd.id, code: pd.code, name: clip(pd.name, 60), brand: clip(pd.brand, 40), q: String(parseFloat(pd.q)), u: pd.u, alg: pd.alg.slice(), traces: pd.traces.slice(), ingTxt: pd.ingTxt, veg: pd.veg, found: pd.found }));
       if (!rec.steps.length) rec.steps = ["Étapes à compléter."];
-      this.setState({ custom: S.custom.concat([rec]), nextId: S.nextId + 1, draft: NEW_DRAFT(), recipeId: id, back: "recipes", screen: "recipe", cat: "mine" });
+      const fc = D.feteCourse;
+      if (fc) this.setState({ custom: S.custom.concat([rec]), nextId: S.nextId + 1, draft: NEW_DRAFT(), feteChoice: Object.assign({}, S.feteChoice, { [fc]: id }), feteOpen: "", screen: "fetes", scanMsg: "" });
+      else this.setState({ custom: S.custom.concat([rec]), nextId: S.nextId + 1, draft: NEW_DRAFT(), recipeId: id, back: "recipes", screen: "recipe", cat: "mine", recTab: "mine", scanMsg: "" });
     };
 
     // ---------- Membres ----------
@@ -2630,13 +3009,22 @@ class Component extends DCLogic {
     const tpm = topList.find((p) => usedIds[p.id]) || topList[0];
     const firstName = nameOf(S.profiles[0]);
     const isAppPromo = (p) => /Plus|appli|SuperPlus|Xtra/.test(p.cond || "");
-    const promoCards = PROMOS.filter((p) => shown(p) && (S.promoStore === "all" || p.store === S.promoStore))
+    const favs = S.favs || {}, buys = S.buys || {};
+    const isFav = (k) => !!k && (favs[k] === true || (favs[k] !== false && (buys[k] || 0) >= 3));
+    const favKeys = Object.keys(ING).filter(isFav);
+    const favPromos = PROMOS.filter((p) => S.stores[p.store] && isLive(p, now) && isFav(p.key) && !forbidden(p.key));
+    const favSig = PROMO_COLLECTED + ":" + favPromos.map((p) => p.id).join(",");
+    const favAlertOn = !!S.favAlert && favPromos.length > 0 && S.favSeen !== favSig;
+    const promoCards = PROMOS.filter((p) => shown(p) && (S.promoStore === "all" || (S.promoStore === "fav" ? isFav(p.key) : p.store === S.promoStore)))
       .sort(byDate)
       .map((p) => {
         const bad = forbidden(p.key);
         return {
           emo: EMO[p.key] || "🛒", img: ICON[p.key] || "", noImg: !ICON[p.key], name: p.name, store: STORES.find((s) => s.id === p.store).name, pct: pctOf(p), nowTxt: eur(p.now), oldTxt: p.old ? eur(p.old) : "",
           url: folderOf(p.store), urlAria: "Voir le dépliant " + STORES.find((s) => s.id === p.store).name + " (nouvel onglet)",
+          fav: isFav(p.key), starTxt: isFav(p.key) ? "★" : "☆", starAria: (isFav(p.key) ? "Retirer " : "Ajouter ") + (ING[p.key] ? ING[p.key].n : p.name) + (isFav(p.key) ? " des favoris" : " aux favoris"),
+          star: () => this.setState({ favs: Object.assign({}, favs, { [p.key]: !isFav(p.key) }) }),
+          starStyle: "position: absolute; top: 4px; right: 4px; width: 40px; height: 40px; border-radius: 20px; border: 0; background: var(--surface); color: " + (isFav(p.key) ? "#C98A00" : "var(--muted)") + "; font-family: inherit; font-size: 22px; line-height: 1; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.15); display: flex; align-items: center; justify-content: center",
           app: isAppPromo(p), until: isUpcoming(p, now) ? "du " + p.until.replace(" → ", " au ") : (isLive(p, now) ? "jusqu’au " : "expirée le ") + p.until.split("→").pop().trim(),
           used: !!usedIds[p.id], bad, note: bad ? "⛔ Allergie dans la famille" : usedIds[p.id] ? "✓ Dans tes menus" : later(p) ? "📅 À venir, pas encore dans tes menus" : "",
           noteStyle: bad ? "font-size: 11px; font-weight: 700; color: var(--danger-ink)" : "font-size: 11px; font-weight: 700; color: var(--brand-text)",
@@ -2686,9 +3074,25 @@ class Component extends DCLogic {
     const fPer = (p) => (p.per === "kg" ? " /kg" : p.per === "100g" ? " /100 g" : "");
     const fDates = (p) => (isUpcoming(p, now) ? "du " + p.until.replace(" → ", " au ") : "jusqu’au " + p.until.split("→").pop().trim());
     let feteTotal = 0; let feteLines = 0;
+    // Recettes perso proposées aux fêtes : tags calculés d'après leurs ingrédients et produits scannés.
+    const ownTags = (r) => {
+      const t = [];
+      const add = (x) => { if (t.indexOf(x) < 0) t.push(x); };
+      keysOf(r.ing).forEach((k) => { const g = ING[k]; g.alg.forEach(add); if (g.an === "viande") add("viande"); if (g.an === "poisson") add("poisson"); if (g.an === "lait") add("lait"); if (g.an === "oeuf") add("oeufs"); if (g.porc) { add("porc"); add("viande"); }
+        if (S.profiles.some((pr) => pr.alg.ltp && pr.ltpEx[k])) add("ltp"); });
+      prodsOf(r).forEach((pd) => { (pd.alg || []).concat(pd.traces || []).forEach(add); const tx = (pd.name || "") + " " + (pd.ingTxt || "");
+        if (pd.veg === "nonvege") { add("viande"); add("poisson"); } if (pd.veg === "nonvegan") { add("lait"); add("oeufs"); }
+        if (PORC_RE.test(tx)) { add("porc"); add("viande"); } if (ALC_RE.test(tx)) add("alcool"); });
+      return t;
+    };
+    const ownTxt = (r) => r.name + " " + keysOf(r.ing).map((k) => ING[k].n).join(" ") + " " + prodsOf(r).map((pd) => (pd.name || "") + " " + (pd.ingTxt || "")).join(" ");
+    const feteChoice = S.feteChoice || {};
     const feteCourses = FETE_COURSES.map(([c, title]) => {
       const opts = FETE_DISHES.filter((d) => d.c === c).map((d, i) => ({ d, i, tags: dTags(d), txt: d.n + " " + d.extra + " " + d.need.map(([f]) => FAM[f].n).join(" ") }));
+      const ownOpts = S.custom.map((r, j) => ({ d: { id: r.id, c, n: r.name, need: [], extra: "rien d’autre", how: r.steps.join(" "), own: r }, i: 100 + j, tags: ownTags(r), txt: ownTxt(r) }));
+      const chosen = opts.concat(ownOpts).find((o) => o.d.id === feteChoice[c]);
       let left = fGroups.slice(); const variants = []; let swapN = 0;
+      if (chosen) { const gs = left.filter((g) => okFor(chosen.tags, g, chosen.txt)); variants.push(Object.assign({ gs, cov: gs.reduce((t, g) => t + g.n, 0), promo: 0, score: 0 }, chosen)); left = left.filter((g) => !gs.includes(g)); }
       const rank = (list) => list.map((o) => {
         const gs = left.filter((g) => okFor(o.tags, g, o.txt)); const cov = gs.reduce((t, g) => t + g.n, 0);
         const promo = o.d.need.length && o.d.need.every(([f]) => pickFP(f, gs)) ? 1 : 0;
@@ -2704,6 +3108,16 @@ class Component extends DCLogic {
       }
       const vOut = variants.map((o) => {
         const persons = o.gs.reduce((t, g) => t + g.n, 0);
+        if (o.d.own) {
+          const r = o.d.own;
+          const lines = keysOf(r.ing).filter((k) => ING[k].role !== "assais").map((k) => {
+            const q = (r.ing.find((x) => x[0] === k) || [k, 0])[1] * persons; const p = promoOf(k); const st = p ? STORES.find((x) => x.id === p.store).name : "";
+            return { title: nm(k) + " · " + qtyTxt(k, q), sub: p ? "En promo : " + st + " " + pctOf(p) + " · " + p.name + " · " + p.until : "Pas de promo relevée cette semaine dans tes magasins.", cost: "", hasCost: false,
+              url: p ? folderOf(p.store) : "", urlAria: p ? "Voir le dépliant " + st + " (nouvel onglet)" : "" };
+          }).concat(prodsOf(r).map((pd) => ({ title: "🏷️ " + prodLabel(pd) + " · " + fmtNum((parseFloat(pd.q) || 0) * persons) + " " + pd.u, sub: "Produit scanné · lis l’étiquette", cost: "", hasCost: false, url: "" })));
+          return { who: !o.gs.length ? "⚠️ Ne convient à aucun convive (allergies ou régimes)" : o.gs.length === fGroups.length ? "Pour tout le monde · " + persons + " couvert" + (persons > 1 ? "s" : "") + " · ma recette" : "Pour " + o.gs.map((g) => g.label).join(", ") + " · ma recette",
+            name: r.name, how: r.steps.filter((x) => x !== "Étapes à compléter.").join(" "), lines, extra: "", hasExtra: false };
+        }
         const lines = o.d.need.map(([f, q]) => {
           const fam = FAM[f]; const total = q * persons; const p = pickFP(f, o.gs, total);
           if (!p) {
@@ -2724,7 +3138,14 @@ class Component extends DCLogic {
         return { who: allIn ? "Pour tout le monde · " + persons + " couvert" + (persons > 1 ? "s" : "") : "Pour " + o.gs.map((g) => g.label).join(", "), name: o.d.n, how: o.d.how, lines, extra: o.d.extra === "rien d’autre" ? "" : "À prévoir aussi (prix non relevés) : " + o.d.extra, hasExtra: o.d.extra !== "rien d’autre" };
       });
       return {
-        title, variants: vOut, canSwap: swapN > 1, swap: () => this.setState({ feteAlt: Object.assign({}, S.feteAlt, { [c]: (S.feteAlt[c] || 0) + 1 }) }),
+        title, variants: vOut, canSwap: !chosen && swapN > 1, swap: () => this.setState({ feteAlt: Object.assign({}, S.feteAlt, { [c]: (S.feteAlt[c] || 0) + 1 }) }),
+        chosen: !!chosen, resetPick: () => this.setState({ feteChoice: Object.assign({}, feteChoice, { [c]: "" }), feteOpen: "" }),
+        pickOpen: S.feteOpen === c, togglePick: () => this.setState({ feteOpen: S.feteOpen === c ? "" : c }),
+        addOwn: () => this.setState({ screen: "create", draft: Object.assign(NEW_DRAFT(), { cat: "fete", feteCourse: c, rows: [], name: "" }), feteOpen: "", scanMsg: "" }),
+        choices: opts.concat(ownOpts).map((o) => { const gs = fGroups.filter((g) => okFor(o.tags, g, o.txt)); const on = chosen ? chosen.d.id === o.d.id : !!variants[0] && variants[0].d.id === o.d.id;
+          const sub = (on ? (chosen ? "✓ Ton choix · " : "✨ Proposé par Promenu · ") : "") + (o.d.own ? "Ma recette · " : "") + (gs.length === fGroups.length ? "Convient à tout le monde" : gs.length ? "Pas pour : " + fGroups.filter((g) => !gs.includes(g)).map((g) => g.label).join(", ") : "⚠️ Ne convient à personne ici");
+          return { name: o.d.n, sub, on, pick: () => this.setState({ feteChoice: Object.assign({}, feteChoice, { [c]: o.d.id }), feteOpen: "" }),
+            style: "text-align: left; display: flex; flex-direction: column; gap: 2px; min-height: 52px; padding: 8px 12px; border-radius: 14px; font-family: inherit; cursor: pointer; " + (on ? "border: 2px solid var(--brand); background: var(--brand-soft); color: var(--ink)" : "border: 1px solid var(--line); background: var(--surface); color: var(--ink)") }; }),
         hasMissing: left.length > 0, missing: left.length ? "Aucune idée compatible pour : " + left.map((g) => g.label).join(", ") + "." : ""
       };
     });
@@ -2750,7 +3171,7 @@ class Component extends DCLogic {
 
     return {
       welcomeImg: PHOTO.accueil,
-      ...qVals,
+      ...qVals, ...scanVals,
       isWelcome: S.screen === "welcome", isPrivacy: S.screen === "privacy", setup: !!S.setup, showNav: S.screen !== "welcome" && !S.setup,
       consent: !!S.consent, consentDraft: !!S.consentDraft, btnMain: BTN_MAIN,
       toggleConsentDraft: () => this.setState({ consentDraft: !S.consentDraft }),
@@ -2766,8 +3187,8 @@ class Component extends DCLogic {
         this.setState({ consent: on }, () => this.saveFoyer());
       },
       wipeAsk: !!S.wipeAsk, askWipe: () => this.setState({ wipeAsk: true }), cancelWipe: () => this.setState({ wipeAsk: false }), doWipe: () => this.wipeAll(),
-      recTabs: [["lib", "📖 Recettes"], ["comm", "🌍 Communauté"]].map(([id, label]) => ({ label, on: S.recTab === id, style: S.recTab === id ? SEG_ON : SEG_OFF, pick: () => this.setState({ recTab: id }) })),
-      recLib: S.recTab !== "comm", recComm: S.recTab === "comm",
+      recTabs: [["lib", "Recettes"], ["mine", "Les miennes"], ["comm", "Communauté"]].map(([id, label]) => ({ label, on: S.recTab === id, style: (S.recTab === id ? SEG_ON : SEG_OFF) + "; padding: 0 4px; white-space: nowrap", pick: () => this.setState({ recTab: id }) })),
+      recLib: S.recTab !== "comm" && S.recTab !== "mine", recComm: S.recTab === "comm", recMine: S.recTab === "mine", mineCards, mineEmpty: mineCards.length === 0,
       commMsgOn: !!commMsg, commMsg,
       commMsgStyle: S.commErr ? "margin: 0; font-size: 13px; line-height: 1.45; font-weight: 700; color: var(--danger-ink); background: var(--danger-soft); border-radius: 14px; padding: 10px 12px" : "margin: 0; font-size: 13px; line-height: 1.45; font-weight: 600; color: var(--warm-ink); background: var(--warm-soft); border-radius: 14px; padding: 10px 12px",
       commCanShare: commLiveOK, commNoMine: !mineLocal.length, commHasMine: mineLocal.length > 0, commMine, commCards,
@@ -2863,8 +3284,23 @@ class Component extends DCLogic {
       draftMacro: validRows.length ? "Par personne : " + macroTxt(macrosOf(validRows)) : "Ajoute des ingrédients",
       draftPromo: dPromo.length ? "En promo cette semaine : " + dPromo.join(", ") : "Aucun ingrédient en promo cette semaine",
       draftAlg: (dAlg.length ? "Allergènes : " + dAlg.map((a) => ALG_LABEL[a]).join(", ") : "Aucun des 14 allergènes") + " · " + dietTag(dKeys),
-      draftUnsafe: dUnsafe.length > 0,
-      draftUnsafeTxt: "Cette recette ne sera jamais proposée à la famille : " + dUnsafe.map((k) => ING[k].n.toLowerCase() + " (" + whyForbidden(k).map((w) => w.who + ", " + w.what).join(" ; ") + ")").join(", ") + ".",
+      draftUnsafe: dUnsafe.length > 0 || dProdBad.length > 0,
+      draftUnsafeTxt: "Cette recette ne sera jamais proposée à la famille : " + dUnsafe.map((k) => ING[k].n.toLowerCase() + " (" + whyForbidden(k).map((w) => w.who + ", " + w.what).join(" ; ") + ")").concat(dProdBad.map((pd) => prodLabel(pd) + " (" + (prodWhy(pd).map((w) => w.who + ", " + w.what).join(" ; ") || "régime de la famille") + ")")).join(", ") + ".",
+      backCreate: D.feteCourse ? () => this.setState({ screen: "fetes", draft: NEW_DRAFT() }) : back("recipes"),
+      draftProds: (D.prods || []).map((pd) => {
+        const why = prodWhy(pd); const dOK = prodDietOK(S.diet === "flexi" ? "omni" : S.diet, pd);
+        const algs = (pd.alg || []).map((a) => ALG_LABEL[a]); const tr = (pd.traces || []).map((a) => ALG_LABEL[a]);
+        const base = (algs.length ? "Allergènes : " + algs.join(", ") : pd.algChecked ? "Aucun des 14 allergènes indiqué" : "Allergènes pas encore indiqués : coche-les") + (tr.length ? " · traces : " + tr.join(", ") : "");
+        return { name: pd.name, q: pd.q, u: pd.u, codeTxt: "code " + pd.code + (pd.found ? " · fiche Open Food Facts" : ""),
+          onName: (e) => setProd(pd.id, { name: e.target.value }), onQ: (e) => setProd(pd.id, { q: e.target.value }), onU: (e) => setProd(pd.id, { u: e.target.value }),
+          remove: () => setDraft({ prods: (D.prods || []).filter((x) => x.id !== pd.id) }),
+          algTxt: why.length ? "⛔ " + base + " — interdit pour " + why.map((w) => w.who + " (" + w.what + ")").join(", ") : !dOK ? "⛔ " + base + " — ne respecte pas le régime de la famille" : "✓ " + base,
+          algStyle: why.length || !dOK ? "font-size: 12px; line-height: 1.4; font-weight: 700; color: var(--danger-ink)" : pd.algChecked ? "font-size: 12px; line-height: 1.4; font-weight: 600; color: var(--brand-text)" : "font-size: 12px; line-height: 1.4; font-weight: 700; color: var(--warm-ink)",
+          editing: S.prodEdit === pd.id, editTxt: S.prodEdit === pd.id ? "Fermer" : "Modifier les allergènes",
+          toggleEdit: () => this.setState({ prodEdit: S.prodEdit === pd.id ? "" : pd.id }),
+          chips: ALLERGENS.filter(([a]) => a !== "ltp").map(([a, l]) => { const on = (pd.alg || []).includes(a);
+            return { label: (on ? "✓ " : "") + l, on, style: (on ? CHIP_ALG : CHIP_OFF), toggle: () => setProd(pd.id, { alg: on ? pd.alg.filter((x) => x !== a) : (pd.alg || []).concat([a]), algChecked: true }) }; }) };
+      }),
       cantSave, saveDraft, saveStyle: cantSave ? BTN_OFF : BTN_MAIN,
       tabs,
       rootStyle: (isDark ? DARK : LIGHT) + ROOT,
@@ -2888,15 +3324,35 @@ class Component extends DCLogic {
         ring: "width: 64px; height: 64px; border-radius: 32px; object-fit: cover; display: block; " + (S.cat === id ? "outline: 3px solid var(--brand); outline-offset: 2px" : "outline: 1px solid var(--line)"),
         labelStyle: "font-size: 12px; font-weight: " + (S.cat === id ? "800; color: var(--brand-text)" : "600; color: var(--muted)") })),
       libCards: libOK.map((r, i) => Object.assign({}, library[i], { img: photoOf(r), promoN: keysOf(r.ing).filter((k) => ING[k].role !== "assais" && promoOf(k)).length, hasPromo: keysOf(r.ing).some((k) => ING[k].role !== "assais" && promoOf(k)) })),
-      promoChips: [["all", "Tous"]].concat(sel.map((s) => [s.id, s.name])).map(([id, label]) => ({ label, on: S.promoStore === id, style: S.promoStore === id ? CHIP_ON : CHIP_OFF, pick: () => this.setState({ promoStore: id }) })),
+      promoChips: [["all", "Tous"], ["fav", "⭐ Favoris" + (favPromos.length ? " · " + favPromos.length : "")]].concat(sel.map((s) => [s.id, s.name])).map(([id, label]) => ({ label, on: S.promoStore === id, style: S.promoStore === id ? CHIP_ON : CHIP_OFF, pick: () => this.setState({ promoStore: id }) })),
       promoCards, promoCount: promoCards.length,
-      promoCountTxt: promoCards.length + (S.showExpired ? " promos, expirées comprises" : " promos") + (laterN && !S.showExpired ? " (dont " + laterN + " à venir)" : "") + " · relevées le " + PROMO_COLLECTED + " · rayons frais" + (STORES.length > sel.length ? " · ajoute d’autres magasins dans « Membres de la famille »" : ""),
+      favView: S.promoStore === "fav", favNone: S.promoStore === "fav" && promoCards.length === 0,
+      favNoneTxt: favKeys.length ? "Aucun de tes favoris n’est en promo cette semaine dans tes magasins." : "Pas encore de favori : ajoute un aliment ci-dessus ou touche l’étoile d’une promo.",
+      favHasChips: favKeys.length > 0,
+      favChips: favKeys.map((k) => ({ label: (favs[k] === true ? "★ " : "🛒 ") + ING[k].n.replace(/ \(.*\)$/, ""), aria: "Retirer " + ING[k].n + " des favoris", remove: () => this.setState({ favs: Object.assign({}, favs, { [k]: false }) }) })),
+      favOptions: Object.keys(ING).filter((k) => !isFav(k) && ING[k].role !== "assais").sort((a, b) => ING[a].n.localeCompare(ING[b].n, "fr")).map((k) => ({ key: k, label: nm(k) })),
+      favAdd: (e) => { const k = e.target.value; if (k && ING[k]) this.setState({ favs: Object.assign({}, favs, { [k]: true }) }); try { e.target.value = ""; } catch (x) {} },
+      favAlert: !!S.favAlert, toggleFavAlert: () => this.setState({ favAlert: !S.favAlert }),
+      favAlertOn, favDot: favAlertOn,
+      favAlertTitle: (() => { const ks = favPromos.map((p) => p.key || p.name).filter((k, i, arr) => arr.indexOf(k) === i); const n0 = ING[ks[0]] ? ING[ks[0]].n.replace(/ \(.*\)$/, "") : ks[0]; return ks.length > 1 ? ks.length + " de tes favoris sont en promo" : n0 + (favPromos.length > 1 ? " est en promo (" + favPromos.length + " offres)" : " est en promo"); })(),
+      favAlertTxt: (() => { const g = {}; const order = []; favPromos.forEach((p) => { const n = ING[p.key] ? ING[p.key].n.replace(/ \(.*\)$/, "") : p.name; if (!g[n]) { g[n] = []; order.push(n); } g[n].push(STORES.find((x) => x.id === p.store).name + " " + pctOf(p)); }); return order.slice(0, 4).map((n) => n + " : " + g[n].join(", ")).join(" · ") + (order.length > 4 ? " · …" : ""); })(),
+      favAlertSee: () => this.setState({ favSeen: favSig, screen: "promos", promoStore: "fav" }),
+      favAlertOk: () => this.setState({ favSeen: favSig }),
+      promoCountTxt: (S.promoStore === "fav" ? promoCards.length + (promoCards.length > 1 ? " promos" : " promo") + " sur tes favoris" : promoCards.length + (S.showExpired ? " promos, expirées comprises" : " promos") + (laterN && !S.showExpired ? " (dont " + laterN + " à venir)" : "")) + " · relevées le " + PROMO_COLLECTED + " · rayons frais" + (STORES.length > sel.length ? " · ajoute d’autres magasins dans « Membres de la famille »" : ""),
       promoHeroLabel: S.showExpired ? "Démo · promos expirées incluses" : liveN ? "Promos en cours · relevées le " + PROMO_COLLECTED : "Aucune promo en cours",
       hasExpiredNotice: expiredN > 0, showExpired: !!S.showExpired,
       expiredTxt: S.showExpired ? expiredN + " promos expirées sont affichées pour la démo." : expiredN + " promos ont expiré et sont masquées." + (liveN ? " " + liveN + " encore valables." : " Les nouvelles arrivent avec le prochain relevé."),
       expiredCta: S.showExpired ? "Masquer" : "Voir (démo)", toggleExpired: () => this.setState({ showExpired: !S.showExpired, excluded: [] }),
-      listTotal: items.length, listDone: doneN, listBar: "height: 100%; border-radius: 999px; background: var(--brand); width: " + (items.length ? Math.round((doneN / items.length) * 100) : 0) + "%",
-      listBadge: remaining, hasListBadge: remaining > 0,
+      persoItems: perso.map((it) => ({ name: it.name, checked: !!it.done, removeAria: "Retirer " + it.name + " de la liste",
+        textStyle: it.done ? "flex: 1; font-size: 15px; color: var(--muted); text-decoration: line-through" : "flex: 1; font-size: 15px; color: var(--ink)",
+        toggle: () => this.setState({ perso: perso.map((x) => (x.id === it.id ? Object.assign({}, x, { done: !x.done }) : x)) }),
+        remove: () => this.setState({ perso: perso.filter((x) => x.id !== it.id) }) })),
+      persoSub: perso.length ? perso.filter((x) => !x.done).length + " à prendre" : "lessive, hygiène, maison…",
+      persoDraft: S.persoDraft || "", onPersoDraft: (e) => this.setState({ persoDraft: e.target.value }),
+      persoAdd: (e) => { if (e && e.preventDefault) e.preventDefault(); persoAddName(S.persoDraft); },
+      persoSugg: PERSO_SUGG.filter((x) => !perso.some((it) => it.name.toLowerCase() === x.toLowerCase() || it.name.toLowerCase() === x.slice(x.indexOf(" ") + 1).toLowerCase())).slice(0, 6).map((x) => ({ label: x, add: () => persoAddName(x) })),
+      listTotal: items.length + prodItems.length, listDone: doneN, listBar: "height: 100%; border-radius: 999px; background: var(--brand); width: " + (items.length ? Math.round((doneN / items.length) * 100) : 0) + "%",
+      listBadge: remaining + prodItems.filter((x) => !x.checked).length + perso.filter((x) => !x.done).length, hasListBadge: remaining + prodItems.filter((x) => !x.checked).length + perso.filter((x) => !x.done).length > 0,
       memberRows: profiles.map((p, i) => ({ initial: p.initial, name: p.displayName, sub: memberSummary[i].algTxt, subStyle: memberSummary[i].algStyle, open: () => this.setState({ screen: "profiles", editId: p.id, ptab: "alg" }) })),
       themeSegs: SEGS([["auto", "Auto"], ["light", "Clair"], ["dark", "Sombre"]], S.theme, (id) => this.setState({ theme: id })),
       toggleNutriFoyer: () => this.setState({ nutri: !S.nutri }),
