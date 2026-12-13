@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Promenu — prototype</title>
-<meta name="claude:search" content="Prototype cliquable d'une appli mobile de planification des dîners de la semaine à partir des promotions des supermarchés. On y parcourt les menus, les fiches recettes avec portions et allergies, les promos par magasin, la liste de courses, le profil du foyer et un plan de batch cooking. Style rétro et fait main : fond crème, vert sapin, rouge tomate et moutarde, titres en serif arrondie, illustrations de fruits et légumes au crayon, fond vichy, dans un cadre de téléphone, en clair ou en sombre.">
+<meta name="claude:search" content="Prototype cliquable d'une appli mobile de planification des dîners de la semaine à partir des promotions des supermarchés. On y parcourt les menus, les fiches recettes avec portions et allergies, les promos par magasin, la liste de courses, le profil de la famille et un plan de batch cooking. Style rétro et fait main : fond crème, vert sapin, rouge tomate et moutarde, titres en serif arrondie, illustrations de fruits et légumes au crayon, fond vichy, dans un cadre de téléphone, en clair ou en sombre.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,600..900,100,0&amp;family=Yellowtail&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
 <style>
@@ -312,7 +312,7 @@ background:repeating-linear-gradient(90deg,rgba(47,125,85,.42) 0 24px,transparen
   </div>
   <template data-if value="{{recComm}}">
   <div style="display: flex; flex-direction: column; gap: 14px">
-    <p style="margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted)">Les recettes partagées par les autres. Les allergènes sont calculés d’après les ingrédients : Promenu te dit si une recette convient à ton foyer.</p>
+    <p style="margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted)">Les recettes partagées par les autres. Les allergènes sont calculés d’après les ingrédients : Promenu te dit si une recette convient à ta famille.</p>
     <template data-if value="{{commMsgOn}}">
       <p style="{{commMsgStyle}}">{{commMsg}}</p>
     </template>
@@ -371,7 +371,7 @@ background:repeating-linear-gradient(90deg,rgba(47,125,85,.42) 0 24px,transparen
     <span style="align-self: flex-start; font-size: 12px; font-weight: 700; background: var(--brand-soft); color: var(--brand-text); padding: 8px 12px; border-radius: 999px">🛡️ {{libHiddenTxt}}</span>
   </template>
   <template data-if value="{{libEmpty}}">
-    <p style="margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted)">Rien ici pour l’instant. Crée ta recette : elle sera reliée aux promos et aux allergies du foyer.</p>
+    <p style="margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted)">Rien ici pour l’instant. Crée ta recette : elle sera reliée aux promos et aux allergies de la famille.</p>
   </template>
   <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
     <template data-for list="{{libCards}}" as="lb">
@@ -543,7 +543,7 @@ background:repeating-linear-gradient(90deg,rgba(47,125,85,.42) 0 24px,transparen
     <span style="font-size: 13px; font-weight: 600">{{listDone}} / {{listTotal}} articles dans le panier · {{menuCount}} dîners</span>
   </div>
   <template data-if value="{{hasLabelCheck}}">
-    <p style="margin: 0; font-size: 12px; line-height: 1.45; color: var(--warm-ink); background: var(--warm-soft); border-radius: 14px; padding: 10px 12px">⚠️ Allergies au foyer : lis l’étiquette de {{labelCheck}}.</p>
+    <p style="margin: 0; font-size: 12px; line-height: 1.45; color: var(--warm-ink); background: var(--warm-soft); border-radius: 14px; padding: 10px 12px">⚠️ Allergies dans la famille : lis l’étiquette de {{labelCheck}}.</p>
   </template>
   <template data-for list="{{groups}}" as="g">
     <section style="background: var(--surface); border-radius: 20px; padding: 14px 14px 6px; box-shadow: var(--shadow); display: flex; flex-direction: column">
@@ -580,7 +580,7 @@ background:repeating-linear-gradient(90deg,rgba(47,125,85,.42) 0 24px,transparen
     <ol style="margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.6; display: flex; flex-direction: column; gap: 4px">
       <li><b>Tes magasins</b> : pour trouver leurs promos.</li>
       <li><b>Ton régime</b> : végétarien, halal, kasher…</li>
-      <li><b>Les personnes du foyer et leurs allergies</b> : une recette qui contient un allergène n’est jamais proposée.</li>
+      <li><b>Les personnes de la famille et leurs allergies</b> : une recette qui contient un allergène n’est jamais proposée.</li>
     </ol>
   </section>
   <section style="background: var(--surface); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px">
@@ -588,7 +588,7 @@ background:repeating-linear-gradient(90deg,rgba(47,125,85,.42) 0 24px,transparen
     <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted)">Les allergies sont des données de santé, et un régime halal ou kasher peut révéler une religion : le RGPD les protège particulièrement. Promenu s’en sert uniquement pour choisir les recettes. Elles restent sur cet appareil : elles ne sont envoyées à personne et ne servent jamais à la publicité.</p>
     <label style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer; font-size: 14px; line-height: 1.45">
       <input type="checkbox" checked="{{consentDraft}}" onChange="{{toggleConsentDraft}}" style="width: 24px; height: 24px; flex: none; accent-color: var(--brand); margin: 0">
-      <span>J’accepte que Promenu garde mon foyer, allergies et régime compris, sur cet appareil. <span style="color: var(--muted)">Facultatif : sans ton accord, rien n’est gardé quand tu fermes l’appli. Tu peux changer d’avis dans « Membres de la famille ».</span></span>
+      <span>J’accepte que Promenu garde les infos de ma famille, allergies et régime compris, sur cet appareil. <span style="color: var(--muted)">Facultatif : sans ton accord, rien n’est gardé quand tu fermes l’appli. Tu peux changer d’avis dans « Membres de la famille ».</span></span>
     </label>
     <button type="button" onClick="{{goPrivacy}}" style="align-self: flex-start; min-height: 44px; border: 0; background: none; padding: 0; color: var(--brand-text); font-family: inherit; font-size: 14px; font-weight: 700; text-decoration: underline; cursor: pointer">Lire la politique de confidentialité</button>
   </section>
@@ -721,7 +721,7 @@ background:repeating-linear-gradient(90deg,rgba(47,125,85,.42) 0 24px,transparen
   </section>
   <section style="background: var(--surface); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px">
     <h2 style="margin: 0; font-size: 16px; font-weight: 800">Quelles données ?</h2>
-    <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted)">Les magasins choisis et le régime du foyer. Pour chaque personne : prénom, allergies et goûts, et seulement si tu actives les objectifs nutritionnels : sexe, âge, poids, taille, activité et objectif. Tes recettes et tes réglages (rappels, fêtes, apparence).</p>
+    <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted)">Les magasins choisis et le régime de la famille. Pour chaque personne : prénom, allergies et goûts, et seulement si tu actives les objectifs nutritionnels : sexe, âge, poids, taille, activité et objectif. Tes recettes et tes réglages (rappels, fêtes, apparence).</p>
   </section>
   <section style="background: var(--surface); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px">
     <h2 style="margin: 0; font-size: 16px; font-weight: 800">Pourquoi ?</h2>
@@ -729,7 +729,7 @@ background:repeating-linear-gradient(90deg,rgba(47,125,85,.42) 0 24px,transparen
   </section>
   <section style="background: var(--surface); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px">
     <h2 style="margin: 0; font-size: 16px; font-weight: 800">Données sensibles</h2>
-    <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted)">Les allergies (données de santé) et un régime halal ou kasher (qui peut révéler une religion) sont des catégories particulières de données (article 9 du RGPD). Promenu ne les garde qu’avec ton accord explicite. Tu peux utiliser l’appli sans indiquer de régime et sans enregistrer ton foyer.</p>
+    <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted)">Les allergies (données de santé) et un régime halal ou kasher (qui peut révéler une religion) sont des catégories particulières de données (article 9 du RGPD). Promenu ne les garde qu’avec ton accord explicite. Tu peux utiliser l’appli sans indiquer de régime et sans enregistrer ta famille.</p>
   </section>
   <section style="background: var(--surface); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px">
     <h2 style="margin: 0; font-size: 16px; font-weight: 800">Où sont-elles ?</h2>
@@ -741,7 +741,7 @@ background:repeating-linear-gradient(90deg,rgba(47,125,85,.42) 0 24px,transparen
   </section>
   <section style="background: var(--surface); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px">
     <h2 style="margin: 0; font-size: 16px; font-weight: 800">Espace communautaire</h2>
-    <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted)">Si tu partages une recette, elle est publiée avec le pseudo que tu choisis et devient visible par les personnes qui ont accès à Promenu. Rien d’autre n’est partagé : ni ton foyer, ni tes allergies, ni ton régime. Tu peux retirer tes recettes à tout moment. Une recette signalée est vérifiée par l’éditeur, qui peut la retirer.</p>
+    <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted)">Si tu partages une recette, elle est publiée avec le pseudo que tu choisis et devient visible par les personnes qui ont accès à Promenu. Rien d’autre n’est partagé : ni ta famille, ni tes allergies, ni ton régime. Tu peux retirer tes recettes à tout moment. Une recette signalée est vérifiée par l’éditeur, qui peut la retirer.</p>
   </section>
   <section style="background: var(--surface); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px">
     <h2 style="margin: 0; font-size: 16px; font-weight: 800">Tes droits</h2>
@@ -765,7 +765,7 @@ background:repeating-linear-gradient(90deg,rgba(47,125,85,.42) 0 24px,transparen
     <h1 style="margin: 0; font-size: 28px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em">Membres de la famille</h1>
   </div>
   <template data-if value="{{setup}}">
-    <p style="margin: 0; font-size: 14px; line-height: 1.5; font-weight: 600; color: var(--brand-text); background: var(--brand-soft); border-radius: 16px; padding: 12px 14px">Réponds à ces questions : coche tes magasins, choisis ton régime, puis touche chaque personne pour indiquer son prénom et ses allergies. Ajoute les autres personnes du foyer.</p>
+    <p style="margin: 0; font-size: 14px; line-height: 1.5; font-weight: 600; color: var(--brand-text); background: var(--brand-soft); border-radius: 16px; padding: 12px 14px">Réponds à ces questions : coche tes magasins, choisis ton régime, puis touche chaque personne pour indiquer son prénom et ses allergies. Ajoute les autres personnes de la famille.</p>
   </template>
   <section style="background: var(--surface); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px">
     <h2 style="margin: 0; font-size: 16px; font-weight: 800">Mes magasins</h2>
@@ -829,14 +829,14 @@ background:repeating-linear-gradient(90deg,rgba(47,125,85,.42) 0 24px,transparen
   </section>
   <section style="background: var(--surface); border-radius: 22px; padding: 4px 16px 12px; box-shadow: var(--shadow); display: flex; flex-direction: column">
     <label style="display: flex; align-items: center; gap: 12px; min-height: 64px; cursor: pointer">
-      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">🔒 Garder mon foyer sur cet appareil</span><span style="font-size: 12px; color: var(--muted)">Allergies et régime compris. Rien n’est envoyé.</span></span>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">🔒 Garder les infos de ma famille sur cet appareil</span><span style="font-size: 12px; color: var(--muted)">Allergies et régime compris. Rien n’est envoyé.</span></span>
       <input type="checkbox" checked="{{consent}}" onChange="{{toggleConsent}}" style="width: 24px; height: 24px; flex: none; accent-color: var(--brand); margin: 0">
     </label>
     <button type="button" onClick="{{goPrivacy}}" style="text-align: left; min-height: 48px; border: 0; border-top: 1px solid var(--line); background: none; padding: 0; color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">Politique de confidentialité ›</button>
     <button type="button" onClick="{{askWipe}}" style="text-align: left; min-height: 48px; border: 0; border-top: 1px solid var(--line); background: none; padding: 0; color: var(--danger-ink); font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">Effacer toutes mes données</button>
     <template data-if value="{{wipeAsk}}">
       <div style="display: flex; flex-direction: column; gap: 10px; background: var(--danger-soft); border-radius: 14px; padding: 12px">
-        <p style="margin: 0; font-size: 13px; line-height: 1.45; font-weight: 700; color: var(--danger-ink)">Tout effacer : foyer, allergies, recettes et réglages de cet appareil, et retirer tes recettes partagées dans la communauté ?</p>
+        <p style="margin: 0; font-size: 13px; line-height: 1.45; font-weight: 700; color: var(--danger-ink)">Tout effacer : famille, allergies, recettes et réglages de cet appareil, et retirer tes recettes partagées dans la communauté ?</p>
         <div style="display: flex; gap: 8px">
           <button type="button" onClick="{{doWipe}}" style="flex: 1; min-height: 44px; border-radius: 999px; border: 0; background: var(--danger-ink); color: #fff; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Oui, tout effacer</button>
           <button type="button" onClick="{{cancelWipe}}" style="flex: 1; min-height: 44px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Annuler</button>
@@ -871,7 +871,7 @@ background:repeating-linear-gradient(90deg,rgba(47,125,85,.42) 0 24px,transparen
 
   <template data-if value="{{ptAlg}}">
     <div style="display: flex; flex-direction: column; gap: 12px">
-      <p style="margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted)">Les 14 allergènes officiels, plus <strong style="color: var(--ink)">l’allergie à la pêche (LTP)</strong>. Une recette qui en contient n’est jamais proposée au foyer.</p>
+      <p style="margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted)">Les 14 allergènes officiels, plus <strong style="color: var(--ink)">l’allergie à la pêche (LTP)</strong>. Une recette qui en contient n’est jamais proposée à la famille.</p>
       <div style="display: flex; flex-wrap: wrap; gap: 8px">
         <template data-for list="{{ep.algs}}" as="a">
           <button type="button" onClick="{{a.toggle}}" aria-pressed="{{a.on}}" style="{{a.style}}">{{a.label}}</button>
@@ -908,7 +908,7 @@ background:repeating-linear-gradient(90deg,rgba(47,125,85,.42) 0 24px,transparen
   <template data-if value="{{nutriOffGoal}}">
     <div style="background: var(--surface); border-radius: 20px; padding: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px">
       <span style="font-size: 15px; font-weight: 800">Objectifs désactivés</span>
-      <span style="font-size: 13px; line-height: 1.45; color: var(--muted)">Le foyer mange des portions standard. Active-les si quelqu’un veut des grammes adaptés à ses besoins.</span>
+      <span style="font-size: 13px; line-height: 1.45; color: var(--muted)">La famille mange des portions standard. Active-les si quelqu’un veut des grammes adaptés à ses besoins.</span>
       <button type="button" onClick="{{toggleNutri}}" style="align-self: flex-start; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--brand); color: var(--brand-ink); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Activer</button>
     </div>
   </template>
@@ -967,7 +967,7 @@ background:repeating-linear-gradient(90deg,rgba(47,125,85,.42) 0 24px,transparen
   </template>
 
   <template data-if value="{{canRemoveProfile}}">
-    <button type="button" onClick="{{ep.remove}}" style="align-self: center; min-height: 44px; padding: 0 16px; border: 0; background: none; color: var(--danger-ink); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Retirer {{ep.displayName}} du foyer</button>
+    <button type="button" onClick="{{ep.remove}}" style="align-self: center; min-height: 44px; padding: 0 16px; border: 0; background: none; color: var(--danger-ink); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Retirer {{ep.displayName}} de la famille</button>
   </template>
 </div>
 </template>
@@ -2101,7 +2101,7 @@ class Component extends DCLogic {
     const pkKeys = rKeys.filter((k) => ING[k].pk);
     const tips = [
       pkKeys.length ? "Lis la liste d’ingrédients et la mention « peut contenir » de : " + pkKeys.map((k) => ING[k].n.toLowerCase() + (ING[k].note ? " (" + ING[k].note + ")" : "")).join(", ") + "." : "Aucun produit emballé dans cette recette.",
-      "Prépare ce plat avec des ustensiles, planches et plans de travail lavés, avant tout autre plat contenant un allergène du foyer.",
+      "Prépare ce plat avec des ustensiles, planches et plans de travail lavés, avant tout autre plat contenant un allergène de la famille.",
       "Un doute sur un produit ? Ne le sers pas à la personne allergique."
     ];
     if (algPeople.some((pr) => pr.alg.ltp)) tips.push("LTP : la cuisson ne la détruit pas. Évite les aliments déclencheurs dans les 4 h avant un effort, de l’alcool ou un anti-inflammatoire (ibuprofène, aspirine). Suis le plan de ton allergologue.");
@@ -2138,7 +2138,7 @@ class Component extends DCLogic {
       leg: rr.leg, prot: rr.prot, fec: rr.fec,
       eaters: rp.eaters.length + (rp.eaters.length > 1 ? " personnes" : " personne"), costTxt: eur(rp.cost),
       stdMac: "Portion standard, sauce et assaisonnement compris : " + macroTxt(macrosOf(rr.ing.concat(rp.sauce ? rp.sauce.ing : []))),
-      hasSafety: hasAllergies, safetyTitle: rUnsafe.length ? "⛔ Attention : pas sûr pour le foyer" : "🛡️ Sûr pour les allergies du foyer",
+      hasSafety: hasAllergies, safetyTitle: rUnsafe.length ? "⛔ Attention : pas sûr pour la famille" : "🛡️ Sûr pour les allergies de la famille",
       safetyStyle: rUnsafe.length ? "background: var(--danger-soft); border: 2px solid var(--danger-ink); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px" : "background: var(--brand-soft); border: 2px solid var(--brand); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px",
       safeLines, warnLines, tips: tips.map((t, i) => ({ n: i + 1, t })),
       hasSauce: !!sauceAvail, noSauceAvail: !sauceAvail && (rr.sauces || []).length > 0,
@@ -2349,7 +2349,7 @@ class Component extends DCLogic {
       return {
         name: r.name, by: r.by + (mine ? " (toi)" : ""), meta: CAT_LABEL[r.cat] + " · " + r.time + (nRep ? " · ⚠️ signalée " + nRep + " fois" : ""),
         ingTxt: r.ing.filter(([k]) => ING[k].role !== "assais").map(([k]) => ING[k].n).join(", "),
-        fitTxt: fit ? "✅ Convient à ton foyer" : why.length ? "⛔ Contient : " + why.join(", ") : "⛔ Ne correspond pas au régime " + DIET_LABEL[S.diet],
+        fitTxt: fit ? "✅ Convient à ta famille" : why.length ? "⛔ Contient : " + why.join(", ") : "⛔ Ne correspond pas au régime " + DIET_LABEL[S.diet],
         fitStyle: fit ? FIT_OK : FIT_NO,
         open: go("recipe", { recipeId: r.id, back: "recipes" }),
         canAdd: !mine && fit, added, addTxt: added ? "✓ Dans mes recettes" : "Ajouter à mes recettes",
@@ -2480,7 +2480,7 @@ class Component extends DCLogic {
         return {
           emo: EMO[p.key] || "🛒", img: ICON[p.key] || "", noImg: !ICON[p.key], name: p.name, store: STORES.find((s) => s.id === p.store).name, pct: pctOf(p), nowTxt: eur(p.now), oldTxt: p.old ? eur(p.old) : "",
           app: isAppPromo(p), until: isUpcoming(p, now) ? "du " + p.until.replace(" → ", " au ") : (isLive(p, now) ? "jusqu’au " : "expirée le ") + p.until.split("→").pop().trim(),
-          used: !!usedIds[p.id], bad, note: bad ? "⛔ Allergie au foyer" : usedIds[p.id] ? "✓ Dans tes menus" : later(p) ? "📅 À venir, pas encore dans tes menus" : "",
+          used: !!usedIds[p.id], bad, note: bad ? "⛔ Allergie dans la famille" : usedIds[p.id] ? "✓ Dans tes menus" : later(p) ? "📅 À venir, pas encore dans tes menus" : "",
           noteStyle: bad ? "font-size: 11px; font-weight: 700; color: var(--danger-ink)" : "font-size: 11px; font-weight: 700; color: var(--brand-text)",
           cardStyle: "position: relative; background: var(--surface); border-radius: 20px; padding: 10px 10px 12px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 6px" + (bad ? "; opacity: 0.55" : "")
         };
@@ -2497,7 +2497,7 @@ class Component extends DCLogic {
     const hhCert = S.diet === "halal" || S.diet === "kasher";
     const fGroups = [];
     S.profiles.forEach((pr) => fGroups.push({ label: nameOf(pr), n: 1, forb: hhForb.concat(Object.keys(pr.alg).filter((a) => pr.alg[a])), cert: hhCert, kosher: S.diet === "kasher" }));
-    if (S.others) fGroups.push({ label: S.others + (S.others > 1 ? " autres convives du foyer" : " autre convive du foyer"), n: S.others, forb: hhForb, cert: hhCert, kosher: S.diet === "kasher" });
+    if (S.others) fGroups.push({ label: S.others + (S.others > 1 ? " autres convives de la famille" : " autre convive de la famille"), n: S.others, forb: hhForb, cert: hhCert, kosher: S.diet === "kasher" });
     FETE_PREFS.forEach(([id, , one, many, forb, cert, kosher]) => { const n = prefN(id); if (n) fGroups.push({ label: n + (n > 1 ? " invités " + many : " invité " + one), n, forb, cert: !!cert, kosher: !!kosher, guest: true }); });
     const restN = Math.max(0, S.feteGuests - prefSum);
     if (restN) fGroups.push({ label: restN + (restN > 1 ? " invités qui mangent de tout" : " invité qui mange de tout"), n: restN, forb: [], cert: false, kosher: false });
@@ -2631,7 +2631,7 @@ class Component extends DCLogic {
         this.setState({ feteGuests: g, fetePrefs: pr });
       },
       feteGuestsPlus: () => this.setState({ feteGuests: Math.min(40, S.feteGuests + 1) }),
-      feteCoversTxt: "+ " + hhN + " du foyer = " + covers + " couvert" + (covers > 1 ? "s" : ""),
+      feteCoversTxt: "+ " + hhN + " de la famille = " + covers + " couvert" + (covers > 1 ? "s" : ""),
       fetePrefRows: FETE_PREFS.map(([id, label]) => {
         const full = prefSum >= S.feteGuests;
         return {
@@ -2642,7 +2642,7 @@ class Component extends DCLogic {
           plusStyle: "width: 40px; height: 40px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface2); color: var(--ink); font-size: 18px; cursor: pointer" + (full ? "; opacity: 0.35" : "")
         };
       }),
-      feteRestTxt: S.feteGuests ? (restN ? restN + (restN > 1 ? " invités mangent" : " invité mange") + " de tout." : "Chaque invité a une préférence.") + " Le foyer garde son régime et ses allergies." : "Ajoute tes invités pour adapter le menu.",
+      feteRestTxt: S.feteGuests ? (restN ? restN + (restN > 1 ? " invités mangent" : " invité mange") + " de tout." : "Chaque invité a une préférence.") + " La famille garde son régime et ses allergies." : "Ajoute tes invités pour adapter le menu.",
       feteCertNote: certAny,
       feteTotalTxt: eur(feteTotal), feteTotalSub: "pour " + covers + " couverts · " + feteLines + " produits · le reste des ingrédients n’est pas compté",
       feteCourses, fpCards,
@@ -2685,7 +2685,7 @@ class Component extends DCLogic {
       hasLabelCheck: hasAllergies && labelCheck.length > 0, labelCheck: labelCheck.join(", "),
       doneTxt: doneN + " / " + items.length + " cochés",
       cats, library, libEmpty: library.length === 0,
-      libHiddenNote: libHidden > 0, libHiddenTxt: libHidden + " recette" + (libHidden > 1 ? "s masquées" : " masquée") + " pour respecter les allergies et le régime du foyer.",
+      libHiddenNote: libHidden > 0, libHiddenTxt: libHidden + " recette" + (libHidden > 1 ? "s masquées" : " masquée") + " pour respecter les allergies et le régime de la famille.",
       draft: D,
       draftCats: ["diner", "fete", "apero", "encas"].map((c) => ({ label: CAT_EMO[c] + " " + CAT_LABEL[c], on: D.cat === c, style: D.cat === c ? CHIP_ON : CHIP_OFF, pick: () => setDraft({ cat: c }) })),
       onDraftName: (e) => setDraft({ name: e.target.value }),
@@ -2699,12 +2699,12 @@ class Component extends DCLogic {
         remove: () => setDraft({ rows: D.rows.filter((_, j) => j !== i) })
       })),
       addDraftIng: () => setDraft({ rows: D.rows.concat([{ k: "carottes", q: "100" }]) }),
-      catalog: Object.keys(ING).sort((a, b) => ING[a].n.localeCompare(ING[b].n, "fr")).map((k) => ({ key: k, label: nm(k) + (forbidden(k) ? " (allergie au foyer)" : promoOf(k) ? " (promo)" : "") })),
+      catalog: Object.keys(ING).sort((a, b) => ING[a].n.localeCompare(ING[b].n, "fr")).map((k) => ({ key: k, label: nm(k) + (forbidden(k) ? " (allergie dans la famille)" : promoOf(k) ? " (promo)" : "") })),
       draftMacro: validRows.length ? "Par personne : " + macroTxt(macrosOf(validRows)) : "Ajoute des ingrédients",
       draftPromo: dPromo.length ? "En promo cette semaine : " + dPromo.join(", ") : "Aucun ingrédient en promo cette semaine",
       draftAlg: (dAlg.length ? "Allergènes : " + dAlg.map((a) => ALG_LABEL[a]).join(", ") : "Aucun des 14 allergènes") + " · " + dietTag(dKeys),
       draftUnsafe: dUnsafe.length > 0,
-      draftUnsafeTxt: "Cette recette ne sera jamais proposée au foyer : " + dUnsafe.map((k) => ING[k].n.toLowerCase() + " (" + whyForbidden(k).map((w) => w.who + ", " + w.what).join(" ; ") + ")").join(", ") + ".",
+      draftUnsafeTxt: "Cette recette ne sera jamais proposée à la famille : " + dUnsafe.map((k) => ING[k].n.toLowerCase() + " (" + whyForbidden(k).map((w) => w.who + ", " + w.what).join(" ; ") + ")").join(", ") + ".",
       cantSave, saveDraft, saveStyle: cantSave ? BTN_OFF : BTN_MAIN,
       tabs,
       rootStyle: (isDark ? DARK : LIGHT) + ROOT,
@@ -2717,7 +2717,7 @@ class Component extends DCLogic {
       rvImg: photoOf(rr), rvKcal: kcalOf(rp), rvDiet: dietTag(rKeys), rvCat: CAT_LABEL[rr.cat] + (rr.custom ? " · ma recette" : ""),
       rtabs: SEGS([["ing", "Ingrédients"], ["port", "Portions"], ["steps", "Étapes"]], S.rtab, (id) => this.setState({ rtab: id })),
       tabIng: S.rtab === "ing", tabPort: S.rtab === "port", tabSteps: S.rtab === "steps",
-      safetyShort: rUnsafe.length ? "⛔ Pas sûr pour le foyer" : "🛡️ Sûr pour " + algPeople.map(nameOf).join(", "),
+      safetyShort: rUnsafe.length ? "⛔ Pas sûr pour la famille" : "🛡️ Sûr pour " + algPeople.map(nameOf).join(", "),
       safetyPillStyle: "display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 48px; padding: 0 16px; border-radius: 16px; border: 0; cursor: pointer; font-family: inherit; font-size: 14px; font-weight: 700; " + (rUnsafe.length ? "background: var(--danger-soft); color: var(--danger-ink)" : "background: var(--brand-soft); color: var(--brand-text)"),
       showSafety: S.showSafety, safetyCta: S.showSafety ? "Masquer" : "Détails", toggleSafety: () => this.setState({ showSafety: !S.showSafety }),
       showSeas: S.showSeas, toggleSeas: () => this.setState({ showSeas: !S.showSeas }),
