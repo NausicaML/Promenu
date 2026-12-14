@@ -1151,7 +1151,7 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
     <p style="margin: 0; font-size: 14px; color: var(--danger-ink)">Choisis au moins un magasin.</p>
   </template>
   <button type="button" onClick="{{generate}}" disabled="{{noStore}}" style="{{generateStyle}}">Voir mes menus de la semaine</button>
-  <p style="margin: 0; text-align: center; font-size: 12px; color: var(--muted)">Version du 13/12/2026 · 23 h 30</p>
+  <p style="margin: 0; text-align: center; font-size: 12px; color: var(--muted)">Version du 14/12/2026 · LTP fêtes</p>
 </div>
 </template>
 
@@ -1862,7 +1862,7 @@ const FAM = {
   crevettes: { n: "Crevettes, scampis, gambas", c: "apero", u: "g", ahead: 3, t: ["crustaces"], e: "🦐" },
   oeufscaille: { n: "Œufs de caille", c: "apero", u: "pcs", ahead: 14, t: ["oeufs"], e: "🥚" },
   aperofromage: { n: "Fromages apéritif", c: "apero", u: "g", ahead: 20, t: ["lait"], e: "🧀" },
-  aperochaud: { n: "Bouchées apéro au four", c: "apero", u: "g", ahead: 20, t: ["gluten", "lait"], e: "🥟" },
+  aperochaud: { n: "Bouchées apéro au four", c: "apero", u: "g", ahead: 20, t: ["gluten", "lait", "ltp:ble"], e: "🥟" },
   foiegras: { n: "Foie gras", c: "entree", u: "g", ahead: 20, t: ["viande"], e: "🦆" },
   coquillages: { n: "Saint-Jacques et coquillages", c: "entree", u: "g", ahead: 2, t: ["mollusques"], e: "🐚" },
   bisque: { n: "Bisque de homard", c: "entree", u: "ml", ahead: 30, t: ["crustaces"], e: "🥣" },
@@ -1878,9 +1878,9 @@ const FAM = {
   poisson: { n: "Poisson (sole, cabillaud, limande, thon…)", c: "plat", u: "g", ahead: 2, t: ["poisson"], e: "🐟" },
   fondue: { n: "Fromage à fondue", c: "plat", u: "g", ahead: 20, t: ["lait"], e: "🫕" },
   legfete: { n: "Choux de Bruxelles", c: "plat", u: "g", ahead: 5, t: [], e: "🥬" },
-  gateau: { n: "Gâteaux et desserts", c: "dessert", u: "g", ahead: 4, t: ["lait", "oeufs", "gluten"], e: "🍰" },
+  gateau: { n: "Gâteaux et desserts", c: "dessert", u: "g", ahead: 4, t: ["lait", "oeufs", "gluten", "ltp:ble"], e: "🍰" },
   glace: { n: "Desserts glacés", c: "dessert", u: "g", ahead: 30, t: ["lait"], e: "🍨" },
-  fruits: { n: "Fruits", c: "dessert", u: "g", ahead: 4, t: ["ltp"], e: "🍊" }
+  fruits: { n: "Fruits", c: "dessert", u: "g", ahead: 4, t: ["ltp", "ltp:agrumes"], e: "🍊" }
 };
 // piece = poids d’une pièce entière (imprimé « ± x kg ») pour les produits vendus au kilo mais achetés entiers.
 const FPR = (id, s, f, n, now, old, per, w, mech, cond, until, t, piece) => ({ id, s, f, n, now, old, per, w, mech, cond, until, t: t || [], piece: piece || null });
@@ -1950,31 +1950,35 @@ const FP = [
   FPR("FO1", "okay", "potiron", "Dés de potiron 2 × 400 g", 2.64, 3.52, "pack", 800, "2e à −50 %", "prix pour les 2", "→ 15/12"),
   FPR("FO2", "okay", "legfete", "Choux de Bruxelles Steamy 2 × 350 g", 3.59, 4.78, "pack", 700, "2e à −50 %", "prix pour les 2", "→ 15/12")
 ];
+// Allergie LTP (Pru p 3, protéine de transfert lipidique de la pêche) : aliments végétaux souvent en cause dans les plats de fête.
+const LTP_FETE = { ble: ["pates", "pain", "brisee", "chapelure", "feuilletee", "pizza"], tomate: ["tomates", "coulis"], noix: ["noix"], poire: ["poires"], agrumes: ["clementines", "citron"], raisin: null, marrons: null, salade: null, autre: [] };
+const ltpFeteForb = (pr) => (pr.alg && pr.alg.ltp ? Object.keys(LTP_FETE).filter((c) => !LTP_FETE[c] || LTP_FETE[c].some((k) => pr.ltpEx[k])).map((c) => "ltp:" + c) : []);
 const FETE_COURSES = [["apero", "🥂 Apéro"], ["entree", "🥗 Entrée"], ["plat", "🍽️ Plat"], ["dessert", "🍰 Dessert"]];
 // need : [famille, quantité par personne dans l'unité de la famille]. t : tags des autres ingrédients.
 const FD = (id, c, n, need, extra, t, how) => ({ id, c, n, need, extra, t, how });
 const FETE_DISHES = [
-  FD("ap1", "apero", "Blinis au saumon fumé", [["saumonfume", 40]], "blinis, crème fraîche, aneth, citron", ["gluten", "lait", "oeufs"], "Tartiner les blinis de crème, poser le saumon, l’aneth et un trait de citron."),
-  FD("ap2", "apero", "Crevettes à l’ail et au persil", [["crevettes", 60]], "ail, persil, huile d’olive, citron", [], "Saisir 2 min à feu vif avec l’ail, finir avec le persil et le citron. Servir sur des piques."),
-  FD("ap3", "apero", "Œufs de caille et tomates cerises", [["oeufscaille", 3]], "sel au céleri, tomates cerises", ["celeri"], "Cuire les œufs 2 min 30, refroidir, écaler. Servir avec le sel au céleri."),
+  FD("ap1", "apero", "Blinis au saumon fumé", [["saumonfume", 40]], "blinis, crème fraîche, aneth, citron", ["gluten", "lait", "oeufs", "ltp:ble", "ltp:agrumes"], "Tartiner les blinis de crème, poser le saumon, l’aneth et un trait de citron."),
+  FD("ap2", "apero", "Crevettes à l’ail et au persil", [["crevettes", 60]], "ail, persil, huile d’olive, citron", ["ltp:agrumes"], "Saisir 2 min à feu vif avec l’ail, finir avec le persil et le citron. Servir sur des piques."),
+  FD("ap3", "apero", "Œufs de caille et tomates cerises", [["oeufscaille", 3]], "sel au céleri, tomates cerises", ["celeri", "ltp:tomate"], "Cuire les œufs 2 min 30, refroidir, écaler. Servir avec le sel au céleri."),
   FD("ap4", "apero", "Bouchées chaudes au four", [["aperochaud", 50]], "rien d’autre", [], "Enfourner selon l’emballage, servir chaud."),
-  FD("ap5", "apero", "Plateau de fromages apéro et raisins", [["aperofromage", 40]], "raisins, noix, pain", ["gluten", "fruitscoque"], "Disposer sur une planche avec les raisins et les noix."),
-  FD("ap6", "apero", "Houmous et légumes croquants", [], "pois chiches, tahini, citron, carottes, concombre", ["sesame"], "Mixer pois chiches, tahini, citron et un peu d’eau. Servir avec les légumes en bâtonnets."),
-  FD("en1", "entree", "Foie gras, pain d’épices et confit d’oignons", [["foiegras", 50]], "pain d’épices, confit d’oignons", ["gluten"], "Servir le foie gras bien frais sur le pain d’épices toasté, avec le confit."),
+  FD("ap5", "apero", "Plateau de fromages apéro et raisins", [["aperofromage", 40]], "raisins, noix, pain", ["gluten", "fruitscoque", "ltp:raisin", "ltp:noix", "ltp:ble"], "Disposer sur une planche avec les raisins et les noix."),
+  FD("ap6", "apero", "Houmous et légumes croquants", [], "pois chiches, tahini, citron, carottes, concombre", ["sesame", "ltp:agrumes"], "Mixer pois chiches, tahini, citron et un peu d’eau. Servir avec les légumes en bâtonnets."),
+  FD("ap7", "apero", "Roulés de saumon fumé, fromage frais et concombre", [["saumonfume", 40]], "fromage frais nature, concombre, aneth", ["lait"], "Tartiner les tranches de saumon de fromage frais, poser un bâtonnet de concombre et l’aneth, rouler et couper en bouchées. Sans pain ni citron."),
+  FD("en1", "entree", "Foie gras, pain d’épices et confit d’oignons", [["foiegras", 50]], "pain d’épices, confit d’oignons", ["gluten", "ltp:ble"], "Servir le foie gras bien frais sur le pain d’épices toasté, avec le confit."),
   FD("en2", "entree", "Saint-Jacques poêlées, purée de potiron", [["coquillages", 60], ["potiron", 120]], "huile d’olive, sel, poivre", [], "Cuire le potiron 15 min, le mixer avec un filet d’huile. Saisir les Saint-Jacques 1 min par face."),
-  FD("en3", "entree", "Bisque de homard et croûtons", [["bisque", 150]], "croûtons, crème", ["gluten", "lait"], "Chauffer la bisque, servir avec un trait de crème et les croûtons."),
-  FD("en4", "entree", "Saumon Bellevue, sauce cocktail", [["bellevue", 110]], "mayonnaise, ketchup, salade", ["oeufs"], "Servir le saumon froid avec la sauce cocktail et un peu de salade."),
-  FD("en5", "entree", "Avocat aux crevettes", [["crevettes", 60]], "avocats, citron, mayonnaise", ["oeufs"], "Garnir les demi-avocats de crevettes mêlées d’un peu de mayonnaise citronnée."),
+  FD("en3", "entree", "Bisque de homard et croûtons", [["bisque", 150]], "croûtons, crème", ["gluten", "lait", "ltp:ble"], "Chauffer la bisque, servir avec un trait de crème et les croûtons."),
+  FD("en4", "entree", "Saumon Bellevue, sauce cocktail", [["bellevue", 110]], "mayonnaise, ketchup, salade", ["oeufs", "ltp:tomate", "ltp:salade"], "Servir le saumon froid avec la sauce cocktail et un peu de salade."),
+  FD("en5", "entree", "Avocat aux crevettes", [["crevettes", 60]], "avocats, citron, mayonnaise", ["oeufs", "ltp:agrumes"], "Garnir les demi-avocats de crevettes mêlées d’un peu de mayonnaise citronnée."),
   FD("en6", "entree", "Velouté de potiron au lait de coco", [["potiron", 200]], "lait de coco, oignon, curry", [], "Cuire le potiron avec l’oignon 20 min, mixer avec le lait de coco et le curry."),
-  FD("pl1", "plat", "Volaille de fête rôtie, choux de Bruxelles", [["dinde", 400], ["legfete", 150]], "marrons, huile d’olive, thym", [], "Rôtir la volaille environ 40 min par kg à 180 °C en l’arrosant. Sauter les choux de Bruxelles avec les marrons."),
-  FD("pl2", "plat", "Magret de canard, sauce à l’orange", [["canard", 200]], "oranges, grenailles, haricots verts", [], "Quadriller la peau, cuire 8 min côté peau puis 4 min côté chair. Laisser reposer 5 min."),
+  FD("pl1", "plat", "Volaille de fête rôtie, choux de Bruxelles", [["dinde", 400], ["legfete", 150]], "marrons, huile d’olive, thym", ["ltp:marrons"], "Rôtir la volaille environ 40 min par kg à 180 °C en l’arrosant. Sauter les choux de Bruxelles avec les marrons."),
+  FD("pl2", "plat", "Magret de canard, sauce à l’orange", [["canard", 200]], "oranges, grenailles, haricots verts", ["ltp:agrumes"], "Quadriller la peau, cuire 8 min côté peau puis 4 min côté chair. Laisser reposer 5 min."),
   FD("pl3", "plat", "Agneau rôti à l’ail et au romarin", [["agneau", 200]], "ail, romarin, haricots verts, grenailles", [], "Rôtir 20 à 25 min à 200 °C pour une viande rosée, laisser reposer 10 min."),
-  FD("pl4", "plat", "Gibier, poires et airelles", [["gibier", 170]], "poires, airelles, chicons", [], "Saisir le gibier, finir 8 à 10 min au four à 180 °C. Servir avec les poires pochées garnies d’airelles."),
+  FD("pl4", "plat", "Gibier, poires et airelles", [["gibier", 170]], "poires, airelles, chicons", ["ltp:poire"], "Saisir le gibier, finir 8 à 10 min au four à 180 °C. Servir avec les poires pochées garnies d’airelles."),
   FD("pl5", "plat", "Bœuf rôti, sauce aux champignons", [["boeuf", 180]], "champignons, crème, grenailles", ["lait"], "Saisir le bœuf 3 min par face, poêler les champignons et les lier à la crème."),
-  FD("pl6", "plat", "Saumon en croûte d’herbes", [["saumon", 150]], "herbes, chapelure, patates douces, épinards", ["gluten"], "Couvrir le saumon d’herbes et de chapelure, enfourner 15 min à 200 °C."),
-  FD("pl7", "plat", "Poisson meunière, pommes vapeur", [["poisson", 200]], "beurre, farine, citron, pommes de terre", ["lait", "gluten"], "Fariner le poisson, le cuire au beurre 3 à 4 min par face, arroser de citron."),
-  FD("pl8", "plat", "Fondue au fromage", [["fondue", 200]], "pain, pommes de terre, crudités, vin blanc", ["gluten", "alcool"], "Faire fondre doucement en remuant, servir avec le pain et les pommes de terre."),
-  FD("pl9", "plat", "Wellington de champignons et marrons (végan)", [], "pâte feuilletée végane, champignons, marrons, épinards, oignon", ["gluten"], "Poêler champignons, oignon et épinards, ajouter les marrons, enrouler dans la pâte et cuire 35 min à 200 °C."),
+  FD("pl6", "plat", "Saumon en croûte d’herbes", [["saumon", 150]], "herbes, chapelure, patates douces, épinards", ["gluten", "ltp:ble"], "Couvrir le saumon d’herbes et de chapelure, enfourner 15 min à 200 °C."),
+  FD("pl7", "plat", "Poisson meunière, pommes vapeur", [["poisson", 200]], "beurre, farine, citron, pommes de terre", ["lait", "gluten", "ltp:ble", "ltp:agrumes"], "Fariner le poisson, le cuire au beurre 3 à 4 min par face, arroser de citron."),
+  FD("pl8", "plat", "Fondue au fromage", [["fondue", 200]], "pain, pommes de terre, crudités, vin blanc", ["gluten", "alcool", "ltp:ble", "ltp:raisin"], "Faire fondre doucement en remuant, servir avec le pain et les pommes de terre."),
+  FD("pl9", "plat", "Wellington de champignons et marrons (végan)", [], "pâte feuilletée végane, champignons, marrons, épinards, oignon", ["gluten", "ltp:ble", "ltp:marrons"], "Poêler champignons, oignon et épinards, ajouter les marrons, enrouler dans la pâte et cuire 35 min à 200 °C."),
   FD("de1", "dessert", "Gâteau de fête", [["gateau", 100]], "rien d’autre", [], "Sortir du frigo 15 min avant de servir."),
   FD("de2", "dessert", "Dessert glacé", [["glace", 75]], "rien d’autre", [], "Servir directement sorti du congélateur."),
   FD("de3", "dessert", "Salade d’agrumes et fruits rouges (végan)", [["fruits", 150]], "menthe, un peu de sucre", [], "Peler les agrumes à vif, mélanger avec les fruits, le sucre et la menthe.")
@@ -1989,11 +1993,12 @@ const FETE_PREFS = [
   ["sansporc", "🚫 Sans porc", "sans porc", "sans porc", ["porc"]],
   ["sansgluten", "🌾 Sans gluten", "sans gluten", "sans gluten", ["gluten"]],
   ["sanslactose", "🥛 Sans lactose", "sans lactose", "sans lactose", ["lait"]],
-  ["fruitsdemer", "🦐 Allergie fruits de mer", "allergique aux fruits de mer", "allergiques aux fruits de mer", ["crustaces", "mollusques"]]
+  ["fruitsdemer", "🦐 Allergie fruits de mer", "allergique aux fruits de mer", "allergiques aux fruits de mer", ["crustaces", "mollusques"]],
+  ["ltp", "🍑 Allergie pêche (LTP, Pru p 3)", "allergique à la pêche (LTP, Pru p 3)", "allergiques à la pêche (LTP, Pru p 3)", ["ltp"].concat(Object.keys(LTP_FETE).map((c) => "ltp:" + c))]
 ];
 const DIET_FORB = { omni: [], flexi: [], pesco: ["viande"], vege: ["viande", "poisson", "crustaces", "mollusques"], vegan: ["viande", "poisson", "crustaces", "mollusques", "lait", "oeufs"], halal: ["porc", "alcool"], kasher: ["porc", "crustaces", "mollusques", "alcool"] };
 const FETE_DATES = [["24/12", "Réveillon de Noël", "24/12"], ["25/12", "Noël", "25/12"], ["31/12", "Réveillon", "31/12"], ["01/01", "Nouvel An", "1/1"]];
-const TAG_LABEL = { viande: "viande", porc: "porc", poisson: "poisson", crustaces: "crustacés", mollusques: "mollusques", lait: "lait", oeufs: "œufs", gluten: "gluten", alcool: "alcool", fruitscoque: "fruits à coque", celeri: "céleri", sesame: "sésame", ltp: "fruits (LTP)" };
+const TAG_LABEL = { viande: "viande", porc: "porc", poisson: "poisson", crustaces: "crustacés", mollusques: "mollusques", lait: "lait", oeufs: "œufs", gluten: "gluten", alcool: "alcool", fruitscoque: "fruits à coque", celeri: "céleri", sesame: "sésame", ltp: "fruits (LTP)", "ltp:ble": "blé (LTP)", "ltp:tomate": "tomate (LTP)", "ltp:noix": "noix (LTP)", "ltp:poire": "poire (LTP)", "ltp:agrumes": "agrumes (LTP)", "ltp:raisin": "raisin ou vin (LTP)", "ltp:marrons": "marrons (LTP)", "ltp:salade": "salade (LTP)", "ltp:autre": "aliment souvent en cause (LTP)" };
 const feteDefault = () => {
   try { const v = window.localStorage.getItem("promenu.fetes"); if (v) return v === "on"; } catch (e) {}
   const d = new Date(); return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
@@ -3815,7 +3820,7 @@ class Component extends DCLogic {
     const hhForb = DIET_FORB[S.diet] || [];
     const hhCert = S.diet === "halal" || S.diet === "kasher";
     const fGroups = [];
-    S.profiles.forEach((pr) => fGroups.push({ label: nameOf(pr), n: 1, forb: hhForb.concat(algKeys(pr)), other: otherTerms(pr), cert: hhCert, kosher: S.diet === "kasher" }));
+    S.profiles.forEach((pr) => fGroups.push({ label: nameOf(pr), n: 1, forb: hhForb.concat(algKeys(pr), ltpFeteForb(pr)), other: otherTerms(pr), cert: hhCert, kosher: S.diet === "kasher" }));
     if (S.others) fGroups.push({ label: S.others + (S.others > 1 ? " autres convives de la famille" : " autre convive de la famille"), n: S.others, forb: hhForb, cert: hhCert, kosher: S.diet === "kasher" });
     FETE_PREFS.forEach(([id, , one, many, forb, cert, kosher]) => { const n = prefN(id); if (n) fGroups.push({ label: n + (n > 1 ? " invités " + many : " invité " + one), n, forb, cert: !!cert, kosher: !!kosher, guest: true }); });
     const restN = Math.max(0, S.feteGuests - prefSum);
@@ -3852,7 +3857,8 @@ class Component extends DCLogic {
       const t = [];
       const add = (x) => { if (t.indexOf(x) < 0) t.push(x); };
       keysOf(r.ing).forEach((k) => { const g = ING[k]; g.alg.forEach(add); if (g.an === "viande") add("viande"); if (g.an === "poisson") add("poisson"); if (g.an === "lait") add("lait"); if (g.an === "oeuf") add("oeufs"); if (g.porc) { add("porc"); add("viande"); }
-        if (S.profiles.some((pr) => pr.alg.ltp && pr.ltpEx[k])) add("ltp"); });
+        if (S.profiles.some((pr) => pr.alg.ltp && pr.ltpEx[k])) add("ltp");
+        if (g.ltp === "souvent") add("ltp:autre"); });
       prodsOf(r).forEach((pd) => { (pd.alg || []).concat(pd.traces || []).forEach(add); const tx = (pd.name || "") + " " + (pd.ingTxt || "");
         if (pd.veg === "nonvege") { add("viande"); add("poisson"); } if (pd.veg === "nonvegan") { add("lait"); add("oeufs"); }
         if (PORC_RE.test(tx)) { add("porc"); add("viande"); } if (ALC_RE.test(tx)) add("alcool"); });
