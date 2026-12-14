@@ -604,7 +604,7 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
       <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
         <h2 style="margin: 0; font-size: 18px; font-weight: 800">{{fc.title}}</h2>
         <div style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end">
-        <button type="button" onClick="{{fc.togglePick}}" aria-expanded="{{fc.pickOpen}}" style="min-height: 40px; padding: 0 12px; border-radius: 999px; border: 0; background: var(--brand); color: var(--brand-ink); font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer">✍️ Choisir</button>
+        <button type="button" onClick="{{fc.togglePick}}" aria-expanded="{{fc.pickOpen}}" style="min-height: 40px; padding: 0 12px; border-radius: 999px; border: 0; background: var(--brand); color: var(--brand-ink); font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer">{{fc.pickLbl}}</button>
         <template data-if value="{{fc.canSwap}}">
           <button type="button" onClick="{{fc.swap}}" style="min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface2); color: var(--ink); font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer">🔄 Autre idée</button>
         </template>
@@ -633,15 +633,17 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
         </div>
       </template>
       <template data-if value="{{fc.chosen}}">
-        <button type="button" onClick="{{fc.resetPick}}" style="align-self: flex-start; min-height: 40px; border: 0; background: none; padding: 0; color: var(--brand-text); font-family: inherit; font-size: 13px; font-weight: 800; text-decoration: underline; cursor: pointer">✨ Revenir à la proposition de Promenu</button>
+        <button type="button" onClick="{{fc.resetPick}}" style="align-self: flex-start; min-height: 40px; border: 0; background: none; padding: 0; color: var(--brand-text); font-family: inherit; font-size: 13px; font-weight: 800; text-decoration: underline; cursor: pointer">✨ Effacer mes choix et revenir à la proposition</button>
       </template>
       <template data-if value="{{fc.pickOpen}}">
         <div style="display: flex; flex-direction: column; gap: 8px; background: var(--surface2); border-radius: 16px; padding: 10px">
-          <span style="font-size: 13px; font-weight: 800">Choisis ton plat :</span>
+          <span style="font-size: 13px; font-weight: 800">Choisis tes plats :</span>
+          <span style="font-size: 12px; line-height: 1.4; color: var(--muted)">{{fc.pickHelp}}</span>
           <template data-for list="{{fc.choices}}" as="ch">
             <button type="button" onClick="{{ch.pick}}" aria-pressed="{{ch.on}}" style="{{ch.style}}"><span style="font-size: 14px; font-weight: 800">{{ch.name}}</span><span style="font-size: 12px; line-height: 1.35; opacity: .85">{{ch.sub}}</span></button>
           </template>
           <button type="button" onClick="{{fc.addOwn}}" style="min-height: 46px; border-radius: 14px; border: 1px dashed var(--brand-text); background: transparent; color: var(--brand-text); font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">➕ Ajouter ma propre recette</button>
+          <button type="button" onClick="{{fc.togglePick}}" style="min-height: 46px; border-radius: 14px; border: 0; background: var(--brand); color: var(--brand-ink); font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">✓ C’est bon</button>
         </div>
       </template>
       <template data-if value="{{fc.hasMissing}}">
@@ -1174,7 +1176,7 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
     <p style="margin: 0; font-size: 14px; color: var(--danger-ink)">Choisis au moins un magasin.</p>
   </template>
   <button type="button" onClick="{{generate}}" disabled="{{noStore}}" style="{{generateStyle}}">Voir mes menus de la semaine</button>
-  <p style="margin: 0; text-align: center; font-size: 12px; color: var(--muted)">Version du 14/12/2026 · Avellino, Palerme, Pescara</p>
+  <p style="margin: 0; text-align: center; font-size: 12px; color: var(--muted)">Version du 14/12/2026 · Plusieurs plats par étape</p>
 </div>
 </template>
 
@@ -2024,7 +2026,7 @@ const FETE_DISHES = [
   FD("it14", "dessert", "Struffoli au miel (Naples, Italie du Sud)", [], "farine, œufs, beurre, sucre, zeste de citron, miel, vermicelles colorés, fruits confits", ["gluten", "ltp:ble", "oeufs", "lait", "ltp:agrumes"], "Pétrir 300 g de farine, 3 œufs, 30 g de beurre mou, 1 c. à s. de sucre et le zeste. Rouler en boudins fins, couper en billes de la taille d’une noisette et frire par petites quantités jusqu’à ce qu’elles soient dorées. Chauffer 200 g de miel, y rouler les billes, dresser en couronne et décorer de vermicelles et de fruits confits.", "fam", "🇮🇹 Dessert des fêtes en Campanie et dans tout le Sud, souvent préparé à l’avance pour les visites.", null),
   // Avellino (Irpinia), Pescara (Abruzzes) et recettes de famille. Sources : gamberorosso.it (Vigilia en Irpinia, cardone), regione.campania.it (castagne del prete),
   // visitnaples.eu (torrone), centrometeoitaliano.it, viaggiando-italia.it (parrozzo, caggionetti, scrippelle), lavocedinewyork.com (Natale in Abruzzo), italia.it, quotidiano.net (Capodanno).
-  FD("fa1", "primo", "Raviolis ricotta et menthe de Nonna (épinards au choix)", [], "farine, œufs, ricotta, menthe fraîche, parmesan, épinards (facultatif), beurre, noix de muscade", ["gluten", "ltp:ble", "oeufs", "lait"], "Pâte : 300 g de farine et 3 œufs, pétrir 10 min et laisser reposer 30 min sous un film. Farce : 400 g de ricotta bien égouttée, 1 œuf, 50 g de parmesan, une bonne poignée de menthe ciselée, sel, poivre, muscade (et 200 g d’épinards cuits, très bien essorés et hachés, si c’était dans la recette). Étaler la pâte très finement, poser des noisettes de farce, recouvrir, chasser l’air et découper. Cuire 3 à 4 min dans l’eau salée frémissante, servir au beurre fondu et parmesan (ou avec une sauce tomate légère).", "fam", "❤️ La recette de Nonna. Complète-la avec ce dont tu te souviens.", null),
+  FD("fa1", "primo", "Raviolis ricotta, épinards et menthe de Nonna, sauce tomate aux oignons", [], "farine, œufs, ricotta, épinards, menthe fraîche, parmesan, noix de muscade, tomates pelées ou coulis, oignons, huile d’olive, basilic (facultatif)", ["gluten", "ltp:ble", "oeufs", "lait", "ltp:tomate"], "Sauce : faire fondre doucement 2 oignons émincés 10 à 15 min dans l’huile d’olive, ajouter 800 g de tomates pelées écrasées, saler et laisser mijoter 30 à 40 min. Pâte : 300 g de farine et 3 œufs, pétrir 10 min et laisser reposer 30 min sous un film. Farce : 300 g d’épinards cuits, très bien essorés et hachés, 400 g de ricotta égouttée, 1 œuf, 50 g de parmesan, une bonne poignée de menthe ciselée, sel, poivre, muscade. Étaler la pâte très finement, poser des noisettes de farce, recouvrir, chasser l’air et découper. Cuire 3 à 4 min dans l’eau salée frémissante et servir nappés de sauce, avec du parmesan.", "fam", "❤️ La recette de Nonna : ricotta, épinards et menthe, avec sa sauce tomate aux oignons.", null),
   FD("fa2", "dessert", "Crêpes Suzette de Nonno", [], "farine, œufs, lait, beurre, sucre, oranges (jus et zeste), liqueur d’orange (Grand Marnier ou Cointreau)", ["gluten", "ltp:ble", "oeufs", "lait", "ltp:agrumes", "alcool"], "Pâte : 250 g de farine, 4 œufs, 50 cl de lait, 50 g de beurre fondu, une pincée de sel ; laisser reposer 1 h, puis cuire des crêpes fines. Sauce : faire fondre 80 g de beurre avec 80 g de sucre, le zeste et le jus de 2 oranges jusqu’à ce que ce soit sirupeux. Y passer les crêpes pliées en quatre. Verser 4 cl de liqueur chaude et flamber, loin de la hotte. Le flambage n’enlève pas tout l’alcool.", "fam", "❤️ Le dessert de Nonno.", null),
   FD("fa3", "entree", "Zeppole salées à la morue ou aux anchois (Irpinia)", [], "farine, levure de boulanger, eau tiède, morue salée dessalée ou anchois au sel, huile pour frire", ["gluten", "ltp:ble", "poisson"], "Mélanger 500 g de farine, la levure et environ 400 ml d’eau tiède salée pour une pâte molle et collante, laisser lever 1 h 30. Y mêler de petits morceaux de morue dessalée (24 à 48 h dans l’eau) ou d’anchois rincés. Frire par cuillerées dans l’huile chaude jusqu’à ce qu’elles soient gonflées et dorées.", "fam", "🇮🇹 Avellino : en Irpinia, ces beignets de pâte levée ouvrent le repas de la veille de Noël.", ["24/12"]),
   FD("fa4", "primo", "Spaghetti alle vongole (Campanie)", [], "spaghetti, palourdes, ail, persil, huile d’olive, piment (facultatif)", ["gluten", "ltp:ble", "mollusques"], "Faire dégorger les palourdes 1 h dans l’eau salée. Les ouvrir à couvert 3 à 4 min dans l’huile avec l’ail, garder le jus filtré. Cuire les spaghetti 2 min de moins que le temps indiqué et les finir dans la poêle avec les palourdes et leur jus. Parsemer de persil.", "fam", "🇮🇹 Campanie : plat de poisson de la veille de Noël, et souvent aussi du réveillon du 31.", ["24/12", "31/12"]),
@@ -2034,6 +2036,7 @@ const FETE_DISHES = [
   FD("fa8", "primo", "Soupe de pois chiches du réveillon (Abruzzes)", [], "pois chiches (secs ou en bocal), ail, romarin, huile d’olive, pain grillé", ["gluten", "ltp:ble"], "Faire revenir l’ail et le romarin dans l’huile, ajouter les pois chiches (trempés la veille et cuits 1 h 30, ou en bocal) et de l’eau. Mijoter 20 min, mixer une partie pour lier. Servir avec un filet d’huile et du pain grillé.", "fam", "🇮🇹 Abruzzes : au réveillon du 31, on sert des soupes de pois chiches, de haricots ou de fèves.", ["31/12"]),
   FD("fa9", "plat", "Baccalà frit et papaccelle (Irpinia)", [], "morue salée, farine, huile pour frire, papaccelle (petits poivrons au vinaigre, épicerie italienne)", ["poisson", "gluten", "ltp:ble"], "Dessaler la morue 24 à 48 h en changeant l’eau souvent. L’éponger, la couper en morceaux, la fariner et la frire 4 à 5 min dans l’huile chaude. Servir avec les papaccelle.", "fam", "🇮🇹 Avellino : en Irpinia, la veille de Noël, on frit la morue et on la sert avec des poivrons au vinaigre.", ["24/12"]),
   FD("fa10", "plat", "Brodetto, poissons à la tomate (côte de Pescara)", [["poisson", 200]], "plusieurs poissons (merlu, rouget, grondin…), seiches, moules, crevettes, tomates, ail, persil, piment, huile d’olive, pain grillé", ["crustaces", "mollusques", "ltp:tomate"], "Faire revenir l’ail et le piment dans l’huile, ajouter les tomates et cuire 10 min. Poser d’abord les seiches (10 min), puis les poissons en morceaux et les crustacés, et enfin les moules. Couvrir et cuire 10 à 15 min sans remuer, en secouant la casserole. Parsemer de persil et servir avec du pain grillé.", "fam", "🇮🇹 Pescara : le plat de poisson emblématique de la côte des Abruzzes ; à la veille de Noël, on mange du poisson.", ["24/12"]),
+  FD("fa15", "plat", "Bistecca impanata de veau et salade (recette de famille)", [], "fines tranches de veau, œufs, chapelure, sel, huile pour frire, citron, salade verte, huile d’olive, vinaigre", ["viande", "gluten", "ltp:ble", "oeufs", "ltp:agrumes", "ltp:salade"], "Aplatir les tranches de veau entre deux feuilles de papier cuisson pour qu’elles soient bien fines. Les passer dans les œufs battus salés, puis dans la chapelure en appuyant. Frire 2 min de chaque côté dans l’huile chaude, égoutter sur du papier absorbant et saler. Servir avec des quartiers de citron et une salade verte à l’huile d’olive et au vinaigre. Si la famille ajoutait du parmesan ou du persil dans la chapelure, garde-le.", "fam", "❤️ Le secondo de la famille, servi avec une salade.", null),
   FD("fa14", "plat", "Agneau au four, pommes de terre et romarin (Abruzzes)", [["agneau", 220]], "pommes de terre, ail, romarin, sauge, huile d’olive, un peu de pecorino (facultatif)", [], "Frotter les morceaux d’agneau (épaule ou gigot) d’ail, de romarin, de sel et d’huile, laisser reposer 1 h. Les mettre dans un plat avec les pommes de terre en quartiers et la sauge. Cuire 1 h 15 à 180 °C en retournant à mi-cuisson et en arrosant avec le jus.", "fam", "🇮🇹 Abruzzes : pays d’éleveurs de moutons ; à Scanno, l’agneau fait partie du repas de Noël.", ["25/12"]),
   FD("fa11", "dessert", "Parrozzo, dôme aux amandes et chocolat (Pescara)", [], "amandes en poudre, semoule fine, sucre, œufs, beurre, chocolat noir (ou parrozzo tout fait, en épicerie italienne)", ["gluten", "ltp:ble", "oeufs", "lait", "fruitscoque", "ltp", "ltp:noix"], "Version maison : fouetter 4 jaunes avec 150 g de sucre, ajouter 150 g d’amandes en poudre, 100 g de semoule fine et 60 g de beurre fondu, puis les 4 blancs montés en neige. Verser dans un saladier en métal beurré et cuire 40 min à 170 °C. Démouler, laisser refroidir et napper de 150 g de chocolat noir fondu.", "fam", "🇮🇹 Pescara : le gâteau de Noël de la ville, créé dans les années 1920 et rendu célèbre par D’Annunzio.", null),
   FD("fa12", "dessert", "Caggionetti, chaussons frits de Noël (Abruzzes)", [], "farine, vin blanc, huile d’olive, purée de pois chiches ou de marrons, chocolat noir, miel, amandes grillées, zeste d’orange, cannelle, huile pour frire", ["gluten", "ltp:ble", "alcool", "ltp:raisin", "fruitscoque", "ltp", "ltp:noix", "ltp:marrons", "ltp:agrumes"], "La veille, préparer la farce : purée de pois chiches ou de marrons, chocolat râpé, miel, amandes hachées, zeste et cannelle. Pâte : 300 g de farine, 10 cl de vin blanc, 5 cl d’huile, une pincée de sel ; reposer 30 min. Étaler finement, poser des noix de farce, replier en demi-lunes et souder. Frire jusqu’à ce qu’ils soient dorés et saupoudrer de sucre glace. Chaque village a sa farce.", "fam", "🇮🇹 Abruzzes : les douceurs frites de Noël, appelées aussi calcionetti selon les villages.", null),
@@ -3598,7 +3601,7 @@ class Component extends DCLogic {
         open: go("recipe", { recipeId: r.id, back: "recipes" }),
         delTxt: S.mineDel === r.id ? "Confirmer la suppression" : "Supprimer",
         delStyle: "min-height: 40px; padding: 0 14px; border-radius: 999px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; " + (S.mineDel === r.id ? "border: 0; background: var(--danger-ink); color: #fff" : "border: 1px solid var(--line); background: transparent; color: var(--danger-ink)"),
-        del: () => (S.mineDel === r.id ? this.setState({ custom: S.custom.filter((x) => x.id !== r.id), mineDel: "", feteChoice: Object.keys(S.feteChoice || {}).reduce((o, c) => Object.assign(o, { [c]: S.feteChoice[c] === r.id ? "" : S.feteChoice[c] }), {}) }) : this.setState({ mineDel: r.id })) };
+        del: () => (S.mineDel === r.id ? this.setState({ custom: S.custom.filter((x) => x.id !== r.id), mineDel: "", feteChoice: Object.keys(S.feteChoice || {}).reduce((o, c) => { const v = S.feteChoice[c]; return Object.assign(o, { [c]: Array.isArray(v) ? v.filter((x) => x !== r.id) : v === r.id ? "" : v }); }, {}) }) : this.setState({ mineDel: r.id })) };
     });
     // ---------- Accueil : économies du mois ----------
     const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
@@ -3771,7 +3774,7 @@ class Component extends DCLogic {
       rec.prods = dProds.map((pd) => ({ id: pd.id, code: pd.code, name: clip(pd.name, 60), brand: clip(pd.brand, 40), q: String(parseFloat(pd.q)), u: pd.u, alg: pd.alg.slice(), traces: pd.traces.slice(), ingTxt: pd.ingTxt, veg: pd.veg, found: pd.found }));
       if (!rec.steps.length) rec.steps = ["Étapes à compléter."];
       const fc = D.feteCourse;
-      if (fc) this.setState({ custom: S.custom.concat([rec]), nextId: S.nextId + 1, draft: NEW_DRAFT(), feteChoice: Object.assign({}, S.feteChoice, { [fc]: id }), feteOpen: "", screen: "fetes", scanMsg: "" });
+      if (fc) this.setState({ custom: S.custom.concat([rec]), nextId: S.nextId + 1, draft: NEW_DRAFT(), feteChoice: Object.assign({}, S.feteChoice, { [fc]: (Array.isArray(S.feteChoice[fc]) ? S.feteChoice[fc] : S.feteChoice[fc] ? [S.feteChoice[fc]] : []).concat([id]) }), feteOpen: "", screen: "fetes", scanMsg: "" });
       else this.setState({ custom: S.custom.concat([rec]), nextId: S.nextId + 1, draft: NEW_DRAFT(), recipeId: id, back: "recipes", screen: "recipe", cat: "mine", recTab: "mine", scanMsg: "" });
     };
 
@@ -3932,18 +3935,24 @@ class Component extends DCLogic {
       const allOpts = FETE_DISHES.filter((d) => d.c === c).map((d, i) => ({ d, i, tags: dTags(d), txt: d.n + " " + d.extra + " " + d.need.map(([f]) => FAM[f].n).join(" ") }));
       const opts = allOpts.filter((o) => inStyle(o.d));
       const ownOpts = S.custom.map((r, j) => ({ d: { id: r.id, c, n: r.name, need: [], extra: "rien d’autre", how: r.steps.join(" "), own: r }, i: 100 + j, tags: ownTags(r), txt: ownTxt(r) }));
-      const chosen = allOpts.concat(ownOpts).find((o) => o.d.id === feteChoice[c]);
+      // Plusieurs plats possibles par étape (ex. 3 apéros) : les portions sont partagées entre les plats choisis.
+      const pickIds = Array.isArray(feteChoice[c]) ? feteChoice[c] : feteChoice[c] ? [feteChoice[c]] : [];
+      const chosenL = pickIds.map((id) => allOpts.concat(ownOpts).find((o) => o.d.id === id)).filter(Boolean);
+      const chosen = chosenL[0];
       let left = fGroups.slice(); const variants = []; let swapN = 0;
-      if (chosen) { const gs = left.filter((g) => okFor(chosen.tags, g, chosen.txt)); variants.push(Object.assign({ gs, cov: gs.reduce((t, g) => t + g.n, 0), promo: 0, score: 0 }, chosen)); left = left.filter((g) => !gs.includes(g)); }
+      const chGs = chosenL.map((ch) => fGroups.filter((g) => okFor(ch.tags, g, ch.txt)));
+      chosenL.forEach((ch, j) => { const gs = chGs[j];
+        const portions = gs.reduce((t, g) => t + g.n / chGs.filter((x) => x.includes(g)).length, 0);
+        variants.push(Object.assign({ gs, cov: gs.reduce((t, g) => t + g.n, 0), promo: 0, score: 0, portions }, ch)); left = left.filter((g) => !gs.includes(g)); });
       const rank = (list) => list.map((o) => {
         const gs = left.filter((g) => okFor(o.tags, g, o.txt)); const cov = gs.reduce((t, g) => t + g.n, 0);
         const promo = o.d.need.length && o.d.need.every(([f, q, re]) => pickFP(f, gs, 0, re)) ? 1 : 0;
         // Un plat avec ses produits en promo passe avant un plat sans promo, sauf s'il laisse trop de monde de côté.
         // Plat de tradition : favorisé le jour où on le mange, moins proposé les autres jours.
-        const day = /^❤️/.test(o.d.tr) && fStyle !== "classique" ? 2 : !o.d.w ? 1 : o.d.w.includes(S.feteDate) ? 1.6 : 0.5;
+        const day = /^❤️/.test(o.d.tr) && fStyle !== "classique" ? 3 : !o.d.w ? 1 : o.d.w.includes(S.feteDate) ? 1.6 : 0.5;
         return Object.assign({ gs, cov, promo, score: cov * (promo ? 1 : 0.6) * day }, o);
       }).filter((o) => o.cov > 0).sort((a, b) => b.score - a.score || b.cov - a.cov || a.i - b.i);
-      while (left.length && variants.length < 3) {
+      while (left.length && variants.length < 3 + chosenL.length) {
         let r = rank(opts.filter((o) => !variants.some((v) => v.d === o.d)));
         // Style italien : si aucun plat italien ne convient à certains invités, on cherche dans les autres idées.
         if (!r.length && fStyle !== "tout") r = rank(allOpts.filter((o) => !inStyle(o.d) && !variants.some((v) => v.d === o.d)));
@@ -3954,18 +3963,20 @@ class Component extends DCLogic {
       }
       const vOut = variants.map((o) => {
         const persons = o.gs.reduce((t, g) => t + g.n, 0);
+        const portions = o.portions != null ? o.portions : persons;
+        const shareTxt = portions < persons - 0.01 ? " · portions partagées avec les autres plats" : "";
         if (o.d.own) {
           const r = o.d.own;
           const lines = keysOf(r.ing).filter((k) => ING[k].role !== "assais").map((k) => {
-            const q = (r.ing.find((x) => x[0] === k) || [k, 0])[1] * persons; const p = promoOf(k); const st = p ? STORES.find((x) => x.id === p.store).name : "";
+            const q = (r.ing.find((x) => x[0] === k) || [k, 0])[1] * portions; const p = promoOf(k); const st = p ? STORES.find((x) => x.id === p.store).name : "";
             return { title: nm(k) + " · " + qtyTxt(k, q), sub: p ? "En promo : " + st + " " + pctOf(p) + " · " + p.name + " · " + p.until : "Pas de promo relevée cette semaine dans tes magasins.", cost: "", hasCost: false,
               url: p ? folderOf(p.store) : "", urlAria: p ? "Voir le dépliant " + st + " (nouvel onglet)" : "" };
-          }).concat(prodsOf(r).map((pd) => ({ title: "🏷️ " + prodLabel(pd) + " · " + fmtNum((parseFloat(pd.q) || 0) * persons) + " " + pd.u, sub: "Produit scanné · lis l’étiquette", cost: "", hasCost: false, url: "" })));
-          return { who: !o.gs.length ? "⚠️ Ne convient à aucun convive (allergies ou régimes)" : o.gs.length === fGroups.length ? "Pour tout le monde · " + persons + " couvert" + (persons > 1 ? "s" : "") + " · ma recette" : "Pour " + o.gs.map((g) => g.label).join(", ") + " · ma recette",
+          }).concat(prodsOf(r).map((pd) => ({ title: "🏷️ " + prodLabel(pd) + " · " + fmtNum(Math.ceil((parseFloat(pd.q) || 0) * portions * 10) / 10) + " " + pd.u, sub: "Produit scanné · lis l’étiquette", cost: "", hasCost: false, url: "" })));
+          return { who: !o.gs.length ? "⚠️ Ne convient à aucun convive (allergies ou régimes)" : o.gs.length === fGroups.length ? "Pour tout le monde · " + persons + " couvert" + (persons > 1 ? "s" : "") + " · ma recette" + shareTxt : "Pour " + o.gs.map((g) => g.label).join(", ") + " · ma recette" + shareTxt,
             name: r.name, how: r.steps.filter((x) => x !== "Étapes à compléter.").join(" "), trad: "", hasTrad: false, lines, extra: "", hasExtra: false };
         }
         const lines = o.d.need.map(([f, q, re]) => {
-          const fam = FAM[f]; const total = q * persons; const p = pickFP(f, o.gs, total, re);
+          const fam = FAM[f]; const total = q * portions; const p = pickFP(f, o.gs, total, re);
           if (!p) {
             return { title: fam.e + " " + fam.n + " · " + fQty(total, fam.u), sub: needCert(f, o.gs) ? "À acheter certifié halal ou kasher (boucherie) : les promos viande des supermarchés ne le sont pas." : "Pas de promo relevée pour cette date dans tes magasins.", cost: "", hasCost: false, url: "" };
           }
@@ -3981,16 +3992,16 @@ class Component extends DCLogic {
           };
         });
         const allIn = o.gs.length === fGroups.length;
-        return { who: allIn ? "Pour tout le monde · " + persons + " couvert" + (persons > 1 ? "s" : "") : "Pour " + o.gs.map((g) => g.label).join(", "), name: o.d.n, how: o.d.how, trad: o.d.tr, hasTrad: !!o.d.tr, lines, extra: o.d.extra === "rien d’autre" ? "" : "À prévoir aussi (prix non relevés) : " + o.d.extra, hasExtra: o.d.extra !== "rien d’autre" };
+        return { who: (allIn ? "Pour tout le monde · " + persons + " couvert" + (persons > 1 ? "s" : "") : "Pour " + o.gs.map((g) => g.label).join(", ")) + shareTxt, name: o.d.n, how: o.d.how, trad: o.d.tr, hasTrad: !!o.d.tr, lines, extra: o.d.extra === "rien d’autre" ? "" : "À prévoir aussi (prix non relevés) : " + o.d.extra, hasExtra: o.d.extra !== "rien d’autre" };
       });
       return {
-        title, variants: vOut, canSwap: !chosen && swapN > 1, swap: () => this.setState({ feteAlt: Object.assign({}, S.feteAlt, { [c]: (S.feteAlt[c] || 0) + 1 }) }),
+        title, variants: vOut, canSwap: !chosenL.length && swapN > 1, pickLbl: chosenL.length ? "➕ Ajouter un plat" : "✍️ Choisir", pickHelp: chosenL.length > 1 ? chosenL.length + " plats choisis. Touche un plat pour l’ajouter ou le retirer." : "Touche un ou plusieurs plats. Touche encore pour retirer.", swap: () => this.setState({ feteAlt: Object.assign({}, S.feteAlt, { [c]: (S.feteAlt[c] || 0) + 1 }) }),
         chosen: !!chosen, resetPick: () => this.setState({ feteChoice: Object.assign({}, feteChoice, { [c]: "" }), feteOpen: "" }),
         pickOpen: S.feteOpen === c, togglePick: () => this.setState({ feteOpen: S.feteOpen === c ? "" : c }),
         addOwn: () => this.setState({ screen: "create", draft: Object.assign(NEW_DRAFT(), { cat: "fete", feteCourse: c, rows: [], name: "" }), feteOpen: "", scanMsg: "" }),
-        choices: opts.concat(ownOpts).concat(allOpts.filter((o) => !opts.includes(o))).map((o) => { const gs = fGroups.filter((g) => okFor(o.tags, g, o.txt)); const on = chosen ? chosen.d.id === o.d.id : !!variants[0] && variants[0].d.id === o.d.id;
+        choices: opts.concat(ownOpts).concat(allOpts.filter((o) => !opts.includes(o))).map((o) => { const gs = fGroups.filter((g) => okFor(o.tags, g, o.txt)); const on = chosenL.length ? pickIds.includes(o.d.id) : !!variants[0] && variants[0].d.id === o.d.id;
           const sub = (on ? (chosen ? "✓ Ton choix · " : "✨ Proposé par Promenu · ") : "") + (o.d.own ? "Ma recette · " : "") + (fStyle !== "tout" && !o.d.own && !inStyle(o.d) ? (o.d.o ? "Autre région · " : "Menu classique · ") : "") + (gs.length === fGroups.length ? "Convient à tout le monde" : gs.length ? "Pas pour : " + fGroups.filter((g) => !gs.includes(g)).map((g) => g.label).join(", ") : "⚠️ Ne convient à personne ici");
-          return { name: o.d.n, sub, on, pick: () => this.setState({ feteChoice: Object.assign({}, feteChoice, { [c]: o.d.id }), feteOpen: "" }),
+          return { name: o.d.n, sub, on, pick: () => { const cur = chosenL.map((x) => x.d.id); const i = cur.indexOf(o.d.id); if (i >= 0) cur.splice(i, 1); else cur.push(o.d.id); this.setState({ feteChoice: Object.assign({}, feteChoice, { [c]: cur }) }); },
             style: "text-align: left; display: flex; flex-direction: column; gap: 2px; min-height: 52px; padding: 8px 12px; border-radius: 14px; font-family: inherit; cursor: pointer; " + (on ? "border: 2px solid var(--brand); background: var(--brand-soft); color: var(--ink)" : "border: 1px solid var(--line); background: var(--surface); color: var(--ink)") }; }),
         hasMissing: left.length > 0, missing: left.length ? "Aucune idée compatible pour : " + left.map((g) => g.label).join(", ") + "." : ""
       };
