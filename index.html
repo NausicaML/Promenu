@@ -552,6 +552,15 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
         <button type="button" onClick="{{fd.pick}}" aria-pressed="{{fd.on}}" style="{{fd.style}}">{{fd.label}}</button>
       </template>
     </div>
+    <h2 style="margin: 4px 0 0; font-size: 16px; font-weight: 800">Quel style de menu ?</h2>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+      <template data-for list="{{feteStyles}}" as="fs">
+        <button type="button" onClick="{{fs.pick}}" aria-pressed="{{fs.on}}" style="{{fs.style}}">{{fs.label}}</button>
+      </template>
+    </div>
+    <template data-if value="{{feteStyleTip}}">
+      <span style="font-size: 13px; line-height: 1.45; color: var(--muted)">{{feteStyleTip}}</span>
+    </template>
   </section>
   <section style="background: var(--surface); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px">
     <h2 style="margin: 0; font-size: 16px; font-weight: 800">Les invités</h2>
@@ -605,6 +614,9 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
         <div style="display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 10px">
           <span style="font-size: 12px; font-weight: 700; color: var(--brand-text)">{{v.who}}</span>
           <span style="font-size: 16px; font-weight: 800">{{v.name}}</span>
+          <template data-if value="{{v.hasTrad}}">
+            <span style="font-size: 13px; line-height: 1.45; font-style: italic; color: var(--brand-text)">{{v.trad}}</span>
+          </template>
           <span style="font-size: 13px; line-height: 1.45; color: var(--muted)">{{v.how}}</span>
           <template data-for list="{{v.lines}}" as="l">
             <div style="background: var(--surface2); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px">
@@ -1162,7 +1174,7 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
     <p style="margin: 0; font-size: 14px; color: var(--danger-ink)">Choisis au moins un magasin.</p>
   </template>
   <button type="button" onClick="{{generate}}" disabled="{{noStore}}" style="{{generateStyle}}">Voir mes menus de la semaine</button>
-  <p style="margin: 0; text-align: center; font-size: 12px; color: var(--muted)">Version du 14/12/2026 · LTP au choix</p>
+  <p style="margin: 0; text-align: center; font-size: 12px; color: var(--muted)">Version du 14/12/2026 · Fêtes à l’italienne</p>
 </div>
 </template>
 
@@ -1967,7 +1979,7 @@ const LTP_CATS = [["ble", "🌾 Blé (pain, pâte, farine)"], ["tomate", "🍅 T
 const ltpFeteForb = (pr) => (pr.alg && pr.alg.ltp ? Object.keys(LTP_FETE).filter((c) => !LTP_FETE[c] || LTP_FETE[c].some((k) => pr.ltpEx[k])).map((c) => "ltp:" + c) : []);
 const FETE_COURSES = [["apero", "🥂 Apéro"], ["entree", "🥗 Entrée"], ["plat", "🍽️ Plat"], ["dessert", "🍰 Dessert"]];
 // need : [famille, quantité par personne dans l'unité de la famille]. t : tags des autres ingrédients.
-const FD = (id, c, n, need, extra, t, how) => ({ id, c, n, need, extra, t, how });
+const FD = (id, c, n, need, extra, t, how, o, tr, w) => ({ id, c, n, need, extra, t, how, o: o || "", tr: tr || "", w: w || null });
 const FETE_DISHES = [
   FD("ap1", "apero", "Blinis au saumon fumé", [["saumonfume", 40]], "blinis, crème fraîche, aneth, citron", ["gluten", "lait", "oeufs", "ltp:ble", "ltp:agrumes"], "Tartiner les blinis de crème, poser le saumon, l’aneth et un trait de citron."),
   FD("ap2", "apero", "Crevettes à l’ail et au persil", [["crevettes", 60]], "ail, persil, huile d’olive, citron", ["ltp:agrumes"], "Saisir 2 min à feu vif avec l’ail, finir avec le persil et le citron. Servir sur des piques."),
@@ -1993,7 +2005,23 @@ const FETE_DISHES = [
   FD("pl9", "plat", "Wellington de champignons et marrons (végan)", [], "pâte feuilletée végane, champignons, marrons, épinards, oignon", ["gluten", "ltp:ble", "ltp:marrons"], "Poêler champignons, oignon et épinards, ajouter les marrons, enrouler dans la pâte et cuire 35 min à 200 °C."),
   FD("de1", "dessert", "Gâteau de fête", [["gateau", 100]], "rien d’autre", [], "Sortir du frigo 15 min avant de servir."),
   FD("de2", "dessert", "Dessert glacé", [["glace", 75]], "rien d’autre", [], "Servir directement sorti du congélateur."),
-  FD("de3", "dessert", "Salade d’agrumes et fruits rouges (végan)", [["fruits", 150]], "menthe, un peu de sucre", [], "Peler les agrumes à vif, mélanger avec les fruits, le sucre et la menthe.")
+  FD("de3", "dessert", "Salade d’agrumes et fruits rouges (végan)", [["fruits", 150]], "menthe, un peu de sucre", [], "Peler les agrumes à vif, mélanger avec les fruits, le sucre et la menthe."),
+  // Italie et Sicile : traditions vérifiées (balarm.it, qds.it, lasicilia.it, catania.liveuniversity.it, linkiesta.it, greenme.it, milanofree.it, fanpage.it, idealista.it, mamalovesitaly.com).
+  // Recettes rédigées par Promenu. need[2] = mots du nom du produit en promo à retenir (ex. pandoro).
+  FD("it1", "apero", "Sfincione palermitain (Sicile)", [], "pâte à pain ou à pizza, tomates pelées, oignons, anchois, caciocavallo ou provolone, chapelure, origan, huile d’olive", ["gluten", "ltp:ble", "poisson", "lait", "ltp:tomate"], "Étaler la pâte bien épaisse dans un plat huilé et laisser lever 1 h. Faire fondre les oignons émincés 15 min dans l’huile, ajouter les tomates et les anchois et laisser réduire 20 min. Enfoncer des dés de fromage dans la pâte, couvrir de sauce, de chapelure et d’origan, arroser d’huile. Cuire 25 à 30 min à 220 °C et servir en carrés tièdes.", "sic", "Palerme et Bagheria : on le mange pendant toutes les veillées de décembre, jusqu’à la veille de Noël.", ["24/12"]),
+  FD("it2", "apero", "Panelle, beignets de pois chiches (Sicile)", [], "farine de pois chiches, eau, persil, sel, huile de tournesol pour frire", [], "Verser 250 g de farine de pois chiches dans 750 ml d’eau froide en fouettant, saler, puis cuire à feu doux en remuant 10 à 15 min jusqu’à ce que la pâte se détache des parois. Ajouter le persil, étaler sur 5 mm sur un plan huilé, laisser refroidir. Couper en rectangles et frire 2 à 3 min de chaque côté. Sans gluten, sans lait ni œufs.", "sic", "Palerme : panelle et crocchè font partie de la table des fêtes.", null),
+  FD("it3", "apero", "Crispelle à la ricotta et aux anchois (Sicile)", [], "farine, levure de boulanger, eau tiède, ricotta, filets d’anchois, huile pour frire", ["gluten", "ltp:ble", "lait", "poisson"], "Mélanger 500 g de farine, 1 sachet de levure et environ 400 ml d’eau tiède salée pour une pâte très molle, laisser lever 1 h 30. Les mains huilées, prendre un morceau de pâte, l’allonger, glisser une cuillère de ricotta ou un filet d’anchois, refermer. Frire dans l’huile bien chaude jusqu’à ce qu’elles soient dorées.", "sic", "Sicile orientale (Catane) : beignets salés des veillées de Noël.", ["24/12"]),
+  FD("it5", "entree", "Scacciata catanaise (Sicile)", [], "pâte à pain (semoule et farine), tomme fraîche ou caciocavallo, anchois, olives noires, poivre, huile d’olive", ["gluten", "ltp:ble", "lait", "poisson"], "Étaler la moitié de la pâte en disque fin dans un moule huilé. Garnir de tranches de fromage, d’anchois, d’olives et de poivre, recouvrir de la seconde moitié et souder les bords. Piquer, badigeonner d’huile et cuire 35 à 40 min à 200 °C. Il existe aussi une version aux brocolis.", "sic", "Catane : « la reine de la table de Noël ». On l’appelle scaccia à Raguse et pastizzu à Modica.", ["24/12"]),
+  FD("it4", "entree", "Sfinci de baccalà, beignets de morue (Sicile)", [], "morue salée (baccalà), farine, levure de boulanger, eau, persil, huile pour frire", ["poisson", "gluten", "ltp:ble"], "Dessaler la morue 24 à 48 h en changeant l’eau souvent, puis la couper en petits morceaux. Préparer une pâte souple avec 300 g de farine, la levure et l’eau, laisser lever 1 h et y mêler la morue et le persil. Frire par cuillerées dans l’huile chaude 3 à 4 min.", "sic", "Veille de Noël en Sicile : un repas « maigre », sans viande, où la morue est reine.", ["24/12"]),
+  FD("it6", "entree", "Tortellini in brodo (Émilie-Romagne)", [], "tortellini frais à la viande (rayon frais), bouillon de chapon ou de bœuf, parmesan", ["gluten", "ltp:ble", "oeufs", "lait", "viande", "porc", "celeri"], "Faire frémir le bouillon (maison : chapon ou bœuf, carotte, oignon, céleri, 2 à 3 h à petit feu). Y cuire les tortellini 3 à 4 min et servir avec le parmesan râpé. Lis l’étiquette : la farce contient souvent de la mortadelle et du jambon.", "it", "Le plat du 25 décembre à Bologne et Modène ; ailleurs on sert les cappelletti ou des ravioli en bouillon.", ["25/12"]),
+  FD("it7", "plat", "Baccalà en sauce, olives et pommes de terre (Sicile)", [], "morue salée (baccalà), tomates pelées, pommes de terre, oignon, olives vertes, câpres, huile d’olive", ["poisson", "ltp:tomate"], "Dessaler la morue 24 à 48 h et la couper en morceaux. Faire revenir l’oignon dans l’huile, ajouter les tomates, les pommes de terre en dés et un verre d’eau, cuire 15 min. Poser la morue, les olives et les câpres, couvrir et laisser mijoter 15 à 20 min sans remuer.", "sic", "Le plat le plus courant de la veille de Noël en Sicile : en sauce, frit, aux olives ou aux pommes de terre.", ["24/12"]),
+  FD("it8", "plat", "Falsomagro, roulé de bœuf farci (Sicile)", [["boeuf", 180]], "tranche de bœuf fine et large, œufs durs, mortadelle ou jambon, caciocavallo ou provolone, petits pois, oignon, coulis de tomate", ["porc", "oeufs", "lait", "ltp:tomate"], "Aplatir la viande, la couvrir de mortadelle, de fromage en bâtonnets et d’œufs durs. Rouler serré et ficeler. Dorer sur toutes les faces avec l’oignon, ajouter le coulis et un peu d’eau, cuire 1 h 30 à couvert à feu doux. Ajouter les petits pois 15 min avant la fin. Servir en tranches avec la sauce.", "sic", "Catane : grand classique du repas de Noël.", ["25/12"]),
+  FD("it9", "plat", "Lasagnes de Noël (Italie)", [["boeuf", 120]], "feuilles de lasagne aux œufs, haché de porc, coulis de tomate, carotte, céleri, oignon, béchamel, parmesan", ["gluten", "ltp:ble", "oeufs", "lait", "porc", "ltp:tomate", "celeri"], "Faire un ragù : revenir carotte, céleri et oignon hachés, ajouter les viandes, puis le coulis, et mijoter au moins 1 h 30. Alterner pâtes, ragù, béchamel et parmesan sur 4 à 5 couches. Cuire 35 à 40 min à 180 °C, laisser reposer 10 min avant de couper.", "it", "Dans beaucoup de familles, au repas du 25 décembre (ou la veille, en version sans viande).", ["25/12"]),
+  FD("it10", "plat", "Bollito misto, viandes bouillies et mostarda (Lombardie)", [["boeuf", 250]], "chapon ou poule, langue ou jarret, carotte, céleri, oignon, mostarda de Crémone, sauce verte", ["celeri", "ltp", "ltp:poire"], "Mettre le bœuf dans l’eau bouillante avec les légumes, cuire 2 h 30 à petit feu ; ajouter la volaille pour la dernière heure. Trancher et servir avec un peu de bouillon, la mostarda et la sauce verte. La mostarda est faite de fruits confits (poire, cerise…) à l’essence de moutarde : lis l’étiquette.", "it", "Lombardie : le repas de Noël, c’est raviolis en bouillon, viandes bouillies avec mostarda, puis panettone.", ["25/12"]),
+  FD("it11", "plat", "Cotechino et lentilles du Nouvel An (Italie)", [], "cotechino précuit (épicerie italienne), lentilles brunes, oignon, carotte, céleri, feuille de laurier, huile d’olive", ["viande", "porc", "celeri"], "Cuire le cotechino précuit dans son sachet, 20 à 30 min dans l’eau frémissante (voir l’emballage). Faire revenir oignon, carotte et céleri, ajouter 300 g de lentilles, le laurier et de l’eau à hauteur, cuire 25 à 30 min. Servir le cotechino en tranches épaisses sur les lentilles. Lis l’étiquette du cotechino. On peut le remplacer par un zampone.", "it", "Nouvel An : les lentilles rappellent des pièces de monnaie et promettent une année prospère. On les mange au réveillon ou le 1er janvier.", ["31/12", "01/01"]),
+  FD("it12", "dessert", "Pandoro ou panettone (Vérone, Milan)", [["gateau", 100, "pandoro|panettone"]], "sucre glace, mascarpone (facultatif)", [], "Tiédir quelques minutes au four doux, saupoudrer de sucre glace et servir en tranches, avec un peu de mascarpone si tu veux. Attention : le panettone contient des raisins secs et des écorces d’agrumes, le pandoro non.", "it", "Les deux gâteaux de Noël de toute l’Italie, du réveillon jusqu’au Nouvel An.", null),
+  FD("it13", "dessert", "Buccellato aux figues (Sicile)", [], "farine, beurre, sucre, œufs, figues sèches, raisins secs, amandes, noix, zeste d’orange, cannelle, chocolat noir, un peu de marsala", ["gluten", "ltp:ble", "oeufs", "lait", "fruitscoque", "ltp", "ltp:noix", "ltp:raisin", "ltp:agrumes", "alcool"], "Préparer une pâte sablée (500 g de farine, 200 g de beurre, 150 g de sucre, 2 œufs) et la reposer 30 min au frais. Mixer grossièrement les figues avec les raisins, les fruits secs, le zeste, la cannelle, le chocolat et le marsala. Étaler la pâte en long rectangle, garnir, rouler en boudin et fermer en couronne. Inciser le dessus, dorer à l’œuf et cuire 30 à 35 min à 180 °C.", "sic", "Palerme : la couronne fourrée aux figues, indispensable à Noël.", null),
+  FD("it14", "dessert", "Struffoli au miel (Naples, Italie du Sud)", [], "farine, œufs, beurre, sucre, zeste de citron, miel, vermicelles colorés, fruits confits", ["gluten", "ltp:ble", "oeufs", "lait", "ltp:agrumes"], "Pétrir 300 g de farine, 3 œufs, 30 g de beurre mou, 1 c. à s. de sucre et le zeste. Rouler en boudins fins, couper en billes de la taille d’une noisette et frire par petites quantités jusqu’à ce qu’elles soient dorées. Chauffer 200 g de miel, y rouler les billes, dresser en couronne et décorer de vermicelles et de fruits confits.", "it", "Dessert des fêtes dans le Sud, souvent préparé à l’avance pour les visites.", null)
 ];
 // Préférences des invités : [id, libellé, singulier, pluriel, tags interdits, viande certifiée, règle kasher]
 const FETE_PREFS = [
@@ -2009,6 +2037,7 @@ const FETE_PREFS = [
   ["ltp", "🍑 Allergie pêche (LTP, Pru p 3)", "allergique à la pêche (LTP, Pru p 3)", "allergiques à la pêche (LTP, Pru p 3)", ["ltp"].concat(Object.keys(LTP_FETE).map((c) => "ltp:" + c))]
 ];
 const DIET_FORB = { omni: [], flexi: [], pesco: ["viande"], vege: ["viande", "poisson", "crustaces", "mollusques"], vegan: ["viande", "poisson", "crustaces", "mollusques", "lait", "oeufs"], halal: ["porc", "alcool"], kasher: ["porc", "crustaces", "mollusques", "alcool"] };
+const FETE_STYLES = [["classique", "🎄 Classique"], ["italie", "🇮🇹 Italie et Sicile"], ["tout", "✨ Tout mélanger"]];
 const FETE_DATES = [["24/12", "Réveillon de Noël", "24/12"], ["25/12", "Noël", "25/12"], ["31/12", "Réveillon", "31/12"], ["01/01", "Nouvel An", "1/1"]];
 const TAG_LABEL = { viande: "viande", porc: "porc", poisson: "poisson", crustaces: "crustacés", mollusques: "mollusques", lait: "lait", oeufs: "œufs", gluten: "gluten", alcool: "alcool", fruitscoque: "fruits à coque", celeri: "céleri", sesame: "sésame", ltp: "fruits (LTP)", "ltp:ble": "blé (LTP)", "ltp:tomate": "tomate (LTP)", "ltp:noix": "noix (LTP)", "ltp:poire": "poire (LTP)", "ltp:agrumes": "agrumes (LTP)", "ltp:raisin": "raisin ou vin (LTP)", "ltp:marrons": "marrons (LTP)", "ltp:salade": "salade (LTP)", "ltp:autre": "aliment souvent en cause (LTP)" };
 const feteDefault = () => {
@@ -2737,7 +2766,7 @@ const liveOpen = async (o) => {
 
 // ---------- Données personnelles : gardées seulement sur l'appareil, avec l'accord de la personne ----------
 const LS = (k, v) => { try { if (v === undefined) return window.localStorage.getItem(k); if (v === null) window.localStorage.removeItem(k); else window.localStorage.setItem(k, v); } catch (e) {} return null; };
-const KEEP = ["stores", "diet", "batch", "nutri", "others", "profiles", "nextId", "custom", "theme", "noSauce", "feteGuests", "fetePrefs", "feteLtpEx", "feteDate", "batchDay", "batchTime", "remindOn", "remindWhen", "remindTime", "shopOn", "shopDay", "shopTime", "pseudo", "perso", "favs", "buys", "favAlert", "favSeen", "feteChoice", "weekStart", "mealsN", "weekPins", "weekPinsFor", "saved", "track", "trackMe", "journal"];
+const KEEP = ["stores", "diet", "batch", "nutri", "others", "profiles", "nextId", "custom", "theme", "noSauce", "feteGuests", "fetePrefs", "feteLtpEx", "feteStyle", "feteDate", "batchDay", "batchTime", "remindOn", "remindWhen", "remindTime", "shopOn", "shopDay", "shopTime", "pseudo", "perso", "favs", "buys", "favAlert", "favSeen", "feteChoice", "weekStart", "mealsN", "weekPins", "weekPinsFor", "saved", "track", "trackMe", "journal"];
 // Dans Claude, l'aperçu ne garantit pas le stockage du navigateur : avec l'accord de la personne, on garde aussi ses réglages
 // dans l'espace privé de son compte (data/users/<id>/foyer), que personne d'autre ne peut lire.
 const CLOUD = typeof window !== "undefined" && !!window.claude && typeof window.claude.use === "function";
@@ -2777,7 +2806,7 @@ class Component extends DCLogic {
       profiles: DEMO_PROFILES(),
       nextId: 3, recipeId: props.recipe || null, excluded: [], checked: {}, cat: "tous", custom: [], draft: NEW_DRAFT(), noSauce: {}, pot: {},
       theme: props.theme || "auto", sysDark: false, dayIdx: -1, rtab: "ing", showSafety: false, showSeas: false, promoStore: "all", editId: 1, ptab: "alg",
-      feteOn: feteDefault(), feteGuests: 4, fetePrefs: {}, feteLtpEx: {}, feteDate: "24/12", feteAlt: {}, feteCat: "all", feteChoice: {}, feteOpen: "",
+      feteOn: feteDefault(), feteGuests: 4, fetePrefs: {}, feteLtpEx: {}, feteStyle: "classique", feteDate: "24/12", feteAlt: {}, feteCat: "all", feteChoice: {}, feteOpen: "",
       weekStart: 0, mealsN: 5, weekPins: {}, weekPinsFor: "", weekEdit: false, pickSlot: -1, saved: {}, track: false, trackMe: null, journal: {}, trackDay: 0, trackPend: null, trackSearch: false, foodQ: "", sportType: "marche", sportMin: "30", trackMeal: "", trackWipe: false, perso: [], persoDraft: "", favs: {}, buys: {}, favAlert: true, favSeen: "", scanFor: "", scanBusy: false, scanMsg: "", scanErr: false, scanCode: "", prodEdit: "", mineDel: "",
       showExpired: false, batchDay: 6, batchTime: "10:00", remindOn: true, remindWhen: "same", remindTime: "09:00", shopOn: true, shopDay: 5, shopTime: "10:00",
       consent: LS("promenu.consent") === "1", cloudWait: CLOUD && LS("promenu.consent") !== "1", cloudState: CLOUD ? "wait" : "none", consentDraft: false, setup: false, qStep: 0, qAskSave: false,
@@ -2906,7 +2935,7 @@ class Component extends DCLogic {
     this.setState({
       screen: "welcome", back: "menus", setup: false, wipeAsk: false, consent: false, consentDraft: false,
       stores: DEMO_STORES(), diet: "omni", batch: false, nutri: false, others: 0, profiles: DEMO_PROFILES(), nextId: 3, custom: [], excluded: [], checked: {}, noSauce: {},
-      feteOn: feteDefault(), feteGuests: 4, fetePrefs: {}, feteLtpEx: {}, feteDate: "24/12", feteAlt: {}, feteChoice: {}, perso: [], favs: {}, buys: {}, favAlert: true, favSeen: "", weekStart: 0, mealsN: 5, weekPins: {}, weekPinsFor: "", weekEdit: false, pickSlot: -1, saved: {}, track: false, trackMe: null, journal: {}, trackDay: 0, trackPend: null, trackSearch: false, foodQ: "", sportType: "marche", sportMin: "30", trackMeal: "", trackWipe: false, dayIdx: -1, pseudo: "", commOk: false, reported: {}, recTab: "lib", cat: "tous", editId: 1
+      feteOn: feteDefault(), feteGuests: 4, fetePrefs: {}, feteLtpEx: {}, feteStyle: "classique", feteDate: "24/12", feteAlt: {}, feteChoice: {}, perso: [], favs: {}, buys: {}, favAlert: true, favSeen: "", weekStart: 0, mealsN: 5, weekPins: {}, weekPinsFor: "", weekEdit: false, pickSlot: -1, saved: {}, track: false, trackMe: null, journal: {}, trackDay: 0, trackPend: null, trackSearch: false, foodQ: "", sportType: "marche", sportMin: "30", trackMeal: "", trackWipe: false, dayIdx: -1, pseudo: "", commOk: false, reported: {}, recTab: "lib", cat: "tous", editId: 1
     });
   }
   scanLive(target) {
@@ -3856,10 +3885,10 @@ class Component extends DCLogic {
       if (p.w) { const k = Math.ceil(total / p.w); return { cost: k * p.now, q2: k + " × " + p.n }; }
       return { cost: null, q2: "" };
     };
-    const pickFP = (f, gs, total) => {
+    const pickFP = (f, gs, total, re) => {
       if (needCert(f, gs)) return null;
-      const t = total || 1000;
-      return FP.filter((p) => p.f === f && fpOK(p) && gs.every((g) => okFor(FAM[f].t.concat(p.t), g, FAM[f].n + " " + p.n)))
+      const t = total || 1000; const rx = re ? new RegExp(re, "i") : null;
+      return FP.filter((p) => p.f === f && (!rx || rx.test(p.n)) && fpOK(p) && gs.every((g) => okFor(FAM[f].t.concat(p.t), g, FAM[f].n + " " + p.n)))
         .map((p) => ({ p, c: costFor(p, t).cost })).sort((a, b) => (a.c == null) - (b.c == null) || a.c - b.c || unitP(a.p) - unitP(b.p)).map((x) => x.p)[0] || null;
     };
     const fQty = (x, u) => (u === "pcs" ? Math.ceil(x) + " pièces" : x >= 1000 ? (x / 1000).toFixed(1).replace(".", ",") + (u === "ml" ? " l" : " kg") : Math.round(x) + (u === "ml" ? " ml" : " g"));
@@ -3881,19 +3910,26 @@ class Component extends DCLogic {
     const ownTxt = (r) => r.name + " " + keysOf(r.ing).map((k) => ING[k].n).join(" ") + " " + prodsOf(r).map((pd) => (pd.name || "") + " " + (pd.ingTxt || "")).join(" ");
     const feteChoice = S.feteChoice || {};
     const feteCourses = FETE_COURSES.map(([c, title]) => {
-      const opts = FETE_DISHES.filter((d) => d.c === c).map((d, i) => ({ d, i, tags: dTags(d), txt: d.n + " " + d.extra + " " + d.need.map(([f]) => FAM[f].n).join(" ") }));
+      const fStyle = S.feteStyle || "classique";
+      const inStyle = (d) => fStyle === "tout" || (fStyle === "italie" ? !!d.o : !d.o);
+      const allOpts = FETE_DISHES.filter((d) => d.c === c).map((d, i) => ({ d, i, tags: dTags(d), txt: d.n + " " + d.extra + " " + d.need.map(([f]) => FAM[f].n).join(" ") }));
+      const opts = allOpts.filter((o) => inStyle(o.d));
       const ownOpts = S.custom.map((r, j) => ({ d: { id: r.id, c, n: r.name, need: [], extra: "rien d’autre", how: r.steps.join(" "), own: r }, i: 100 + j, tags: ownTags(r), txt: ownTxt(r) }));
-      const chosen = opts.concat(ownOpts).find((o) => o.d.id === feteChoice[c]);
+      const chosen = allOpts.concat(ownOpts).find((o) => o.d.id === feteChoice[c]);
       let left = fGroups.slice(); const variants = []; let swapN = 0;
       if (chosen) { const gs = left.filter((g) => okFor(chosen.tags, g, chosen.txt)); variants.push(Object.assign({ gs, cov: gs.reduce((t, g) => t + g.n, 0), promo: 0, score: 0 }, chosen)); left = left.filter((g) => !gs.includes(g)); }
       const rank = (list) => list.map((o) => {
         const gs = left.filter((g) => okFor(o.tags, g, o.txt)); const cov = gs.reduce((t, g) => t + g.n, 0);
-        const promo = o.d.need.length && o.d.need.every(([f]) => pickFP(f, gs)) ? 1 : 0;
+        const promo = o.d.need.length && o.d.need.every(([f, q, re]) => pickFP(f, gs, 0, re)) ? 1 : 0;
         // Un plat avec ses produits en promo passe avant un plat sans promo, sauf s'il laisse trop de monde de côté.
-        return Object.assign({ gs, cov, promo, score: cov * (promo ? 1 : 0.6) }, o);
+        // Plat de tradition : favorisé le jour où on le mange, moins proposé les autres jours.
+        const day = !o.d.w ? 1 : o.d.w.includes(S.feteDate) ? 1.6 : 0.5;
+        return Object.assign({ gs, cov, promo, score: cov * (promo ? 1 : 0.6) * day }, o);
       }).filter((o) => o.cov > 0).sort((a, b) => b.score - a.score || b.cov - a.cov || a.i - b.i);
       while (left.length && variants.length < 3) {
-        const r = rank(opts.filter((o) => !variants.some((v) => v.d === o.d)));
+        let r = rank(opts.filter((o) => !variants.some((v) => v.d === o.d)));
+        // Style italien : si aucun plat italien ne convient à certains invités, on cherche dans les autres idées.
+        if (!r.length && variants.length && fStyle !== "tout") r = rank(allOpts.filter((o) => !inStyle(o.d) && !variants.some((v) => v.d === o.d)));
         if (!r.length) break;
         if (!variants.length) swapN = r.length;
         const o = variants.length ? r[0] : r[(S.feteAlt[c] || 0) % r.length];
@@ -3909,10 +3945,10 @@ class Component extends DCLogic {
               url: p ? folderOf(p.store) : "", urlAria: p ? "Voir le dépliant " + st + " (nouvel onglet)" : "" };
           }).concat(prodsOf(r).map((pd) => ({ title: "🏷️ " + prodLabel(pd) + " · " + fmtNum((parseFloat(pd.q) || 0) * persons) + " " + pd.u, sub: "Produit scanné · lis l’étiquette", cost: "", hasCost: false, url: "" })));
           return { who: !o.gs.length ? "⚠️ Ne convient à aucun convive (allergies ou régimes)" : o.gs.length === fGroups.length ? "Pour tout le monde · " + persons + " couvert" + (persons > 1 ? "s" : "") + " · ma recette" : "Pour " + o.gs.map((g) => g.label).join(", ") + " · ma recette",
-            name: r.name, how: r.steps.filter((x) => x !== "Étapes à compléter.").join(" "), lines, extra: "", hasExtra: false };
+            name: r.name, how: r.steps.filter((x) => x !== "Étapes à compléter.").join(" "), trad: "", hasTrad: false, lines, extra: "", hasExtra: false };
         }
-        const lines = o.d.need.map(([f, q]) => {
-          const fam = FAM[f]; const total = q * persons; const p = pickFP(f, o.gs, total);
+        const lines = o.d.need.map(([f, q, re]) => {
+          const fam = FAM[f]; const total = q * persons; const p = pickFP(f, o.gs, total, re);
           if (!p) {
             return { title: fam.e + " " + fam.n + " · " + fQty(total, fam.u), sub: needCert(f, o.gs) ? "À acheter certifié halal ou kasher (boucherie) : les promos viande des supermarchés ne le sont pas." : "Pas de promo relevée pour cette date dans tes magasins.", cost: "", hasCost: false, url: "" };
           }
@@ -3928,14 +3964,14 @@ class Component extends DCLogic {
           };
         });
         const allIn = o.gs.length === fGroups.length;
-        return { who: allIn ? "Pour tout le monde · " + persons + " couvert" + (persons > 1 ? "s" : "") : "Pour " + o.gs.map((g) => g.label).join(", "), name: o.d.n, how: o.d.how, lines, extra: o.d.extra === "rien d’autre" ? "" : "À prévoir aussi (prix non relevés) : " + o.d.extra, hasExtra: o.d.extra !== "rien d’autre" };
+        return { who: allIn ? "Pour tout le monde · " + persons + " couvert" + (persons > 1 ? "s" : "") : "Pour " + o.gs.map((g) => g.label).join(", "), name: o.d.n, how: o.d.how, trad: o.d.tr ? "🇮🇹 " + o.d.tr : "", hasTrad: !!o.d.tr, lines, extra: o.d.extra === "rien d’autre" ? "" : "À prévoir aussi (prix non relevés) : " + o.d.extra, hasExtra: o.d.extra !== "rien d’autre" };
       });
       return {
         title, variants: vOut, canSwap: !chosen && swapN > 1, swap: () => this.setState({ feteAlt: Object.assign({}, S.feteAlt, { [c]: (S.feteAlt[c] || 0) + 1 }) }),
         chosen: !!chosen, resetPick: () => this.setState({ feteChoice: Object.assign({}, feteChoice, { [c]: "" }), feteOpen: "" }),
         pickOpen: S.feteOpen === c, togglePick: () => this.setState({ feteOpen: S.feteOpen === c ? "" : c }),
         addOwn: () => this.setState({ screen: "create", draft: Object.assign(NEW_DRAFT(), { cat: "fete", feteCourse: c, rows: [], name: "" }), feteOpen: "", scanMsg: "" }),
-        choices: opts.concat(ownOpts).map((o) => { const gs = fGroups.filter((g) => okFor(o.tags, g, o.txt)); const on = chosen ? chosen.d.id === o.d.id : !!variants[0] && variants[0].d.id === o.d.id;
+        choices: opts.concat(chosen && !chosen.d.own && !opts.includes(chosen) ? [chosen] : []).concat(ownOpts).map((o) => { const gs = fGroups.filter((g) => okFor(o.tags, g, o.txt)); const on = chosen ? chosen.d.id === o.d.id : !!variants[0] && variants[0].d.id === o.d.id;
           const sub = (on ? (chosen ? "✓ Ton choix · " : "✨ Proposé par Promenu · ") : "") + (o.d.own ? "Ma recette · " : "") + (gs.length === fGroups.length ? "Convient à tout le monde" : gs.length ? "Pas pour : " + fGroups.filter((g) => !gs.includes(g)).map((g) => g.label).join(", ") : "⚠️ Ne convient à personne ici");
           return { name: o.d.n, sub, on, pick: () => this.setState({ feteChoice: Object.assign({}, feteChoice, { [c]: o.d.id }), feteOpen: "" }),
             style: "text-align: left; display: flex; flex-direction: column; gap: 2px; min-height: 52px; padding: 8px 12px; border-radius: 14px; font-family: inherit; cursor: pointer; " + (on ? "border: 2px solid var(--brand); background: var(--brand-soft); color: var(--ink)" : "border: 1px solid var(--line); background: var(--surface); color: var(--ink)") }; }),
@@ -4020,6 +4056,8 @@ class Component extends DCLogic {
       hideFete: () => { try { window.localStorage.setItem("promenu.fetes", "off"); } catch (e) {} this.setState({ feteOn: false, screen: "start" }); },
       feteSub: "Menu, invités et promos de fête · prix relevés le " + PROMO_COLLECTED,
       feteBannerTxt: covers + " couverts · " + FP.filter(fpOK).length + " promos de fête pour le " + feteDateLbl[2],
+      feteStyles: FETE_STYLES.map(([id, l]) => ({ label: l, on: (S.feteStyle || "classique") === id, style: (S.feteStyle || "classique") === id ? CHIP_ON : CHIP_OFF, pick: () => this.setState({ feteStyle: id, feteAlt: {} }) })),
+      feteStyleTip: (S.feteStyle || "classique") === "italie" ? "Recettes de tradition italienne et sicilienne. Les plats changent selon le jour choisi : poisson la veille de Noël, cotechino et lentilles au Nouvel An." : "",
       feteDates: FETE_DATES.map(([id, l, d]) => ({ label: l + " · " + d, on: S.feteDate === id, style: S.feteDate === id ? CHIP_ON : CHIP_OFF, pick: () => this.setState({ feteDate: id }) })),
       feteGuests: S.feteGuests,
       feteGuestsMinus: () => {
