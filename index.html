@@ -569,6 +569,17 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
         <button type="button" aria-label="{{pf.aPlus}}" onClick="{{pf.plus}}" style="{{pf.plusStyle}}">+</button>
       </div>
     </template>
+    <template data-if value="{{feteLtpOn}}">
+      <div style="display: flex; flex-direction: column; gap: 8px; background: var(--surface2); border-radius: 14px; padding: 12px">
+        <span style="font-size: 13px; font-weight: 800">🍑 L’invité allergique à la pêche évite :</span>
+        <span style="font-size: 12px; line-height: 1.45; color: var(--muted)">Chaque personne réagit à des aliments différents. Décoche ceux qu’elle mange sans problème (d’après elle ou son allergologue). Les fruits du dessert restent toujours écartés.</span>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <template data-for list="{{feteLtpChips}}" as="lc">
+            <button type="button" aria-pressed="{{lc.on}}" onClick="{{lc.toggle}}" style="{{lc.style}}">{{lc.label}}</button>
+          </template>
+        </div>
+      </div>
+    </template>
     <span style="font-size: 13px; color: var(--muted)">{{feteRestTxt}}</span>
     <template data-if value="{{feteCertNote}}">
       <p style="margin: 0; font-size: 12px; line-height: 1.45; color: var(--warm-ink); background: var(--warm-soft); border-radius: 14px; padding: 10px 12px">Halal ou kasher : sans porc ni alcool. Pour kasher, ni crustacés ni coquillages, et pas de viande avec du lait. La viande doit être certifiée (boucherie halal ou kasher) : les promos viande des supermarchés ne sont donc pas proposées pour ces invités.</p>
@@ -1151,7 +1162,7 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
     <p style="margin: 0; font-size: 14px; color: var(--danger-ink)">Choisis au moins un magasin.</p>
   </template>
   <button type="button" onClick="{{generate}}" disabled="{{noStore}}" style="{{generateStyle}}">Voir mes menus de la semaine</button>
-  <p style="margin: 0; text-align: center; font-size: 12px; color: var(--muted)">Version du 14/12/2026 · LTP fêtes</p>
+  <p style="margin: 0; text-align: center; font-size: 12px; color: var(--muted)">Version du 14/12/2026 · LTP au choix</p>
 </div>
 </template>
 
@@ -1952,6 +1963,7 @@ const FP = [
 ];
 // Allergie LTP (Pru p 3, protéine de transfert lipidique de la pêche) : aliments végétaux souvent en cause dans les plats de fête.
 const LTP_FETE = { ble: ["pates", "pain", "brisee", "chapelure", "feuilletee", "pizza"], tomate: ["tomates", "coulis"], noix: ["noix"], poire: ["poires"], agrumes: ["clementines", "citron"], raisin: null, marrons: null, salade: null, autre: [] };
+const LTP_CATS = [["ble", "🌾 Blé (pain, pâte, farine)"], ["tomate", "🍅 Tomate"], ["noix", "🌰 Noix"], ["poire", "🍐 Poire"], ["agrumes", "🍊 Agrumes (orange, citron)"], ["raisin", "🍇 Raisin et vin"], ["marrons", "🌰 Marrons"], ["salade", "🥬 Salade"]];
 const ltpFeteForb = (pr) => (pr.alg && pr.alg.ltp ? Object.keys(LTP_FETE).filter((c) => !LTP_FETE[c] || LTP_FETE[c].some((k) => pr.ltpEx[k])).map((c) => "ltp:" + c) : []);
 const FETE_COURSES = [["apero", "🥂 Apéro"], ["entree", "🥗 Entrée"], ["plat", "🍽️ Plat"], ["dessert", "🍰 Dessert"]];
 // need : [famille, quantité par personne dans l'unité de la famille]. t : tags des autres ingrédients.
@@ -2725,7 +2737,7 @@ const liveOpen = async (o) => {
 
 // ---------- Données personnelles : gardées seulement sur l'appareil, avec l'accord de la personne ----------
 const LS = (k, v) => { try { if (v === undefined) return window.localStorage.getItem(k); if (v === null) window.localStorage.removeItem(k); else window.localStorage.setItem(k, v); } catch (e) {} return null; };
-const KEEP = ["stores", "diet", "batch", "nutri", "others", "profiles", "nextId", "custom", "theme", "noSauce", "feteGuests", "fetePrefs", "feteDate", "batchDay", "batchTime", "remindOn", "remindWhen", "remindTime", "shopOn", "shopDay", "shopTime", "pseudo", "perso", "favs", "buys", "favAlert", "favSeen", "feteChoice", "weekStart", "mealsN", "weekPins", "weekPinsFor", "saved", "track", "trackMe", "journal"];
+const KEEP = ["stores", "diet", "batch", "nutri", "others", "profiles", "nextId", "custom", "theme", "noSauce", "feteGuests", "fetePrefs", "feteLtpEx", "feteDate", "batchDay", "batchTime", "remindOn", "remindWhen", "remindTime", "shopOn", "shopDay", "shopTime", "pseudo", "perso", "favs", "buys", "favAlert", "favSeen", "feteChoice", "weekStart", "mealsN", "weekPins", "weekPinsFor", "saved", "track", "trackMe", "journal"];
 // Dans Claude, l'aperçu ne garantit pas le stockage du navigateur : avec l'accord de la personne, on garde aussi ses réglages
 // dans l'espace privé de son compte (data/users/<id>/foyer), que personne d'autre ne peut lire.
 const CLOUD = typeof window !== "undefined" && !!window.claude && typeof window.claude.use === "function";
@@ -2765,7 +2777,7 @@ class Component extends DCLogic {
       profiles: DEMO_PROFILES(),
       nextId: 3, recipeId: props.recipe || null, excluded: [], checked: {}, cat: "tous", custom: [], draft: NEW_DRAFT(), noSauce: {}, pot: {},
       theme: props.theme || "auto", sysDark: false, dayIdx: -1, rtab: "ing", showSafety: false, showSeas: false, promoStore: "all", editId: 1, ptab: "alg",
-      feteOn: feteDefault(), feteGuests: 4, fetePrefs: {}, feteDate: "24/12", feteAlt: {}, feteCat: "all", feteChoice: {}, feteOpen: "",
+      feteOn: feteDefault(), feteGuests: 4, fetePrefs: {}, feteLtpEx: {}, feteDate: "24/12", feteAlt: {}, feteCat: "all", feteChoice: {}, feteOpen: "",
       weekStart: 0, mealsN: 5, weekPins: {}, weekPinsFor: "", weekEdit: false, pickSlot: -1, saved: {}, track: false, trackMe: null, journal: {}, trackDay: 0, trackPend: null, trackSearch: false, foodQ: "", sportType: "marche", sportMin: "30", trackMeal: "", trackWipe: false, perso: [], persoDraft: "", favs: {}, buys: {}, favAlert: true, favSeen: "", scanFor: "", scanBusy: false, scanMsg: "", scanErr: false, scanCode: "", prodEdit: "", mineDel: "",
       showExpired: false, batchDay: 6, batchTime: "10:00", remindOn: true, remindWhen: "same", remindTime: "09:00", shopOn: true, shopDay: 5, shopTime: "10:00",
       consent: LS("promenu.consent") === "1", cloudWait: CLOUD && LS("promenu.consent") !== "1", cloudState: CLOUD ? "wait" : "none", consentDraft: false, setup: false, qStep: 0, qAskSave: false,
@@ -2894,7 +2906,7 @@ class Component extends DCLogic {
     this.setState({
       screen: "welcome", back: "menus", setup: false, wipeAsk: false, consent: false, consentDraft: false,
       stores: DEMO_STORES(), diet: "omni", batch: false, nutri: false, others: 0, profiles: DEMO_PROFILES(), nextId: 3, custom: [], excluded: [], checked: {}, noSauce: {},
-      feteOn: feteDefault(), feteGuests: 4, fetePrefs: {}, feteDate: "24/12", feteAlt: {}, feteChoice: {}, perso: [], favs: {}, buys: {}, favAlert: true, favSeen: "", weekStart: 0, mealsN: 5, weekPins: {}, weekPinsFor: "", weekEdit: false, pickSlot: -1, saved: {}, track: false, trackMe: null, journal: {}, trackDay: 0, trackPend: null, trackSearch: false, foodQ: "", sportType: "marche", sportMin: "30", trackMeal: "", trackWipe: false, dayIdx: -1, pseudo: "", commOk: false, reported: {}, recTab: "lib", cat: "tous", editId: 1
+      feteOn: feteDefault(), feteGuests: 4, fetePrefs: {}, feteLtpEx: {}, feteDate: "24/12", feteAlt: {}, feteChoice: {}, perso: [], favs: {}, buys: {}, favAlert: true, favSeen: "", weekStart: 0, mealsN: 5, weekPins: {}, weekPinsFor: "", weekEdit: false, pickSlot: -1, saved: {}, track: false, trackMe: null, journal: {}, trackDay: 0, trackPend: null, trackSearch: false, foodQ: "", sportType: "marche", sportMin: "30", trackMeal: "", trackWipe: false, dayIdx: -1, pseudo: "", commOk: false, reported: {}, recTab: "lib", cat: "tous", editId: 1
     });
   }
   scanLive(target) {
@@ -3822,7 +3834,9 @@ class Component extends DCLogic {
     const fGroups = [];
     S.profiles.forEach((pr) => fGroups.push({ label: nameOf(pr), n: 1, forb: hhForb.concat(algKeys(pr), ltpFeteForb(pr)), other: otherTerms(pr), cert: hhCert, kosher: S.diet === "kasher" }));
     if (S.others) fGroups.push({ label: S.others + (S.others > 1 ? " autres convives de la famille" : " autre convive de la famille"), n: S.others, forb: hhForb, cert: hhCert, kosher: S.diet === "kasher" });
-    FETE_PREFS.forEach(([id, , one, many, forb, cert, kosher]) => { const n = prefN(id); if (n) fGroups.push({ label: n + (n > 1 ? " invités " + many : " invité " + one), n, forb, cert: !!cert, kosher: !!kosher, guest: true }); });
+    const ltpG = S.feteLtpEx || {};
+    const guestLtpForb = ["ltp", "ltp:autre"].concat(LTP_CATS.filter(([c]) => ltpG[c] !== false).map(([c]) => "ltp:" + c));
+    FETE_PREFS.forEach(([id, , one, many, forb, cert, kosher]) => { const n = prefN(id); if (n) fGroups.push({ label: n + (n > 1 ? " invités " + many : " invité " + one), n, forb: id === "ltp" ? guestLtpForb : forb, cert: !!cert, kosher: !!kosher, guest: true }); });
     const restN = Math.max(0, S.feteGuests - prefSum);
     if (restN) fGroups.push({ label: restN + (restN > 1 ? " invités qui mangent de tout" : " invité qui mange de tout"), n: restN, forb: [], cert: false, kosher: false });
     const fpOK = (p) => {
@@ -4015,6 +4029,9 @@ class Component extends DCLogic {
       },
       feteGuestsPlus: () => this.setState({ feteGuests: Math.min(40, S.feteGuests + 1) }),
       feteCoversTxt: "+ " + hhN + " de la famille = " + covers + " couvert" + (covers > 1 ? "s" : ""),
+      feteLtpOn: prefN("ltp") > 0,
+      feteLtpChips: LTP_CATS.map(([c, label]) => { const on = (S.feteLtpEx || {})[c] !== false;
+        return { label: (on ? "✓ " : "") + label, on, style: on ? CHIP_ON : CHIP_OFF, toggle: () => this.setState({ feteLtpEx: Object.assign({}, S.feteLtpEx || {}, { [c]: !on }) }) }; }),
       fetePrefRows: FETE_PREFS.map(([id, label]) => {
         const full = prefSum >= S.feteGuests;
         return {
