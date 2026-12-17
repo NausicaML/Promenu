@@ -1828,13 +1828,13 @@ const STORES = [
   { id: "carrefour", name: "Carrefour" }, { id: "intermarche", name: "Intermarché" }, { id: "spar", name: "SPAR" },
   { id: "okay", name: "OKay" }, { id: "alvo", name: "Alvo" }
 ];
-// VRAIES promos (rayons frais), relevées le 13 décembre 2026 :
+// VRAIES promos (rayons frais), relevées le 17 décembre 2026 :
 // - Lidl et Aldi (14 → 19/12) : sur lidl.be et aldi.be.
-// - Delhaize (10 → 16/12), Colruyt (→ 15/12), Carrefour Market (14 → 20/12), Intermarché (14 → 24/12),
-//   SPAR (→ 16/12), OKay (→ 15/12), Alvo (09 → 15/12) et Aldi semaine prochaine (21 → 26/12) :
-//   lus dans les dépliants publiés sur promopromo.be.
+// - Delhaize (17 → 25/12), Colruyt (16 → 31/12), Carrefour Market (14 → 20/12), Intermarché (14 → 24/12),
+//   OKay (16 → 31/12) et Aldi semaine prochaine (21 → 26/12) : lus dans les dépliants publiés sur promopromo.be.
+// SPAR (17/12 → 03/01) et Alvo (16/12 → 03/01) : pas de promo de la semaine sur les produits de l’appli.
 // Règle : uniquement les prix imprimés dans le dépliant ou affichés sur le site, jamais estimés.
-// old = prix de référence affiché (null si l'enseigne n'en donne pas). now = prix promo (prix moyen pour les offres en lot).
+// old = prix de référence affiché (null si l'enseigne n'en donne pas). now = prix promo (prix du lot ou prix moyen imprimé pour les offres en lot).
 const PROMOS = [
   { id: "L1", key: "pdt", store: "lidl", name: "Pommes de terre XXL 10 kg", old: 11.98, now: 6.99, mech: "−41 %", cond: "", until: "14/12 → 19/12" },
   { id: "L2", key: "poulet", store: "lidl", name: "Filet de poitrine de poulet XXL 1,5 kg", old: 14.54, now: 9.99, mech: "−31 %", cond: "", until: "14/12 → 19/12" },
@@ -1842,43 +1842,47 @@ const PROMOS = [
   { id: "L4", key: "courgettes", store: "lidl", name: "Courgettes 1 kg", old: 2.15, now: 1.49, mech: "−30 %", cond: "avec Lidl Plus", until: "14/12 → 19/12" },
   { id: "L5", key: "poires", store: "lidl", name: "Poires Red Modoc (prix au kg)", old: 3.79, now: 2.59, mech: "−31 %", cond: "avec Lidl Plus", until: "14/12 → 19/12" },
   { id: "L6", key: "herbes", store: "lidl", name: "Persil bio XXL (la pièce)", old: 2.99, now: 1.99, mech: "−33 %", cond: "", until: "14/12 → 19/12" },
-  { id: "A1", key: "poulet", store: "aldi", name: "Filet de poitrine de poulet 600 g", old: 7.99, now: 5.99, mech: "2e à −50 %", cond: "prix moyen par 2", until: "14/12 → 19/12" },
-  { id: "A2", key: "saumon", store: "aldi", name: "Saumon frais avec peau 6 × 125 g", old: null, now: 13.99, mech: "PROMO", cond: "pas de prix de référence affiché", until: "14/12 → 19/12" },
-  { id: "A3", key: "haricots", store: "aldi", name: "Haricots fins 250 g", old: 2.99, now: 1.50, mech: "1+1 gratuit", cond: "prix moyen par 2", until: "14/12 → 19/12" },
+  { id: "A1", key: "poulet", store: "aldi", name: "Filet de poitrine de poulet 2 × 600 g", old: 15.98, now: 11.98, mech: "PROMO", cond: "prix pour les 2", until: "14/12 → 19/12" },
+  { id: "A2", key: "saumon", store: "aldi", name: "Saumon frais avec peau 6 × 125 g", old: 15.90, now: 12.99, mech: "PROMO", cond: "", until: "14/12 → 19/12" },
+  { id: "A3", key: "haricots", store: "aldi", name: "Haricots fins 2 × 250 g", old: 5.98, now: 2.99, mech: "1+1 gratuit", cond: "prix pour les 2", until: "14/12 → 19/12" },
   { id: "A4", key: "pdt", store: "aldi", name: "Pommes de terre Bintjes 5 kg", old: null, now: 4.99, mech: "PROMO", cond: "pas de prix de référence affiché", until: "14/12 → 19/12" },
   { id: "A5", key: "aubergine", store: "aldi", name: "Aubergines (prix au kg)", old: 2.29, now: 1.83, mech: "−20 %", cond: "avec l’appli ALDI", until: "14/12 → 19/12" },
   { id: "A6", key: "pommes", store: "aldi", name: "Pommes Pink Lady 1 kg", old: 3.49, now: 2.79, mech: "−20 %", cond: "avec l’appli ALDI", until: "14/12 → 19/12" },
-  { id: "A7", key: "citron", store: "aldi", name: "Citrons 500 g", old: 1.39, now: 1.04, mech: "2e à −50 %", cond: "prix moyen par 2", until: "14/12 → 19/12" },
+  { id: "A7", key: "citron", store: "aldi", name: "Citrons 2 × 500 g", old: 2.78, now: 2.08, mech: "2e à −50 %", cond: "prix pour les 2", until: "14/12 → 19/12" },
   { id: "A8", key: "clementines", store: "aldi", name: "Clémentines à feuilles (prix au kg)", old: 3.49, now: 1.99, mech: "−42 %", cond: "week-end", until: "18/12 → 19/12" },
-  { id: "A9", key: "tomates", store: "aldi", name: "Tomates cerises en grappe 300 g", old: 3.49, now: 1.75, mech: "1+1 gratuit", cond: "week-end, prix moyen par 2", until: "18/12 → 19/12" },
-  { id: "D1", key: "saumon", store: "delhaize", name: "Dos de saumon (prix au kg)", old: 39.49, now: 19.75, mech: "1+1 gratuit", cond: "prix moyen par 2", until: "10/12 → 16/12" },
-  { id: "D2", key: "pdt", store: "delhaize", name: "Pommes de terre grenailles 1 kg", old: 2.99, now: 1.50, mech: "1+1 gratuit", cond: "prix moyen par 2", until: "10/12 → 16/12" },
-  { id: "C1", key: "hache", store: "colruyt", name: "Hachis préparé bœuf + porc (prix au kg)", old: 10.78, now: 7.97, mech: "−26 %", cond: "dès 1 kg, carte Xtra", until: "→ 15/12" },
-  { id: "C2", key: "poulet", store: "colruyt", name: "Cubes de poulet 500 g", old: 5.99, now: 4.99, mech: "−17 %", cond: "", until: "→ 15/12" },
-  { id: "C3", key: "chicons", store: "colruyt", name: "Chicons extra en vrac (prix au kg)", old: 1.79, now: 1.59, mech: "−11 %", cond: "", until: "→ 15/12" },
-  { id: "C4", key: "pdt", store: "colruyt", name: "Pommes de terre Laurette 2,5 kg", old: 5.20, now: 3.95, mech: "−24 %", cond: "", until: "→ 15/12" },
-  { id: "C5", key: "champignons", store: "colruyt", name: "Portobello (2 pièces, 140 g)", old: 1.85, now: 1.75, mech: "2 pour 3,50 €", cond: "prix moyen par 2", until: "→ 15/12" },
-  { id: "C6", key: "champignons", store: "colruyt", name: "Mélange de champignons 200 g", old: 3.09, now: 2.32, mech: "2e à −50 %", cond: "prix moyen par 2", until: "→ 15/12" },
-  { id: "C7", key: "pommes", store: "colruyt", name: "Pommes Boskoop (prix au kg)", old: 2.29, now: 1.99, mech: "−13 %", cond: "", until: "→ 15/12" },
+  { id: "A9", key: "tomates", store: "aldi", name: "Tomates cerises en grappe 2 × 300 g", old: 6.98, now: 3.49, mech: "1+1 gratuit", cond: "week-end, prix pour les 2", until: "18/12 → 19/12" },
+  { id: "A14", key: "choux", store: "aldi", name: "Choux de Bruxelles 2 × 750 g", old: 3.98, now: 1.99, mech: "1+1 gratuit", cond: "prix pour les 2", until: "14/12 → 19/12" },
+  { id: "A15", key: "butternut", store: "aldi", name: "Cubes de courge butternut Daylicious 2 × 450 g", old: 3.98, now: 3.18, mech: "PROMO", cond: "prix pour les 2", until: "14/12 → 19/12" },
+  { id: "A16", key: "hache", store: "aldi", name: "Hachis préparé porc et veau 2 kg", old: 16.78, now: 12.49, mech: "PROMO", cond: "", until: "14/12 → 19/12" },
+  { id: "A17", key: "poulet", store: "aldi", name: "Lamelles de poulet 1 kg", old: 13.98, now: 8.99, mech: "PROMO", cond: "", until: "14/12 → 19/12" },
+  { id: "D3", key: "tomates", store: "delhaize", name: "Tomates cerises 2 × 400 g", old: 6.98, now: 5.24, mech: "2e à −50 %", cond: "prix pour les 2", until: "17/12 → 25/12" },
+  { id: "D4", key: "jambon", store: "delhaize", name: "Jambon cuit à l’os 2 × 150 g", old: 6.58, now: 4.94, mech: "2e à −50 %", cond: "prix pour les 2", until: "17/12 → 25/12" },
+  { id: "D5", key: "lardons", store: "delhaize", name: "Allumettes de lardons nature Herta 2 × (2 × 100 g)", old: 5.38, now: 4.04, mech: "2e à −50 %", cond: "prix pour les 2", until: "17/12 → 25/12" },
+  { id: "D6", key: "poulet", store: "delhaize", name: "Aiguillettes de poulet nature (prix au kg)", old: 12.29, now: 9.22, mech: "2e ravier à −50 %", cond: "prix moyen au kg pour 2 raviers", until: "17/12 → 25/12" },
+  { id: "D7", key: "carottes", store: "delhaize", name: "Mix de carottes colorées 2 × 600 g", old: 5.98, now: 4.49, mech: "2e à −50 %", cond: "prix pour les 2", until: "17/12 → 25/12" },
+  { id: "C8", key: "brocoli", store: "colruyt", name: "Broccolinis 200 g", old: 2.99, now: 2.09, mech: "PROMO", cond: "", until: "16/12 → 31/12" },
+  { id: "C9", key: "haricots", store: "colruyt", name: "Haricots verts fins Boni 2 × 400 g", old: null, now: 5.00, mech: "2 pour 5,00 €", cond: "prix pour les 2 (2,99 € pièce), carte Xtra", until: "16/12 → 31/12" },
+  { id: "C10", key: "pdt", store: "colruyt", name: "Grenailles Boni 2 kg", old: 4.98, now: 3.99, mech: "−19 %", cond: "", until: "23/12 → 31/12" },
+  { id: "C11", key: "pdt", store: "colruyt", name: "Pommes de terre farineuses Boni 5 kg", old: 7.49, now: 5.99, mech: "PROMO", cond: "", until: "16/12 → 31/12" },
+  { id: "C12", key: "chicons", store: "colruyt", name: "Chicons gourmet Boni, 5 pièces 175 g", old: 2.49, now: 2.09, mech: "PROMO", cond: "", until: "16/12 → 31/12" },
+  { id: "C13", key: "butternut", store: "colruyt", name: "Courges butternut en vrac (prix au kg)", old: 1.49, now: 1.19, mech: "PROMO", cond: "", until: "16/12 → 31/12" },
+  { id: "C14", key: "tomates", store: "colruyt", name: "Tomates bonbons Boni 1 kg", old: 5.99, now: 3.99, mech: "PROMO", cond: "", until: "16/12 → 31/12" },
+  { id: "C15", key: "champignons", store: "colruyt", name: "Shimeji blanc FME 150 g", old: 1.99, now: 1.65, mech: "PROMO", cond: "", until: "16/12 → 31/12" },
+  { id: "C16", key: "chevre", store: "colruyt", name: "Fromage frais de chèvre Boni 2 × 150 g", old: 3.50, now: 2.98, mech: "−15 % dès 2", cond: "prix pour les 2, carte Xtra", until: "16/12 → 31/12" },
+  { id: "C17", key: "feuilletee", store: "colruyt", name: "Pâte feuilletée Herta 2 × 230 g (ou pâte à pizza)", old: 3.98, now: 1.99, mech: "1+1 gratuit", cond: "prix pour les 2, au choix, carte Xtra", until: "16/12 → 31/12" },
   { id: "K1", key: "poulet", store: "carrefour", name: "Filets de poulet Carrefour (prix au kg)", old: null, now: 8.50, mech: "−35 %", cond: "prix de référence non affiché", until: "14/12 → 20/12" },
   { id: "K2", key: "courgettes", store: "carrefour", name: "Courgettes en vrac (prix au kg)", old: 2.49, now: 1.99, mech: "−20 %", cond: "", until: "14/12 → 20/12" },
   { id: "I1", key: "hache", store: "intermarche", name: "Hachis porc et bœuf (prix au kg)", old: 8.49, now: 5.09, mech: "1,5 kg + 1 kg gratuit", cond: "prix promo au kg", until: "14/12 → 24/12" },
   { id: "I2", key: "cabillaud", store: "intermarche", name: "Filet de cabillaud (prix aux 100 g)", old: 3.09, now: 2.49, mech: "−19 %", cond: "", until: "16/12 → 24/12" },
+  { id: "O5", key: "brocoli", store: "okay", name: "Broccolini 200 g", old: null, now: 2.09, mech: "PROMO", cond: "pas de prix de référence affiché", until: "16/12 → 31/12" },
+  { id: "O6", key: "chicons", store: "okay", name: "Chicons gourmet Boni, 5 pièces 175 g", old: null, now: 2.09, mech: "PROMO", cond: "pas de prix de référence affiché", until: "16/12 → 31/12" },
   { id: "A10", key: "saumon", store: "aldi", name: "Filet de saumon frais 2 × 200 g", old: 10.98, now: 7.14, mech: "2e à −70 %", cond: "prix pour les 2", until: "21/12 → 26/12" },
   { id: "A11", key: "pdt", store: "aldi", name: "Grenailles 2 × 1 kg", old: 4.98, now: 2.49, mech: "1+1 gratuit", cond: "prix pour les 2", until: "21/12 → 26/12" },
   { id: "A12", key: "pommes", store: "aldi", name: "Pommes de table 2 kg", old: 2.79, now: 2.29, mech: "−17 %", cond: "", until: "21/12 → 26/12" },
-  { id: "A13", key: "tomates", store: "aldi", name: "Tomates bonbon 1 kg", old: 5.99, now: 2.99, mech: "−50 %", cond: "", until: "24/12 → 26/12" },
-  { id: "S1", key: "pommes", store: "spar", name: "Pommes Pink Lady (prix au kg)", old: null, now: 2.99, mech: "PROMO", cond: "pas de prix de référence affiché", until: "→ 16/12" },
-  { id: "S2", key: "champignons", store: "spar", name: "Mélange de champignons 2 × 200 g", old: 5.98, now: 4.48, mech: "2e à −50 %", cond: "prix pour les 2", until: "→ 16/12" },
-  { id: "O1", key: "chicons", store: "okay", name: "Chicons Steamy 2 × 350 g", old: 5.98, now: 4.49, mech: "2e à −50 %", cond: "prix pour les 2", until: "→ 15/12" },
-  { id: "O2", key: "pdt", store: "okay", name: "Pommes de terre Laurette 2,5 kg", old: null, now: 3.95, mech: "PROMO", cond: "pas de prix de référence affiché", until: "→ 15/12" },
-  { id: "O3", key: "oignon", store: "okay", name: "Oignons doux 500 g", old: null, now: 1.95, mech: "PROMO", cond: "pas de prix de référence affiché", until: "→ 15/12" },
-  { id: "O4", key: "poires", store: "okay", name: "Poires Early Desire, 4 pièces", old: 2.89, now: 2.50, mech: "2 pour 5,00 €", cond: "prix moyen par barquette", until: "→ 15/12" },
-  { id: "V1", key: "pommes", store: "alvo", name: "Pommes Jonagold (prix au kg)", old: null, now: 1.49, mech: "PROMO", cond: "pas de prix de référence affiché", until: "09/12 → 15/12" },
-  { id: "V2", key: "brocoli", store: "alvo", name: "Brocoli (la pièce)", old: null, now: 1.29, mech: "PROMO", cond: "pas de prix de référence affiché", until: "09/12 → 15/12" }
+  { id: "A13", key: "tomates", store: "aldi", name: "Tomates bonbon 1 kg", old: 5.99, now: 2.99, mech: "−50 %", cond: "", until: "24/12 → 26/12" }
 ];
-// ---------- Fêtes : promos de fête relevées le 13/12 ----------
-// Sources : lidl.be et aldi.be (prix affichés), dépliants Intermarché, Carrefour, Aldi (semaine suivante), SPAR et OKay sur promopromo.be.
+// ---------- Fêtes : promos de fête relevées le 17/12 ----------
+// Sources : lidl.be et aldi.be (prix affichés), dépliants Delhaize, Colruyt, Intermarché, Carrefour, Aldi (semaine suivante), SPAR et OKay sur promopromo.be.
 // Uniquement des prix imprimés ou affichés, jamais estimés. old = prix barré imprimé (null s'il n'y en a pas).
 // f = famille, per = base du prix ("kg", "100g" ou "pack"), w = contenu d'un paquet dans l'unité de la famille (null si non imprimé).
 // t = tags du produit en plus de ceux de la famille (porc, alcool, fruitscoque, lait, gluten…).
@@ -1925,21 +1929,25 @@ const FP = [
   FPR("FL13", "lidl", "gateau", "Pandoro classico 1 kg", 7.99, null, "pack", 1000, "Offre de la semaine", "", "16/12 → 22/12"),
   FPR("FL14", "lidl", "fruits", "Framboises 125 g", 1.99, 2.69, "pack", 125, "", "", "14/12 → 19/12"),
   FPR("FL15", "lidl", "potiron", "Potiron d’Hokkaido (prix au kg)", 0.89, 1.29, "kg", null, "", "", "14/12 → 19/12"),
-  FPR("FA1", "aldi", "saumonfume", "Saumon fumé 2 × 200 g", 4.39, null, "pack", 400, "PROMO", "", "18/12 → 20/12"),
+  FPR("FL16", "lidl", "crevettes", "Crevettes grises décortiquées Nautica, surgelées, 2 × 200 g", 11.99, 19.98, "pack", 400, "", "prix pour les 2, avec Lidl Plus, week-end", "18/12 → 19/12"),
+  FPR("FA1", "aldi", "saumonfume", "Saumon fumé 2 × 200 g", 4.39, 8.78, "pack", 400, "1+1 gratuit", "prix pour les 2", "18/12 → 20/12"),
   FPR("FA2", "aldi", "saumonfume", "Saumon fumé au feu de bois (flame roasted) 100 g", 4.99, null, "pack", 100, "PROMO", "", "18/12 → 25/12"),
   FPR("FA3", "aldi", "crevettes", "Crevettes rouges d’Argentine 100 g", 3.49, null, "pack", 100, "PROMO", "", "18/12 → 25/12"),
   FPR("FA4", "aldi", "bisque", "Bisque de homard Knorr 515 ml", 4.99, null, "pack", 515, "PROMO", "", "18/12 → 25/12"),
   FPR("FA5", "aldi", "oeufscaille", "Œufs de caille, 18 pièces", 3.99, null, "pack", 18, "PROMO", "", "18/12 → 25/12"),
-  FPR("FA6", "aldi", "aperofromage", "Apéricube 3 × 125 g", 7.98, null, "pack", 375, "PROMO", "", "18/12 → 25/12"),
+  FPR("FA6", "aldi", "aperofromage", "Apéricube 3 × 125 g", 7.98, 11.97, "pack", 375, "", "", "18/12 → 25/12"),
   FPR("FA7", "aldi", "canard", "Magret de canard précuit, sauce à l’orange 600 g", 7.99, null, "pack", 600, "PROMO", "", "14/12 → 20/12"),
-  FPR("FA8", "aldi", "agneau", "Carré d’agneau mariné ± 300 g", 9.95, null, "pack", 300, "PROMO", "", "14/12 → 20/12"),
+  FPR("FA8", "aldi", "agneau", "Carré d’agneau mariné ± 300 g", 9.95, 11.99, "pack", 300, "", "", "14/12 → 20/12"),
   FPR("FA9", "aldi", "gibier", "Filet de sanglier ± 400 g", 11.99, null, "pack", 400, "PROMO", "sanglier", "14/12 → 20/12", ["porc"]),
-  FPR("FA10", "aldi", "boeuf", "Contrefilet ± 380 g", 6.09, null, "pack", 380, "PROMO", "", "14/12 → 20/12"),
-  FPR("FA11", "aldi", "fondue", "Fromage pour fondue Le Rustique 2 × 450 g", 10.93, null, "pack", 900, "PROMO", "contient du kirsch et du vin blanc", "18/12 → 25/12", ["alcool"]),
+  FPR("FA10", "aldi", "boeuf", "Contrefilet ± 380 g", 6.09, 8.09, "pack", 380, "", "", "14/12 → 20/12"),
+  FPR("FA11", "aldi", "fondue", "Fromage pour fondue Le Rustique 2 × 450 g", 10.93, 14.58, "pack", 900, "", "contient du kirsch et du vin blanc", "18/12 → 25/12", ["alcool"]),
   FPR("FA12", "aldi", "gateau", "Dessert de luxe 2 × 85 g", 3.79, null, "pack", 170, "PROMO", "", "18/12 → 25/12"),
-  FPR("FA13", "aldi", "glace", "Framboises au chocolat Franuí 2 × 150 g", 5.49, null, "pack", 300, "PROMO", "", "18/12 → 25/12"),
-  FPR("FA14", "aldi", "legfete", "Choux de Bruxelles 2 × 750 g", 1.99, null, "pack", 1500, "PROMO", "", "14/12 → 20/12"),
+  FPR("FA13", "aldi", "glace", "Framboises au chocolat Franuí 2 × 150 g", 5.49, 10.98, "pack", 300, "", "", "18/12 → 25/12"),
+  FPR("FA14", "aldi", "legfete", "Choux de Bruxelles 2 × 750 g", 1.99, 3.98, "pack", 1500, "1+1 gratuit", "prix pour les 2", "14/12 → 20/12"),
   FPR("FA15", "aldi", "fruits", "Clémentines à feuilles (prix au kg)", 1.99, 3.49, "kg", null, "", "week-end", "18/12 → 20/12"),
+  FPR("FA21", "aldi", "glace", "Coupes glacées italiennes Mucci 2 × (2 × 160 ml)", 4.48, 5.98, "pack", null, "", "au choix", "18/12 → 25/12"),
+  FPR("FA22", "aldi", "gateau", "Verrine dessert 2 × 60 g", 1.19, 2.38, "pack", 120, "", "au choix", "14/12 → 20/12"),
+  FPR("FA23", "aldi", "aperochaud", "Boulettes de crevettes 2 × 240 g", 7.48, 9.98, "pack", 480, "", "à la friteuse", "14/12 → 20/12", ["crustaces"]),
   FPR("FA16", "aldi", "saumon", "Filet de saumon frais 2 × 200 g", 7.14, 10.98, "pack", 400, "2e à −70 %", "prix pour les 2", "21/12 → 26/12"),
   FPR("FA17", "aldi", "dinde", "Dinde entière ± 2,9 kg (prix au kg)", 5.99, null, "kg", null, "PROMO", "", "21/12 → 26/12", null, 2900),
   FPR("FA18", "aldi", "dinde", "Pintade farcie ± 1,1 kg (prix au kg)", 17.26, null, "kg", null, "PROMO", "farce poulet, pistaches et pomme", "21/12 → 26/12", ["fruitscoque"], 1100),
@@ -1970,10 +1978,27 @@ const FP = [
   FPR("FC6", "carrefour", "gibier", "Médaillons de faon 2 × 150 g", 21.50, null, "pack", 300, "−20 %", "prix de référence non affiché", "14/12 → 20/12"),
   FPR("FC7", "carrefour", "boeuf", "Bœuf du boucher Carrefour Selection (prix au kg)", 20.79, null, "kg", null, "−20 %", "prix de référence non affiché", "14/12 → 20/12"),
   FPR("FC8", "carrefour", "agneau", "Filet d’agneau Carrefour (prix au kg)", 36.75, null, "kg", null, "−20 %", "prix de référence non affiché", "14/12 → 20/12"),
-  FPR("FS1", "spar", "gibier", "Rôti de gigue de biche (prix au kg)", 28.99, 34.99, "kg", null, "", "avec Xtra", "→ 16/12"),
-  FPR("FS2", "spar", "boeuf", "Bifteck pelé (prix au kg)", 21.49, 22.49, "kg", null, "", "avec Xtra", "→ 16/12"),
-  FPR("FO1", "okay", "potiron", "Dés de potiron 2 × 400 g", 2.64, 3.52, "pack", 800, "2e à −50 %", "prix pour les 2", "→ 15/12"),
-  FPR("FO2", "okay", "legfete", "Choux de Bruxelles Steamy 2 × 350 g", 3.59, 4.78, "pack", 700, "2e à −50 %", "prix pour les 2", "→ 15/12")
+  FPR("FD1", "delhaize", "crevettes", "Scampis décortiqués Large surgelés 2 × 450 g", 14.59, 29.18, "pack", 900, "1+1 gratuit", "prix pour les 2", "17/12 → 28/12"),
+  FPR("FD2", "delhaize", "dinde", "Roulade de dinde farcie (prix au kg)", 17.59, 21.99, "kg", null, "", "", "17/12 → 25/12"),
+  FPR("FD3", "delhaize", "canard", "Magret de canard (prix au kg)", 27.99, 34.99, "kg", null, "", "", "17/12 → 25/12"),
+  FPR("FD4", "delhaize", "gibier", "Steak de cerf à la truffe Wild Vermeersch (prix au kg)", 34.39, 42.99, "kg", null, "", "", "17/12 → 25/12"),
+  FPR("FD5", "delhaize", "agneau", "Gigot d’agneau (prix au kg)", 18.39, 22.99, "kg", null, "", "", "17/12 → 25/12"),
+  FPR("FD6", "delhaize", "glace", "Bûche glacée moka-vanille Delhaize 1 L (450 g)", 1.83, 2.29, "pack", 450, "−20 %", "", "17/12 → 25/12"),
+  FPR("FD7", "delhaize", "gateau", "Bûche chocolat au lait et noisettes Gaelens 500 g", 14.39, 17.99, "pack", 500, "−20 %", "", "17/12 → 25/12", ["fruitscoque"]),
+  FPR("FCo1", "colruyt", "potiron", "Potiron Crown Prince (prix au kg)", 1.09, 1.29, "kg", null, "", "", "16/12 → 31/12"),
+  FPR("FCo2", "colruyt", "dinde", "Filet de dinde farci ± 1,2 kg (prix au kg)", 15.99, 17.99, "kg", null, "", "farce au porc, porto et raisins", "16/12 → 31/12", ["porc", "alcool"], 1200),
+  FPR("FCo3", "colruyt", "saumonfume", "Saumon atlantique fumé Boni 140 g", 3.75, 6.75, "pack", 140, "", "", "16/12 → 31/12"),
+  FPR("FCo4", "colruyt", "saumonfume", "Saumon atlantique fumé Boni 2 × 130 g", 11.18, 13.98, "pack", 260, "−20 % dès 2", "prix pour les 2, carte Xtra", "16/12 → 31/12"),
+  FPR("FCo5", "colruyt", "crevettes", "Crevettes de la mer du Nord décortiquées Boni 125 g", 9.49, 10.61, "pack", 125, "", "", "16/12 → 31/12"),
+  FPR("FCo6", "colruyt", "crevettes", "Gambas cuites Boni 300 g (décongelées)", 4.95, 5.79, "pack", 300, "", "", "16/12 → 31/12"),
+  FPR("FCo7", "colruyt", "crevettes", "Couronne de crevettes Labeyrie 2 × 130 g", 11.18, 14.90, "pack", 260, "2e à −50 %", "prix pour les 2, avec sauce cocktail, carte Xtra", "16/12 → 31/12"),
+  FPR("FCo8", "colruyt", "aperochaud", "Feuilletés apéritifs Boni, 24 pièces 410 g", 10.69, 11.89, "pack", 410, "", "6 variétés (saucisse, bolognaise, scampis…)", "16/12 → 31/12", ["porc", "crustaces"]),
+  FPR("FCo9", "colruyt", "coquillages", "Huîtres creuses de Zélande n° 3, 12 pièces (prix au kg)", 7.49, 8.99, "kg", null, "", "", "16/12 → 31/12"),
+  FPR("FS3", "spar", "saumon", "Filet de saumon sans peau (prix au kg)", 24.90, 35.90, "kg", null, "", "", "17/12 → 03/01"),
+  FPR("FS4", "spar", "canard", "Filet de canard (prix au kg)", 19.90, 29.90, "kg", null, "", "", "17/12 → 03/01"),
+  FPR("FO3", "okay", "saumon", "Filet de saumon atlantique Boni ± 200 g (prix au kg)", 25.46, 33.95, "kg", null, "2e à −50 %", "prix moyen au kg pour 2", "16/12 → 31/12"),
+  FPR("FO4", "okay", "boeuf", "Contrefilet irlandais Good Meat ± 250 g (prix au kg)", 29.99, 39.99, "kg", null, "2e à −50 %", "prix moyen au kg pour 2", "16/12 → 31/12", null, 250),
+  FPR("FO5", "okay", "dinde", "Rôti de dinde précuit farci 800 g", 13.59, 16.99, "pack", 800, "−20 %", "farce pommes et raisins secs ou champignons", "16/12 → 31/12", ["ltp:raisin"])
 ];
 // Allergie LTP (Pru p 3, protéine de transfert lipidique de la pêche) : aliments végétaux souvent en cause dans les plats de fête.
 const LTP_FETE = { ble: ["pates", "pain", "brisee", "chapelure", "feuilletee", "pizza"], tomate: ["tomates", "coulis"], noix: ["noix"], poire: ["poires"], agrumes: ["clementines", "citron"], raisin: null, marrons: null, salade: null, autre: [] };
@@ -2370,7 +2395,7 @@ const PM = {}; PROMOS.forEach((p) => { PM[p.id] = p; });
 // Dates des promos. À chaque nouveau relevé : remplace PROMOS ci-dessus, puis PROMO_YEAR et PROMO_COLLECTED.
 // Une promo est utilisée jusqu'au dernier jour de "until" ("14/12 → 19/12" ou "→ 09/12").
 const PROMO_YEAR = 2026;
-const PROMO_COLLECTED = "13/12";
+const PROMO_COLLECTED = "17/12";
 // Passage d'année : un relevé de décembre peut contenir des promos de janvier.
 const promoDate = (dm, end) => { const [d, m] = dm.split("/").map(Number); const cm = Number(PROMO_COLLECTED.split("/")[1]); const y = PROMO_YEAR + (m - cm < -6 ? 1 : m - cm > 6 ? -1 : 0); return end ? new Date(y, m - 1, d, 23, 59, 59) : new Date(y, m - 1, d); };
 const parseUntil = (p) => { const ds = p.until.match(/\d{2}\/\d{2}/g) || []; p.start = ds.length > 1 ? promoDate(ds[0]) : null; p.end = ds.length ? promoDate(ds[ds.length - 1], true) : null; };
