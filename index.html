@@ -72,26 +72,6 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
     </div>
     <button type="button" onClick="{{goTrack}}" aria-label="Mon espace : mes calories et mes repas du jour" style="width: 44px; height: 44px; flex: none; border-radius: 22px; border: 0; background: var(--brand-soft); color: var(--brand-text); font-family: inherit; font-size: 17px; font-weight: 800; cursor: pointer">{{initial}}</button>
   </div>
-  <button type="button" onClick="{{goList}}" aria-label="{{monthAria}}" style="flex: none; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 16px; border-radius: 20px; border: 0; background: var(--brand-soft); color: var(--brand-text); font-family: inherit; text-align: left; cursor: pointer">
-    <span aria-hidden="true" style="font-size: 28px">💰</span>
-    <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 12px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase">{{monthLabel}}</span><span style="font-size: 12px; font-weight: 600; line-height: 1.35; color: var(--ink)">{{monthSub}}</span></span>
-    <span style="flex: none; font-size: 26px; font-weight: 800; letter-spacing: -0.02em">{{monthSavedTxt}}</span>
-  </button>
-  <template data-if value="{{trackOff}}">
-    <button type="button" onClick="{{goTrack}}" style="flex: none; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px; border-radius: 20px; border: 1px dashed var(--line); background: var(--surface); color: inherit; font-family: inherit; text-align: left; cursor: pointer">
-      <span aria-hidden="true" style="font-size: 24px">📊</span>
-      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 14px; font-weight: 800">Mon espace : mes calories du jour</span><span style="font-size: 12px; color: var(--muted)">Repas, aliments, sport · option à activer</span></span>
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
-    </button>
-  </template>
-  <template data-if value="{{trackOn}}">
-    <button type="button" onClick="{{goTrack}}" style="flex: none; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 16px; border-radius: 20px; border: 0; background: var(--surface); box-shadow: var(--shadow); color: inherit; font-family: inherit; text-align: left; cursor: pointer">
-      <span aria-hidden="true" style="font-size: 26px">📊</span>
-      <span style="flex: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0"><span style="font-size: 15px; font-weight: 800">{{trackHomeTitle}}</span><span style="font-size: 12px; color: var(--muted)">{{trackHomeSub}}</span><span aria-hidden="true" style="display: block; height: 6px; border-radius: 999px; background: var(--surface2); overflow: hidden"><span style="{{trackHomeBar}}"></span></span></span>
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
-    </button>
-  </template>
-  <h1 style="margin: 0; font-size: 28px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em">Tes dîners de la semaine, <span style="color: var(--brand-text)">sains et malins</span></h1>
   <template data-if value="{{favAlertOn}}">
     <div role="status" style="background: var(--promo-bg); color: var(--promo-ink); border-radius: 20px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
       <span style="font-size: 15px; font-weight: 800">🔔 {{favAlertTitle}}</span>
@@ -103,20 +83,9 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
     </div>
   </template>
 
-  <div style="display: flex; align-items: center; gap: 14px; background: var(--brand); color: var(--brand-ink); border-radius: 24px; padding: 16px 16px 16px 20px">
-    <div style="flex: 1; display: flex; flex-direction: column; gap: 4px">
-      <span style="font-size: 12px; font-weight: 700">{{promoHeroLabel}}</span>
-      <span style="font-size: 32px; font-weight: 800; letter-spacing: -0.02em">{{savingTxt}}</span>
-      <span style="font-size: 13px; font-weight: 500">économisés · {{promoShareTxt}} du panier en promo</span>
-    </div>
-    <img src="{{photoHero}}" alt="" style="width: 112px; height: 112px; flex: none; object-fit: cover; border-radius: 20px; display: block">
-  </div>
-  <template data-if value="{{feteOn}}">
-    <button type="button" onClick="{{goFetes}}" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 14px; border-radius: 20px; border: 0; background: var(--warm-soft); color: var(--warm-ink); font-family: inherit; text-align: left; cursor: pointer">
-      <span aria-hidden="true" style="font-size: 30px">🎄</span>
-      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 800">Prépare ton menu de fête</span><span style="font-size: 12px; font-weight: 600">{{feteBannerTxt}}</span></span>
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
-    </button>
+  <h1 style="margin: 0; font-size: 28px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em">Tes dîners de la semaine, <span style="color: var(--brand-text)">sains et malins</span></h1>
+  <template data-if value="{{hasAllergies}}">
+    <span style="align-self: flex-start; margin-top: -10px; font-size: 12px; font-weight: 700; color: var(--brand-text)">🛡️ {{allergyShort}}</span>
   </template>
 
   <template data-if value="{{hasExpiredNotice}}">
@@ -125,16 +94,6 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
       <button type="button" onClick="{{toggleExpired}}" aria-pressed="{{showExpired}}" style="flex: none; min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid currentColor; background: transparent; color: inherit; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer">{{expiredCta}}</button>
     </div>
   </template>
-
-  <template data-if value="{{hasAllergies}}">
-    <span style="align-self: flex-start; font-size: 12px; font-weight: 700; background: var(--brand-soft); color: var(--brand-text); padding: 8px 12px; border-radius: 999px">🛡️ {{allergyShort}}</span>
-  </template>
-
-  <button type="button" onClick="{{goFridge}}" style="flex: none; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 16px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); color: inherit; font-family: inherit; text-align: left; cursor: pointer">
-    <span aria-hidden="true" style="font-size: 26px">🧊</span>
-    <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 800">Mon frigo</span><span style="font-size: 12px; color: var(--muted)">{{fridgeHomeTxt}}</span></span>
-    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
-  </button>
 
   <template data-if value="{{hasTonight}}">
     <div style="display: flex; flex-direction: column; gap: 10px">
@@ -165,12 +124,6 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
       </article>
     </div>
   </template>
-
-  <button type="button" onClick="{{goBatch}}" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 16px; border-radius: 20px; border: 0; background: var(--surface); box-shadow: var(--shadow); color: inherit; font-family: inherit; text-align: left; cursor: pointer">
-    <span aria-hidden="true" style="font-size: 28px">🍱</span>
-    <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 800">{{batchTitle}}</span><span style="font-size: 13px; color: var(--muted)">{{batchSub}}</span></span>
-    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
-  </button>
 
   <div style="display: flex; flex-direction: column; gap: 10px">
     <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
@@ -219,6 +172,33 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
       </section>
     </template>
   </div>
+
+  <button type="button" onClick="{{goList}}" aria-label="{{saveAria}}" style="flex: none; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 16px; border-radius: 20px; border: 0; background: var(--brand); color: var(--brand-ink); font-family: inherit; text-align: left; cursor: pointer">
+    <span aria-hidden="true" style="font-size: 28px">💰</span>
+    <span style="flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0"><span style="font-size: 12px; font-weight: 800">Mes économies</span><span style="font-size: 13px; font-weight: 600; line-height: 1.35">sur les courses de la semaine · {{promoShareTxt}} du panier en promo</span><span style="font-size: 12px; line-height: 1.35; opacity: .85">{{monthLabel}} (articles cochés) : {{monthSavedTxt}}</span></span>
+    <span style="flex: none; font-size: 26px; font-weight: 800; letter-spacing: -0.02em">{{savingTxt}}</span>
+  </button>
+
+  <template data-if value="{{feteOn}}">
+    <button type="button" onClick="{{goFetes}}" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 14px; border-radius: 20px; border: 0; background: var(--warm-soft); color: var(--warm-ink); font-family: inherit; text-align: left; cursor: pointer">
+      <span aria-hidden="true" style="font-size: 30px">🎄</span>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 800">Prépare ton menu de fête</span><span style="font-size: 12px; font-weight: 600">{{feteBannerTxt}}</span></span>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+    </button>
+  </template>
+
+  <template data-if value="{{trackOn}}">
+    <button type="button" onClick="{{goTrack}}" style="flex: none; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 16px; border-radius: 20px; border: 0; background: var(--surface); box-shadow: var(--shadow); color: inherit; font-family: inherit; text-align: left; cursor: pointer">
+      <span aria-hidden="true" style="font-size: 26px">📊</span>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0"><span style="font-size: 15px; font-weight: 800">{{trackHomeTitle}}</span><span style="font-size: 12px; color: var(--muted)">{{trackHomeSub}}</span><span aria-hidden="true" style="display: block; height: 6px; border-radius: 999px; background: var(--surface2); overflow: hidden"><span style="{{trackHomeBar}}"></span></span></span>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+    </button>
+  </template>
+  <button type="button" onClick="{{goBatch}}" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 16px; border-radius: 20px; border: 0; background: var(--surface); box-shadow: var(--shadow); color: inherit; font-family: inherit; text-align: left; cursor: pointer">
+    <span aria-hidden="true" style="font-size: 28px">🍱</span>
+    <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 800">{{batchTitle}}</span><span style="font-size: 13px; color: var(--muted)">{{batchSub}}</span></span>
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+  </button>
 
   <template data-if value="{{hasTop}}">
     <div style="display: flex; align-items: center; gap: 12px; background: var(--warm-soft); border-radius: 24px; padding: 16px 16px 16px 20px">
@@ -485,6 +465,10 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
 
 <template data-if value="{{isFridge}}">
 <div style="flex: 1; overflow-y: auto; padding: 18px 18px 28px; display: flex; flex-direction: column; gap: 16px">
+  <div role="group" aria-label="Courses" style="flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--surface2); padding: 4px; border-radius: 14px">
+    <button type="button" onClick="{{goList}}" aria-pressed="{{onList}}" style="{{segList}}">🛒 Ma liste</button>
+    <button type="button" onClick="{{goFridge}}" aria-pressed="{{onFridge}}" style="{{segFridge}}">🧊 Mon frigo<template data-if value="{{hasFridgeBadge}}"> · {{fridgeBadge}} à finir</template></button>
+  </div>
   <div style="display: flex; flex-direction: column; gap: 4px">
     <h1 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.02em">Mon frigo</h1>
     <span style="font-size: 13px; line-height: 1.45; color: var(--muted)">Note ce que tu as déjà chez toi. Promenu le cuisine en priorité dans tes dîners de la semaine (d’abord ce qui est à finir vite) et ne te le fait pas racheter.</span>
@@ -609,12 +593,19 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
 </template>
 
 <template data-if value="{{isFetes}}">
-<div style="flex: 1; overflow-y: auto; padding: 18px 18px 28px; display: flex; flex-direction: column; gap: 16px">
+<div id="pm-fete" style="flex: 1; overflow-y: auto; padding: 18px 18px 28px; display: flex; flex-direction: column; gap: 16px">
   <div style="display: flex; flex-direction: column; gap: 4px">
     <span style="font-size: 14px; font-weight: 800; color: var(--brand-text)">🎄 Spécial fêtes</span>
     <h1 style="margin: 0; font-size: 28px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em">Mon menu de fête</h1>
     <span style="font-size: 13px; color: var(--muted)">{{feteSub}}</span>
+    <span style="font-size: 13px; font-weight: 700; color: var(--brand-text)">{{feteSummary}}</span>
   </div>
+  <div role="group" aria-label="Étapes du menu de fête" style="flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+    <template data-for list="{{feteSteps}}" as="st">
+      <button type="button" onClick="{{st.pick}}" aria-pressed="{{st.on}}" aria-label="{{st.aria}}" style="{{st.style}}"><span style="font-size: 11px; font-weight: 800">{{st.n}}</span><span style="font-size: 12px; font-weight: 700">{{st.label}}</span></button>
+    </template>
+  </div>
+<template data-if value="{{feteS1}}">
   <section style="background: var(--surface); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px">
     <h2 style="margin: 0; font-size: 16px; font-weight: 800">Pour quand ?</h2>
     <div style="display: flex; flex-wrap: wrap; gap: 8px">
@@ -632,6 +623,8 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
       <span style="font-size: 13px; line-height: 1.45; color: var(--muted)">{{feteStyleTip}}</span>
     </template>
   </section>
+</template>
+<template data-if value="{{feteS2}}">
   <section style="background: var(--surface); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px">
     <h2 style="margin: 0; font-size: 16px; font-weight: 800">Les invités</h2>
     <div style="display: flex; align-items: center; gap: 10px">
@@ -640,7 +633,7 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
       <button type="button" aria-label="Un invité de plus" onClick="{{feteGuestsPlus}}" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid var(--line); background: var(--surface2); color: var(--ink); font-size: 20px; cursor: pointer">+</button>
     </div>
     <h3 style="margin: 6px 0 0; font-size: 14px; font-weight: 800">Préférences des invités</h3>
-    <template data-for list="{{fetePrefRows}}" as="pf">
+    <template data-for list="{{fetePrefShown}}" as="pf">
       <div style="display: flex; align-items: center; gap: 10px; min-height: 48px; border-top: 1px solid var(--line)">
         <span style="flex: 1; font-size: 14px; font-weight: 600">{{pf.label}}</span>
         <button type="button" aria-label="{{pf.aMinus}}" onClick="{{pf.minus}}" style="width: 40px; height: 40px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface2); color: var(--ink); font-size: 18px; cursor: pointer">−</button>
@@ -648,6 +641,7 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
         <button type="button" aria-label="{{pf.aPlus}}" onClick="{{pf.plus}}" style="{{pf.plusStyle}}">+</button>
       </div>
     </template>
+    <button type="button" onClick="{{fetePrefToggle}}" aria-expanded="{{fetePrefsOpen}}" style="align-self: flex-start; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px dashed var(--brand-text); background: none; color: var(--brand-text); font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">{{fetePrefCta}}</button>
     <template data-if value="{{feteLtpOn}}">
       <div style="display: flex; flex-direction: column; gap: 8px; background: var(--surface2); border-radius: 14px; padding: 12px">
         <span style="font-size: 13px; font-weight: 800">🍑 L’invité allergique à la pêche évite :</span>
@@ -664,6 +658,8 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
       <p style="margin: 0; font-size: 12px; line-height: 1.45; color: var(--warm-ink); background: var(--warm-soft); border-radius: 14px; padding: 10px 12px">Halal ou kasher : sans porc ni alcool. Pour kasher, ni crustacés ni coquillages, et pas de viande avec du lait. La viande doit être certifiée (boucherie halal ou kasher) : les promos viande des supermarchés ne sont donc pas proposées pour ces invités.</p>
     </template>
   </section>
+</template>
+<template data-if value="{{feteS3}}">
   <div style="background: var(--brand); color: var(--brand-ink); border-radius: 24px; padding: 16px 20px; display: flex; flex-direction: column; gap: 4px">
     <span style="font-size: 12px; font-weight: 700">Budget des produits en promo</span>
     <span style="font-size: 30px; font-weight: 800; letter-spacing: -0.02em">≈ {{feteTotalTxt}}</span>
@@ -721,6 +717,8 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
       </template>
     </section>
   </template>
+</template>
+<template data-if value="{{feteS4}}">
   <section style="background: var(--surface); border-radius: 22px; padding: 14px 16px 4px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px">
     <div style="display: flex; flex-direction: column; gap: 2px">
       <h2 style="margin: 0; font-size: 18px; font-weight: 800">Promos de fête</h2>
@@ -748,12 +746,21 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
     </div>
   </section>
   <p style="margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted)">Prix relevés dans les dépliants et sur les sites des magasins, jamais estimés. Les quantités sont des repères ; lis toujours l’étiquette en cas d’allergie.</p>
-  <button type="button" onClick="{{hideFete}}" style="min-height: 52px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Masquer l’onglet Fêtes (après les fêtes)</button>
+  <button type="button" onClick="{{hideFete}}" style="min-height: 52px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Masquer le menu de fête (après les fêtes)</button>
+</template>
+  <div style="display: flex; gap: 8px">
+    <template data-if value="{{fetePrevOn}}"><button type="button" onClick="{{fetePrev}}" style="flex: 1; min-height: 52px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer">← {{fetePrevTxt}}</button></template>
+    <template data-if value="{{feteNextOn}}"><button type="button" onClick="{{feteNext}}" style="flex: 2; min-height: 52px; border-radius: 16px; border: 0; background: var(--brand); color: var(--brand-ink); font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer">{{feteNextTxt}} →</button></template>
+  </div>
 </div>
 </template>
 
 <template data-if value="{{isList}}">
 <div style="flex: 1; overflow-y: auto; padding: 18px 18px 28px; display: flex; flex-direction: column; gap: 16px">
+  <div role="group" aria-label="Courses" style="flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--surface2); padding: 4px; border-radius: 14px">
+    <button type="button" onClick="{{goList}}" aria-pressed="{{onList}}" style="{{segList}}">🛒 Ma liste</button>
+    <button type="button" onClick="{{goFridge}}" aria-pressed="{{onFridge}}" style="{{segFridge}}">🧊 Mon frigo<template data-if value="{{hasFridgeBadge}}"> · {{fridgeBadge}} à finir</template></button>
+  </div>
   <h1 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.02em">Ma liste</h1>
   <div style="background: var(--brand); color: var(--brand-ink); border-radius: 24px; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px">
     <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px">
@@ -842,7 +849,7 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
     <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted)">Les allergies sont des données de santé, et un régime halal ou kasher peut révéler une religion : le RGPD les protège particulièrement. {{whereWelcome}}</p>
     <label style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer; font-size: 14px; line-height: 1.45">
       <input type="checkbox" checked="{{consentDraft}}" onChange="{{toggleConsentDraft}}" style="width: 24px; height: 24px; flex: none; accent-color: var(--brand); margin: 0">
-      <span>{{consentLabel}} <span style="color: var(--muted)">Facultatif : sans ton accord, rien n’est gardé quand tu fermes l’appli. Tu peux changer d’avis dans « Membres de la famille ».</span></span>
+      <span>{{consentLabel}} <span style="color: var(--muted)">Facultatif : sans ton accord, rien n’est gardé quand tu fermes l’appli. Tu peux changer d’avis dans « Réglages ».</span></span>
     </label>
     <button type="button" onClick="{{goPrivacy}}" style="align-self: flex-start; min-height: 44px; border: 0; background: none; padding: 0; color: var(--brand-text); font-family: inherit; font-size: 14px; font-weight: 700; text-decoration: underline; cursor: pointer">Lire la politique de confidentialité</button>
   </section>
@@ -940,7 +947,7 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
       </section>
     </template>
     <template data-if value="{{qLtpNote}}">
-      <p style="margin: 0; font-size: 13px; line-height: 1.45; font-weight: 600; color: var(--warm-ink); background: var(--warm-soft); border-radius: 14px; padding: 10px 12px">Allergie à la pêche (LTP, Pru p 3) : les fruits et légumes les plus souvent en cause sont déjà exclus. Tu pourras affiner dans « Membres de la famille ».</p>
+      <p style="margin: 0; font-size: 13px; line-height: 1.45; font-weight: 600; color: var(--warm-ink); background: var(--warm-soft); border-radius: 14px; padding: 10px 12px">Allergie à la pêche (LTP, Pru p 3) : les fruits et légumes les plus souvent en cause sont déjà exclus. Tu pourras affiner dans « Réglages ».</p>
     </template>
   </div>
   </template>
@@ -965,7 +972,7 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
   <div class="qin" style="display: flex; flex-direction: column; gap: 14px">
     <span style="font-size: 13px; font-weight: 700; color: var(--muted)">{{qNumTxt}}</span>
     <h1 style="margin: 0; font-size: 34px; line-height: 1.08; font-weight: 800">Des options en plus ?</h1>
-    <p style="margin: 0; font-size: 15px; line-height: 1.5; color: var(--muted)">Choisis ce qui te tente. Tu pourras changer d’avis dans « Membres de la famille ».</p>
+    <p style="margin: 0; font-size: 15px; line-height: 1.5; color: var(--muted)">Choisis ce qui te tente. Tu pourras changer d’avis dans « Réglages ».</p>
     <template data-for list="{{qOpts}}" as="qo">
       <button type="button" onClick="{{qo.toggle}}" aria-pressed="{{qo.on}}" style="{{qo.style}}">
         <img src="{{qo.img}}" alt="" style="width: 72px; height: 72px; flex: none; object-fit: contain">
@@ -1049,7 +1056,7 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
         <div style="display: flex; gap: 12px; align-items: baseline; font-size: 14px; line-height: 1.45"><span style="flex: none; width: 92px; font-weight: 800; color: var(--muted)">{{sm.k}}</span><span style="flex: 1">{{sm.v}}</span></div>
       </template>
     </section>
-    <p style="margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted)">Tout se modifie dans « Membres de la famille », l’onglet en bas à droite.</p>
+    <p style="margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted)">Tout se modifie dans « Réglages », l’onglet Réglages en bas à droite.</p>
   </div>
   </template>
   <div style="flex: 1"></div>
@@ -1094,7 +1101,7 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
   </section>
   <section style="background: var(--surface); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px">
     <h2 style="margin: 0; font-size: 16px; font-weight: 800">Combien de temps ?</h2>
-    <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted)">Jusqu’à ce que tu les effaces (« Effacer toutes mes données » dans Membres de la famille) ou que tu retires ton accord : {{whenPriv}}</p>
+    <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted)">Jusqu’à ce que tu les effaces (« Effacer toutes mes données » dans Réglages) ou que tu retires ton accord : {{whenPriv}}</p>
   </section>
   <section style="background: var(--surface); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px">
     <h2 style="margin: 0; font-size: 16px; font-weight: 800">Espace communautaire</h2>
@@ -1125,7 +1132,8 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
 <div style="flex: 1; overflow-y: auto; padding: 18px 18px 28px; display: flex; flex-direction: column; gap: 16px">
   <div style="display: flex; flex-direction: column; gap: 4px">
     <span class="wordmark" style="font-size: 30px">Promenu</span>
-    <h1 style="margin: 0; font-size: 28px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em">Membres de la famille</h1>
+    <h1 style="margin: 0; font-size: 28px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em">Réglages</h1>
+    <span style="font-size: 13px; color: var(--muted)">Magasins, semaine de repas, famille et données</span>
   </div>
   <template data-if value="{{setup}}">
     <p style="margin: 0; font-size: 14px; line-height: 1.5; font-weight: 600; color: var(--brand-text); background: var(--brand-soft); border-radius: 16px; padding: 12px 14px">Réponds à ces questions : coche tes magasins, choisis ton régime, puis touche chaque personne pour indiquer son prénom et ses allergies. Ajoute les autres personnes de la famille.</p>
@@ -1141,7 +1149,7 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
   </section>
   <section style="background: var(--surface); border-radius: 22px; padding: 4px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column">
     <label style="display: flex; align-items: center; gap: 12px; min-height: 64px; cursor: pointer">
-      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">🎄 Onglet Fêtes</span><span style="font-size: 12px; color: var(--muted)">Menu de fête, invités et promos de fête. À décocher après les fêtes.</span></span>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">🎄 Menu de fête</span><span style="font-size: 12px; color: var(--muted)">Raccourci sur l’accueil : menu, invités et promos de fête. À décocher après les fêtes.</span></span>
       <input type="checkbox" checked="{{feteOn}}" onChange="{{toggleFete}}" style="width: 24px; height: 24px; accent-color: var(--brand); margin: 0">
     </label>
   </section>
@@ -1702,10 +1710,8 @@ html,body,#app,#app *{touch-action:manipulation}#app input:not([type=checkbox]):
   <button type="button" onClick="{{goMenus}}" style="{{navMenus}}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>Accueil</button>
   <button type="button" onClick="{{goRecipes}}" style="{{navRecipes}}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2z"></path><path d="M22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"></path></svg>Recettes</button>
   <button type="button" onClick="{{goPromos}}" style="{{navPromos}}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></svg>Promos<template data-if value="{{favDot}}"><span aria-hidden="true" style="position: absolute; top: 6px; left: 50%; margin-left: 8px; width: 10px; height: 10px; border-radius: 5px; background: var(--accent)"></span></template></button>
-  <button type="button" onClick="{{goList}}" style="{{navList}}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 14H5z"></path><path d="M9 7a3 3 0 0 1 6 0"></path></svg>Liste<template data-if value="{{hasListBadge}}"><span style="position: absolute; top: 2px; left: 50%; margin-left: 6px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: var(--brand); color: var(--brand-ink); font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{listBadge}}</span></template></button>
-  <button type="button" onClick="{{goFridge}}" style="{{navFridge}}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"></rect><path d="M5 10h14"></path><path d="M9 5v2"></path><path d="M9 13v3"></path></svg>Frigo<template data-if value="{{hasFridgeBadge}}"><span style="position: absolute; top: 2px; left: 50%; margin-left: 6px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: var(--warm-ink); color: #fff; font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center" aria-label="{{fridgeBadgeAria}}">{{fridgeBadge}}</span></template></button>
-  <template data-if value="{{feteOn}}"><button type="button" onClick="{{goFetes}}" style="{{navFetes}}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 7 9h3l-4 6h4l-4 6h12l-4-6h4l-4-6h3z"></path><path d="M12 21v1"></path></svg>Fêtes</button></template>
-  <button type="button" onClick="{{goStartTab}}" style="{{navStart}}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>Famille</button>
+  <button type="button" onClick="{{goList}}" style="{{navCourses}}" aria-label="Courses : ma liste et mon frigo"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 14H5z"></path><path d="M9 7a3 3 0 0 1 6 0"></path></svg>Courses<template data-if value="{{hasListBadge}}"><span style="position: absolute; top: 2px; left: 50%; margin-left: 6px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: var(--brand); color: var(--brand-ink); font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{listBadge}}</span></template></button>
+  <button type="button" onClick="{{goStartTab}}" style="{{navStart}}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg>Réglages</button>
 </nav>
 </template>
 
@@ -3075,7 +3081,7 @@ class Component extends DCLogic {
       profiles: DEMO_PROFILES(),
       nextId: 3, recipeId: props.recipe || null, excluded: [], checked: {}, cat: "tous", custom: [], draft: NEW_DRAFT(), noSauce: {}, pot: {},
       theme: props.theme || "auto", sysDark: false, dayIdx: -1, rtab: "ing", showSafety: false, showSeas: false, promoStore: "all", editId: 1, ptab: "alg",
-      feteOn: feteDefault(), feteGuests: 4, fetePrefs: {}, feteLtpEx: {}, feteStyle: "classique", feteDate: "24/12", feteAlt: {}, feteCat: "all", feteChoice: {}, feteOpen: "",
+      feteOn: feteDefault(), feteStep: 1, fetePrefsOpen: false, feteGuests: 4, fetePrefs: {}, feteLtpEx: {}, feteStyle: "classique", feteDate: "24/12", feteAlt: {}, feteCat: "all", feteChoice: {}, feteOpen: "",
       fridge: [], fridgeQ: "", fridgeBy: "5", weekStart: 0, mealsN: 5, weekPins: {}, weekPinsFor: "", weekEdit: false, pickSlot: -1, saved: {}, track: false, trackMe: null, journal: {}, trackDay: 0, trackPend: null, trackSearch: false, foodQ: "", sportType: "marche", sportMin: "30", trackMeal: "", trackWipe: false, perso: [], persoDraft: "", favs: {}, buys: {}, favAlert: true, favSeen: "", scanFor: "", scanBusy: false, scanMsg: "", scanErr: false, scanCode: "", prodEdit: "", mineDel: "",
       showExpired: false, batchDay: 6, batchTime: "10:00", remindOn: true, remindWhen: "same", remindTime: "09:00", shopOn: true, shopDay: 5, shopTime: "10:00",
       consent: LS("promenu.consent") === "1", cloudWait: CLOUD && LS("promenu.consent") !== "1", cloudState: CLOUD ? "wait" : "none", consentDraft: false, setup: false, qStep: 0, qAskSave: false,
@@ -4344,7 +4350,7 @@ class Component extends DCLogic {
     const certAny = hhCert || prefN("halal") > 0 || prefN("kasher") > 0;
     const seasK = rv.seas.reduce((t, x) => t + parseInt(String(x.kcal).replace(/\D/g, ""), 10), 0);
     const ep = profiles.find((p) => p.id === S.editId) || profiles[0];
-    const nav = (id) => (({ recipe: S.back, batch: "menus", create: "recipes", profiles: "start", track: S.back === "start" ? "start" : "menus" })[S.screen] || S.screen) === id ? NAV_ON : NAV_OFF;
+    const nav = (id) => (({ recipe: S.back, batch: "menus", create: "recipes", profiles: "start", fetes: "menus", fridge: "list", track: S.back === "start" ? "start" : "menus" })[S.screen] || S.screen) === id ? NAV_ON : NAV_OFF;
     const remaining = items.length - doneN;
 
     return {
@@ -4359,8 +4365,8 @@ class Component extends DCLogic {
         ? "J’accepte que Promenu garde les infos de ma famille, allergies et régime compris, dans l’espace privé de mon compte Claude, pour les retrouver à chaque ouverture."
         : "J’accepte que Promenu garde les infos de ma famille, allergies et régime compris, sur cet appareil.",
       whereQuiz: CLOUD
-        ? "Les allergies sont des données de santé, et un régime halal ou kasher peut révéler une religion. Promenu les garde dans l’espace privé de ton compte Claude (personne d’autre ne peut les lire) et s’en sert seulement pour choisir les recettes. Tu peux tout effacer quand tu veux dans « Membres de la famille »."
-        : "Les allergies sont des données de santé, et un régime halal ou kasher peut révéler une religion. Promenu les garde uniquement sur ce téléphone, ne les envoie à personne et s’en sert seulement pour choisir les recettes. Tu peux tout effacer quand tu veux dans « Membres de la famille ».",
+        ? "Les allergies sont des données de santé, et un régime halal ou kasher peut révéler une religion. Promenu les garde dans l’espace privé de ton compte Claude (personne d’autre ne peut les lire) et s’en sert seulement pour choisir les recettes. Tu peux tout effacer quand tu veux dans « Réglages »."
+        : "Les allergies sont des données de santé, et un régime halal ou kasher peut révéler une religion. Promenu les garde uniquement sur ce téléphone, ne les envoie à personne et s’en sert seulement pour choisir les recettes. Tu peux tout effacer quand tu veux dans « Réglages ».",
       wherePriv: CLOUD
         ? "Seulement si tu as donné ton accord : dans l’espace privé de ton compte Claude, hébergé par Anthropic (l’entreprise qui fait Claude), pour que tu les retrouves à chaque ouverture, et aussi sur l’appareil quand il le permet. Les autres personnes qui utilisent Promenu ne peuvent pas les lire. Les promos viennent des dépliants publics des magasins : rien ne part de ton téléphone vers eux."
         : "Sur cet appareil uniquement, et seulement si tu as donné ton accord. Elles ne sont envoyées à aucun serveur. Les promos viennent des dépliants publics des magasins : rien ne part de ton téléphone vers eux.",
@@ -4399,7 +4405,7 @@ class Component extends DCLogic {
       isStart: S.screen === "start", isProfiles: S.screen === "profiles", isMenus: S.screen === "menus", isRecipe: S.screen === "recipe",
       isBatch: S.screen === "batch", isRecipes: S.screen === "recipes", isCreate: S.screen === "create",
       isPromos: S.screen === "promos", isList: S.screen === "list", isFetes: S.screen === "fetes", feteOn: !!S.feteOn,
-      navGrid: "flex: none; display: grid; grid-template-columns: repeat(" + (S.feteOn ? 7 : 6) + ", minmax(0, 1fr)); background: var(--surface); border-top: 1px solid var(--line); padding: 6px 6px 16px",
+      navGrid: "flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: var(--surface); border-top: 1px solid var(--line); padding: 6px 6px 16px",
       isFridge: S.screen === "fridge", goFridge: go("fridge"),
       fridgeQ: S.fridgeQ || "", onFridgeQ: (e) => this.setState({ fridgeQ: e.target.value }),
       fridgeAdd: (e) => { if (e && e.preventDefault) e.preventDefault(); if (!frQ) return; const m = fridgeMatches(frQ); fridgeAddItem(m[0] || "", frQ); },
@@ -4415,7 +4421,7 @@ class Component extends DCLogic {
       hasFridgeBadge: fridgeUrgentN > 0, fridgeBadge: String(fridgeUrgentN), fridgeBadgeAria: frPl(fridgeUrgentN, "aliment") + " à finir vite",
       goFetes: go("fetes"),
       toggleFete: () => { const on = !S.feteOn; try { window.localStorage.setItem("promenu.fetes", on ? "on" : "off"); } catch (e) {} this.setState({ feteOn: on }); },
-      hideFete: () => { try { window.localStorage.setItem("promenu.fetes", "off"); } catch (e) {} this.setState({ feteOn: false, screen: "start" }); },
+      hideFete: () => { try { window.localStorage.setItem("promenu.fetes", "off"); } catch (e) {} this.setState({ feteOn: false, screen: "menus" }); },
       feteSub: "Menu, invités et promos de fête · prix relevés le " + PROMO_COLLECTED,
       feteBannerTxt: covers + " couverts · " + FP.filter(fpOK).length + " promos de fête pour le " + feteDateLbl[2],
       feteStyles: FETE_STYLES.map(([id, l]) => ({ label: l, on: (S.feteStyle || "classique") === id, style: (S.feteStyle || "classique") === id ? CHIP_ON : CHIP_OFF, pick: () => this.setState({ feteStyle: id, feteAlt: {} }) })),
@@ -4432,7 +4438,21 @@ class Component extends DCLogic {
       feteLtpOn: prefN("ltp") > 0,
       feteLtpChips: LTP_CATS.map(([c, label]) => { const on = (S.feteLtpEx || {})[c] !== false;
         return { label: (on ? "✓ " : "") + label, on, style: on ? CHIP_ON : CHIP_OFF, toggle: () => this.setState({ feteLtpEx: Object.assign({}, S.feteLtpEx || {}, { [c]: !on }) }) }; }),
-      fetePrefRows: FETE_PREFS.map(([id, label]) => {
+      ...(() => {
+        const stp = Math.min(4, Math.max(1, S.feteStep || 1)); const L = ["Date", "Invités", "Menu", "Courses"];
+        const toStep = (n) => () => { this.setState({ feteStep: n }); setTimeout(() => { const el = document.getElementById("pm-fete"); if (el) el.scrollTop = 0; }, 0); };
+        return {
+          feteS1: stp === 1, feteS2: stp === 2, feteS3: stp === 3, feteS4: stp === 4,
+          feteSteps: L.map((l, k) => ({ n: String(k + 1), label: l, on: stp === k + 1, aria: "Étape " + (k + 1) + " sur 4 : " + l, pick: toStep(k + 1),
+            style: "min-height: 52px; border-radius: 14px; font-family: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0 2px; " + (stp === k + 1 ? "border: 0; background: var(--brand); color: var(--brand-ink)" : k + 1 < stp ? "border: 1px solid var(--brand-text); background: var(--brand-soft); color: var(--brand-text)" : "border: 1px solid var(--line); background: var(--surface); color: var(--muted)") })),
+          fetePrevOn: stp > 1, feteNextOn: stp < 4, fetePrevTxt: L[stp - 2] || "", feteNextTxt: stp < 4 ? "Suivant : " + L[stp] : "", fetePrev: toStep(stp - 1), feteNext: toStep(stp + 1),
+          feteSummary: feteDateLbl[1] + " · " + covers + " couvert" + (covers > 1 ? "s" : "") + " · budget promo ≈ " + eur(feteTotal)
+        };
+      })(),
+      fetePrefsOpen: !!S.fetePrefsOpen,
+      fetePrefCta: S.fetePrefsOpen ? "Masquer la liste" : (prefSum ? "+ Ajouter une autre préférence" : "+ Ajouter une préférence (végétarien, allergie…)"),
+      fetePrefToggle: () => this.setState({ fetePrefsOpen: !S.fetePrefsOpen }),
+      fetePrefShown: FETE_PREFS.filter(([id]) => S.fetePrefsOpen || prefN(id) > 0).map(([id, label]) => {
         const full = prefSum >= S.feteGuests;
         return {
           label, n: prefN(id), aMinus: "Un invité de moins : " + label.replace(/^[^A-Za-zÀ-ÿ]+/, ""), aPlus: "Un invité de plus : " + label.replace(/^[^A-Za-zÀ-ÿ]+/, ""),
@@ -4446,7 +4466,7 @@ class Component extends DCLogic {
       feteCertNote: certAny,
       feteTotalTxt: eur(feteTotal), feteTotalSub: "pour " + covers + " couverts · " + feteLines + " produits · le reste des ingrédients n’est pas compté",
       feteCourses, fpCards,
-      fpCountTxt: fpShown.length + " promos de fête dans tes magasins" + (fpHidden ? " · " + fpHidden + " autres dans des magasins non cochés (« Membres de la famille »)" : ""),
+      fpCountTxt: fpShown.length + " promos de fête dans tes magasins" + (fpHidden ? " · " + fpHidden + " autres dans des magasins non cochés (« Réglages »)" : ""),
       feteCats: [["all", "Tous"]].concat(FETE_COURSES).map(([id, label]) => ({ label, on: S.feteCat === id, style: S.feteCat === id ? CHIP_ON : CHIP_OFF, pick: () => this.setState({ feteCat: id }) })),
       stores: STORES.map((s) => {
         const on = !!S.stores[s.id];
@@ -4480,7 +4500,7 @@ class Component extends DCLogic {
       goBatch: go("batch", { batch: true }),
       batchTitle: S.batch ? "Batch cooking du " + WEEKDAYS[S.batchDay].toLowerCase() : "Essayer le batch cooking",
       batchSteps, boxes, boxCount: picked.length * eaterCount,
-      goList: go("list"), goMenus: go("menus"), goBack: back(S.back), backStart: back("start"), profileBack: back(S.profBack === "track" ? "track" : "start"), profileBackTxt: S.profBack === "track" ? "Mon espace" : "Membres de la famille", backMenus: back("menus"), backRecipes: back("recipes"), goRecipes: go("recipes"), goCreate: go("create"),
+      goList: go("list"), goMenus: go("menus"), goBack: back(S.back), backStart: back("start"), profileBack: back(S.profBack === "track" ? "track" : "start"), profileBackTxt: S.profBack === "track" ? "Mon espace" : "Réglages", backMenus: back("menus"), backRecipes: back("recipes"), goRecipes: go("recipes"), goCreate: go("create"),
       rv, promos, groups,
       hasLabelCheck: hasAllergies && labelCheck.length > 0, labelCheck: labelCheck.join(", "),
       doneTxt: doneN + " / " + items.length + " cochés",
@@ -4557,7 +4577,7 @@ class Component extends DCLogic {
       favAlertTxt: (() => { const g = {}; const order = []; favPromos.forEach((p) => { const n = ING[p.key] ? ING[p.key].n.replace(/ \(.*\)$/, "") : p.name; if (!g[n]) { g[n] = []; order.push(n); } g[n].push(STORES.find((x) => x.id === p.store).name + " " + pctOf(p)); }); return order.slice(0, 4).map((n) => n + " : " + g[n].join(", ")).join(" · ") + (order.length > 4 ? " · …" : ""); })(),
       favAlertSee: () => this.setState({ favSeen: favSig, screen: "promos", promoStore: "fav" }),
       favAlertOk: () => this.setState({ favSeen: favSig }),
-      promoCountTxt: (S.promoStore === "fav" ? promoCards.length + (promoCards.length > 1 ? " promos" : " promo") + " sur tes favoris" : promoCards.length + (S.showExpired ? " promos, expirées comprises" : " promos") + (laterN && !S.showExpired ? " (dont " + laterN + " à venir)" : "")) + " · relevées le " + PROMO_COLLECTED + " · rayons frais" + (STORES.length > sel.length ? " · ajoute d’autres magasins dans « Membres de la famille »" : ""),
+      promoCountTxt: (S.promoStore === "fav" ? promoCards.length + (promoCards.length > 1 ? " promos" : " promo") + " sur tes favoris" : promoCards.length + (S.showExpired ? " promos, expirées comprises" : " promos") + (laterN && !S.showExpired ? " (dont " + laterN + " à venir)" : "")) + " · relevées le " + PROMO_COLLECTED + " · rayons frais" + (STORES.length > sel.length ? " · ajoute d’autres magasins dans « Réglages »" : ""),
       promoHeroLabel: S.showExpired ? "Démo · promos expirées incluses" : liveN ? "Promos en cours · relevées le " + PROMO_COLLECTED : "Aucune promo en cours",
       hasExpiredNotice: expiredN > 0, showExpired: !!S.showExpired,
       expiredTxt: S.showExpired ? expiredN + " promos expirées sont affichées pour la démo." : expiredN + " promos ont expiré et sont masquées." + (liveN ? " " + liveN + " encore valables." : " Les nouvelles arrivent avec le prochain relevé."),
@@ -4597,7 +4617,7 @@ class Component extends DCLogic {
         S.remindOn ? { icon: "🍱", title: "C’est bientôt l’heure de cuisiner !", when: (S.remindWhen === "veille" ? WEEKDAYS[(S.batchDay + 6) % 7] : WEEKDAYS[S.batchDay]) + " " + hFmt(S.remindTime),
           body: "Batch cooking " + (S.remindWhen === "veille" ? "demain" : "aujourd’hui") + " à " + hFmt(S.batchTime) + " : environ 2 h pour " + picked.length + " dîners. Sors la viande du congélateur si besoin." } : null
       ].filter(Boolean),
-      navMenus: nav("menus"), navRecipes: nav("recipes"), navPromos: nav("promos"), navList: nav("list"), navStart: nav("start"), navFetes: nav("fetes"), navFridge: nav("fridge")
+      navMenus: nav("menus"), navRecipes: nav("recipes"), navPromos: nav("promos"), navList: nav("list"), navStart: nav("start"), navFetes: nav("fetes"), navFridge: nav("fridge"), navCourses: nav("list"), onList: S.screen === "list", onFridge: S.screen === "fridge", segList: (S.screen === "list" ? SEG_ON : SEG_OFF) + "; white-space: nowrap", segFridge: (S.screen === "fridge" ? SEG_ON : SEG_OFF) + "; white-space: nowrap", saveAria: "Mes économies : ouvrir ma liste de courses"
     };
   }
 }
