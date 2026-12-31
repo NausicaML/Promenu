@@ -1905,11 +1905,11 @@ const STORES = [
   { id: "carrefour", name: "Carrefour" }, { id: "intermarche", name: "Intermarché" }, { id: "spar", name: "SPAR" },
   { id: "okay", name: "OKay" }, { id: "alvo", name: "Alvo" }
 ];
-// VRAIES promos (rayons frais), relevées le 27 décembre 2026 :
-// - Aldi (28/12 → 02/01, 31/12 → 02/01, 24 → 31/12) : prix affichés sur aldi.be. Lidl (28/12 → 02/01) : site vide ce dimanche, lu dans le dépliant sur promopromo.be.
-// - Nouveaux dépliants sur promopromo.be : Carrefour Market et hypers (28/12 → 05/01), Aldi semaine suivante (04 → 09/01, à venir).
-// - Toujours valables : Delhaize (26/12 → 01/01), Intermarché (26 → 31/12), Colruyt (16 → 31/12), Carrefour (→ 27/12 et → 03/01), OKay (16 → 31/12).
-// SPAR (17/12 → 03/01) et Alvo (16/12 → 03/01) : pas de promo de la semaine sur les produits de l’appli.
+// VRAIES promos (rayons frais), relevées le 31 décembre 2026 :
+// - Lidl (28/12 → 02/01) : prix affichés sur lidl.be. Aldi (28/12 → 02/01, 31/12 → 02/01) : prix affichés sur aldi.be.
+// - Nouveau dépliant sur promopromo.be : Delhaize (02/01 → 06/01, à venir). Aldi semaine suivante (04 → 09/01, à venir) relevé le 27/12.
+// - Toujours valables : Delhaize (26/12 → 01/01), Carrefour Market et hypers (28/12 → 05/01, et → 03/01), Colruyt, Intermarché et OKay (jusqu’au 31/12).
+// SPAR (17/12 → 03/01) et Alvo (16/12 → 03/01) : pas de promo de la semaine sur les produits de l’appli. Pas encore de nouveau dépliant Colruyt, Intermarché ou OKay.
 // Règle : uniquement les prix imprimés dans le dépliant ou affichés sur le site, jamais estimés.
 // old = prix de référence affiché (null si l'enseigne n'en donne pas). now = prix promo (prix du lot ou prix moyen imprimé pour les offres en lot).
 const PROMOS = [
@@ -1921,6 +1921,8 @@ const PROMOS = [
   { id: "L20", key: "saumon", store: "lidl", name: "Filet de saumon 450 g", old: 11.99, now: 5.99, mech: "−50 %", cond: "avec Lidl Plus", until: "28/12 → 02/01" },
   { id: "L21", key: "dinde", store: "lidl", name: "Mini steaks de dinde XXL 800 g", old: 11.98, now: 7.99, mech: "−33 %", cond: "", until: "28/12 → 02/01" },
   { id: "L22", key: "poulet", store: "lidl", name: "Filet de poitrine de poulet à la minute XXL 1 kg", old: 12.98, now: 8.99, mech: "−30 %", cond: "", until: "28/12 → 02/01" },
+  { id: "L23", key: "raclette", store: "lidl", name: "Fromage à raclette Milbona 400 g", old: null, now: 4.29, mech: "", cond: "prix de référence non affiché", until: "28/12 → 02/01" },
+  { id: "L24", key: "raclette", store: "lidl", name: "Fromage à raclette Milbona 600 g", old: null, now: 7.99, mech: "", cond: "prix de référence non affiché", until: "28/12 → 02/01" },
   { id: "A20", key: "creme", store: "aldi", name: "Crème culinaire 2 × 250 ml", old: 3.99, now: 2.99, mech: "2e à −50 %", cond: "prix pour les 2", until: "24/12 → 31/12" },
   { id: "A21", key: "pommes", store: "aldi", name: "Pommes Royal Gala XXL 1,5 kg", old: 3.58, now: 1.79, mech: "−50 %", cond: "", until: "28/12 → 02/01" },
   { id: "A22", key: "chicons", store: "aldi", name: "Minichicons 2 × 300 g", old: 8.38, now: 4.19, mech: "1+1 gratuit", cond: "prix pour les 2", until: "28/12 → 02/01" },
@@ -1947,6 +1949,8 @@ const PROMOS = [
   { id: "D11", key: "pizza", store: "delhaize", name: "Pâte à pizza Herta 2 × 265 g", old: null, now: 1.99, mech: "1+1 gratuit", cond: "prix du promopack de 2", until: "26/12 → 01/01" },
   { id: "D12", key: "creme", store: "delhaize", name: "Crème culinaire 20 % Campina 2 × 250 ml", old: 7.98, now: 5.99, mech: "2e à −50 %", cond: "prix pour les 2, au choix (sauf 4 %)", until: "26/12 → 01/01" },
   { id: "D13", key: "raclette", store: "delhaize", name: "Fromage à raclette Le Rustique fumé sans croûte 2 × 300 g", old: 14.30, now: 7.15, mech: "1+1 gratuit", cond: "prix pour les 2, au choix", until: "26/12 → 01/01" },
+  { id: "D14", key: "poulet", store: "delhaize", name: "Filets de poitrine ou pilons de poulet Delhaize, 2 raviers (prix au kg)", old: 9.69, now: 4.85, mech: "1+1 gratuit", cond: "prix moyen au kg pour 2, au choix", until: "02/01 → 06/01" },
+  { id: "D15", key: "epinards", store: "delhaize", name: "Épinards en branches bio surgelés Delhaize 2 × 450 g", old: 2.54, now: 1.91, mech: "2e à −50 %", cond: "prix pour les 2, au choix dans les légumes bio surgelés", until: "02/01 → 06/01" },
   { id: "C8", key: "brocoli", store: "colruyt", name: "Broccolinis 200 g", old: 2.99, now: 2.09, mech: "PROMO", cond: "", until: "16/12 → 31/12" },
   { id: "C9", key: "haricots", store: "colruyt", name: "Haricots verts fins Boni 2 × 400 g", old: null, now: 5.00, mech: "2 pour 5,00 €", cond: "prix pour les 2 (2,99 € pièce), carte Xtra", until: "16/12 → 31/12" },
   { id: "C10", key: "pdt", store: "colruyt", name: "Grenailles Boni 2 kg", old: 4.98, now: 3.99, mech: "−19 %", cond: "", until: "23/12 → 31/12" },
@@ -1957,8 +1961,6 @@ const PROMOS = [
   { id: "C15", key: "champignons", store: "colruyt", name: "Shimeji blanc FME 150 g", old: 1.99, now: 1.65, mech: "PROMO", cond: "", until: "16/12 → 31/12" },
   { id: "C16", key: "chevre", store: "colruyt", name: "Fromage frais de chèvre Boni 2 × 150 g", old: 3.50, now: 2.98, mech: "−15 % dès 2", cond: "prix pour les 2, carte Xtra", until: "16/12 → 31/12" },
   { id: "C17", key: "feuilletee", store: "colruyt", name: "Pâte feuilletée Herta 2 × 230 g (ou pâte à pizza)", old: 3.98, now: 1.99, mech: "1+1 gratuit", cond: "prix pour les 2, au choix, carte Xtra", until: "16/12 → 31/12" },
-  { id: "K3", key: "hache", store: "carrefour", name: "Haché porc et veau Carrefour (prix au kg)", old: null, now: 7.00, mech: "−30 %", cond: "prix de référence non affiché", until: "21/12 → 27/12" },
-  { id: "K4", key: "haricots", store: "carrefour", name: "Haricots fins Carrefour 2 × 400 g", old: null, now: 5.00, mech: "2 pour 5,00 €", cond: "prix pour les 2", until: "21/12 → 27/12" },
   { id: "K5", key: "chevre", store: "carrefour", name: "Fromage de chèvre doux en pyramide Carrefour 2 × 150 g", old: 3.50, now: 2.63, mech: "2e à −50 %", cond: "prix pour les 2, au choix", until: "21/12 → 03/01" },
   { id: "K6", key: "raclette", store: "carrefour", name: "Fromage à raclette Classic Rougette 200 g", old: 4.95, now: 4.19, mech: "−15 %", cond: "", until: "21/12 → 03/01" },
   { id: "K7", key: "saumon", store: "carrefour", name: "Cœur de saumon Filière Qualité Carrefour (prix aux 100 g)", old: 3.95, now: 2.95, mech: "−25 %", cond: "", until: "28/12 → 05/01" },
@@ -1971,8 +1973,8 @@ const PROMOS = [
   { id: "O5", key: "brocoli", store: "okay", name: "Broccolini 200 g", old: null, now: 2.09, mech: "PROMO", cond: "pas de prix de référence affiché", until: "16/12 → 31/12" },
   { id: "O6", key: "chicons", store: "okay", name: "Chicons gourmet Boni, 5 pièces 175 g", old: null, now: 2.09, mech: "PROMO", cond: "pas de prix de référence affiché", until: "16/12 → 31/12" }
 ];
-// ---------- Fêtes : promos de fête relevées le 27/12 ----------
-// Sources : aldi.be (prix affichés) ; dépliants Lidl (28/12 → 02/01), Carrefour Market et hypers (28/12 → 05/01) sur promopromo.be ; Delhaize, Intermarché, Colruyt, SPAR et OKay relevés avant.
+// ---------- Fêtes : promos de fête relevées le 31/12 ----------
+// Sources : lidl.be et aldi.be (prix affichés) ; dépliants Delhaize (02/01 → 06/01), Carrefour Market et hypers (28/12 → 05/01) sur promopromo.be ; Colruyt, Intermarché, SPAR et OKay relevés avant.
 // Uniquement des prix imprimés ou affichés, jamais estimés. old = prix barré imprimé (null s'il n'y en a pas).
 // f = famille, per = base du prix ("kg", "100g" ou "pack"), w = contenu d'un paquet dans l'unité de la famille (null si non imprimé).
 // t = tags du produit en plus de ceux de la famille (porc, alcool, fruitscoque, lait, gluten…).
@@ -2015,6 +2017,11 @@ const FP = [
   FPR("FL45", "lidl", "aperochaud", "Mini-pizzas Chef Select 2 × 210 g", 8.99, 11.98, "pack", 420, "2e à −50 %", "prix pour les 2", "28/12 → 02/01"),
   FPR("FL46", "lidl", "fruits", "Mangues, 3 pièces", 3.58, 5.37, "pack", null, "2+1 gratuit", "prix pour les 3, avec Lidl Plus", "28/12 → 02/01"),
   FPR("FL47", "lidl", "gateau", "Galette des rois 420 g", 2.49, 4.99, "pack", 420, "−50 %", "avec Lidl Plus, dès le samedi 02/01", "02/01 → 02/01"),
+  FPR("FL48", "lidl", "glace", "Bûche glacée Deluxe 1,5 l", 1.99, 2.49, "pack", null, "−20 %", "", "28/12 → 02/01"),
+  FPR("FL49", "lidl", "aperochaud", "Bouchées apéritives surgelées Chef Select, 100 pièces 910 g", 5.99, null, "pack", 910, "", "prix de référence non affiché", "28/12 → 02/01"),
+  FPR("FL50", "lidl", "aperochaud", "Bouchées apéritives Deluxe, 12 pièces 200 g (jambon-fromage, vol-au-vent, champignons, bolognaise)", 4.19, null, "pack", 200, "", "prix de référence non affiché", "28/12 → 02/01", ["porc"]),
+  FPR("FL51", "lidl", "coquillages", "Noix de Saint-Jacques Deluxe 200 g", 9.99, null, "pack", 200, "", "prix de référence non affiché", "28/12 → 02/01"),
+  FPR("FL52", "lidl", "coquillages", "Coquilles Saint-Jacques Deluxe 250 g", 8.99, null, "pack", 250, "", "prix de référence non affiché", "28/12 → 02/01"),
   FPR("FA30", "aldi", "aperochaud", "Feuilletés apéritifs méditerranéens 165 g", 4.39, null, "pack", 165, "PROMO", "végétariens", "24/12 → 31/12"),
   FPR("FA31", "aldi", "aperofromage", "Burrata à la truffe 125 g", 3.99, null, "pack", 125, "PROMO", "", "24/12 → 31/12"),
   FPR("FA33", "aldi", "glace", "Mochi glacé, 6 × 35 g", 2.99, null, "pack", 210, "PROMO", "", "24/12 → 31/12"),
@@ -2028,7 +2035,6 @@ const FP = [
   FPR("FA41", "aldi", "fruits", "Fruits de la passion (prix au kg)", 7.29, 14.75, "kg", null, "−50 %", "", "28/12 → 02/01"),
   FPR("FA42", "aldi", "fruits", "Myrtilles 500 g", 3.99, 7.98, "pack", 500, "−50 %", "", "28/12 → 02/01"),
   FPR("FA43", "aldi", "fruits", "Oranges 2 kg", 1.99, 3.19, "pack", 2000, "−37 %", "", "28/12 → 02/01"),
-  FPR("FD1", "delhaize", "crevettes", "Scampis décortiqués Large surgelés 2 × 450 g", 14.59, 29.18, "pack", 900, "1+1 gratuit", "prix pour les 2", "17/12 → 28/12"),
   FPR("FD8", "delhaize", "saumonfume", "Saumon fumé d’Écosse Delhaize 2 × 130 g", 7.59, 15.18, "pack", 260, "1+1 gratuit", "prix pour les 2", "26/12 → 01/01"),
   FPR("FD9", "delhaize", "coquillages", "Pétoncles (mini noix de Saint-Jacques) nature ou marinées (prix aux 100 g)", 3.70, null, "100g", null, "Super deal", "prix de référence non imprimé", "26/12 → 01/01"),
   FPR("FD10", "delhaize", "crevettes", "Scampis en papillon à l’ail ou marinés (prix au kg)", 23.09, 32.99, "kg", null, "−30 %", "", "26/12 → 01/01"),
@@ -2039,6 +2045,8 @@ const FP = [
   FPR("FD15", "delhaize", "gateau", "Verrines Taste of Inspirations 2 × 180 g", 8.24, 10.98, "pack", 360, "2e à −50 %", "prix pour les 2 ; chocolat, pistache, cheesecake, spéculoos ou tropical", "26/12 → 01/01"),
   FPR("FD16", "delhaize", "glace", "Glace ou sorbet Delhaize 2 × 900 ml", 4.79, 6.38, "pack", null, "2e à −50 %", "prix pour les 2, au choix", "26/12 → 01/01"),
   FPR("FD17", "delhaize", "fruits", "Mangues prêtes à manger, 2 pièces", 1.99, 3.98, "pack", null, "1+1 gratuit", "prix pour les 2", "26/12 → 01/01"),
+  FPR("FD18", "delhaize", "saumonfume", "Saumon fumé à chaud Delhaize, de Norvège à l’aneth 125 g", 3.49, 4.99, "pack", 125, "−30 %", "au choix : aussi au poivre bio 125 g ou nature 150 g", "02/01 → 06/01"),
+  FPR("FD19", "delhaize", "poisson", "Truite des Ardennes Taste of Inspirations (prix au kg)", 12.79, 15.99, "kg", null, "−20 %", "au choix : aussi filet de truite saumonée des Ardennes", "02/01 → 06/01"),
   FPR("FCo1", "colruyt", "potiron", "Potiron Crown Prince (prix au kg)", 1.09, 1.29, "kg", null, "", "", "16/12 → 31/12"),
   FPR("FCo2", "colruyt", "dinde", "Filet de dinde farci ± 1,2 kg (prix au kg)", 15.99, 17.99, "kg", null, "", "farce au porc, porto et raisins", "16/12 → 31/12", ["porc", "alcool"], 1200),
   FPR("FCo3", "colruyt", "saumonfume", "Saumon atlantique fumé Boni 140 g", 3.75, 6.75, "pack", 140, "", "", "16/12 → 31/12"),
@@ -2048,36 +2056,10 @@ const FP = [
   FPR("FCo7", "colruyt", "crevettes", "Couronne de crevettes Labeyrie 2 × 130 g", 11.18, 14.90, "pack", 260, "2e à −50 %", "prix pour les 2, avec sauce cocktail, carte Xtra", "16/12 → 31/12"),
   FPR("FCo8", "colruyt", "aperochaud", "Feuilletés apéritifs Boni, 24 pièces 410 g", 10.69, 11.89, "pack", 410, "", "6 variétés (saucisse, bolognaise, scampis…)", "16/12 → 31/12", ["porc", "crustaces"]),
   FPR("FCo9", "colruyt", "coquillages", "Huîtres creuses de Zélande n° 3, 12 pièces (prix au kg)", 7.49, 8.99, "kg", null, "", "", "16/12 → 31/12"),
-  FPR("FC1", "carrefour", "bellevue", "Saumon en Bellevue 800 g", 19.19, 23.99, "pack", 800, "", "hypermarchés", "16/12 → 27/12"),
-  FPR("FC2", "carrefour", "poisson", "Steak de thon (prix aux 100 g)", 3.29, 5.49, "100g", null, "", "hypermarchés", "16/12 → 27/12"),
-  FPR("FC9", "carrefour", "gibier", "Médaillons de chevreuil Carrefour 500 g", 21.95, null, "pack", 500, "−20 %", "prix de référence non affiché", "21/12 → 27/12"),
-  FPR("FC10", "carrefour", "gibier", "Filet de faon Carrefour ± 500 g", 33.95, null, "pack", 500, "−20 %", "prix de référence non affiché", "21/12 → 27/12"),
-  FPR("FC11", "carrefour", "boeuf", "Rosbif Blanc-bleu belge Filière Qualité (prix au kg)", 19.99, null, "kg", null, "−20 %", "prix de référence non affiché", "21/12 → 27/12"),
-  FPR("FC12", "carrefour", "dinde", "Rôti de dinde farci aux marrons Le Gaulois (prix au kg)", 15.49, null, "kg", null, "−20 %", "prix de référence non affiché", "21/12 → 27/12"),
-  FPR("FC13", "carrefour", "dinde", "Chapon Carrefour Extra ± 3,1 kg (prix au kg)", 8.99, null, "kg", null, "−45 %", "prix de référence non affiché", "21/12 → 27/12", null, 3100),
-  FPR("FC14", "carrefour", "dinde", "Dinde entière de 3 à 5 kg (prix au kg)", 7.99, null, "kg", null, "−40 %", "prix de référence non affiché", "21/12 → 27/12"),
   FPR("FC15", "carrefour", "aperochaud", "Bouchées apéro Carrefour Extra (fromage-bolognaise 300 g ou crevettes grises 130 g)", 14.25, 19.00, "pack", null, "2e à −50 %", "prix pour les 2, au choix", "21/12 → 03/01", ["crustaces"]),
   FPR("FC16", "carrefour", "foiegras", "Bloc de foie gras de canard Labeyrie 2 × 100 g", 10.99, 21.98, "pack", 200, "1+1 gratuit", "prix pour les 2 ; à l’armagnac, à la fleur de sel ou au muscat", "21/12 → 03/01"),
   FPR("FC17", "carrefour", "foiegras", "Bloc de foie gras d’oie avec 30 % de morceaux Carrefour Extra 2 × 190 g", 17.99, 23.98, "pack", 380, "2e à −50 %", "prix pour les 2 (aussi en canard 240 g)", "21/12 → 03/01"),
-  FPR("FC18", "carrefour", "coquillages", "Coquilles Saint-Jacques à l’ostendaise Carrefour 220 g (ou poisson, saumon royal)", 10.55, 21.10, "pack", null, "1+1 gratuit", "prix pour les 2, au choix", "21/12 → 27/12"),
-  FPR("FC19", "carrefour", "crevettes", "Couronne de crevettes Labeyrie 2 × 130 g", 9.69, 14.90, "pack", 260, "2e à −70 %", "prix pour les 2, au choix", "21/12 → 27/12"),
-  FPR("FC20", "carrefour", "saumonfume", "Saumon ou truite fumés Labeyrie 2 × 75 g", 7.19, 14.38, "pack", 150, "1+1 gratuit", "prix pour les 2, au choix", "21/12 → 27/12"),
-  FPR("FC21", "carrefour", "saumonfume", "Saumon gravlax Filière Qualité Carrefour 140 g", 4.80, 7.39, "pack", 140, "", "", "21/12 → 27/12"),
-  FPR("FC22", "carrefour", "crevettes", "Crevettes roses cuites Carrefour (prix au kg)", 12.50, 15.85, "kg", null, "", "", "21/12 → 27/12"),
-  FPR("FC23", "carrefour", "crevettes", "Grandes langoustines 16/20, 400 g", 14.00, 17.50, "pack", 400, "", "", "21/12 → 27/12"),
-  FPR("FC24", "carrefour", "coquillages", "Noix de Saint-Jacques sans corail 250 g (décongelées)", 11.80, 14.75, "pack", 250, "", "", "21/12 → 27/12"),
-  FPR("FC25", "carrefour", "coquillages", "Huîtres creuses ostendaises n° 3, 6 pièces", 7.99, 9.99, "pack", null, "", "", "21/12 → 27/12"),
-  FPR("FC26", "carrefour", "coquillages", "Huîtres creuses Grevelingen n° 3, 12 pièces", 13.45, 16.85, "pack", null, "", "", "21/12 → 27/12"),
-  FPR("FC27", "carrefour", "coquillages", "Huîtres creuses de Bouzigues n° 3, 12 pièces", 9.47, null, "pack", null, "6+6 gratuites", "prix des 12 huîtres", "21/12 → 27/12"),
-  FPR("FC28", "carrefour", "saumonfume", "Carpaccio de saumon nature Carrefour 120 g", 6.80, 8.50, "pack", 120, "", "", "21/12 → 27/12"),
-  FPR("FC29", "carrefour", "crevettes", "Crevettes grises cuites et décortiquées Carrefour 2 × 200 g", 15.49, 30.98, "pack", 400, "1+1 gratuit", "prix pour les 2", "21/12 → 27/12"),
-  FPR("FC30", "carrefour", "crevettes", "Chair d’écrevisses cuites Carrefour 150 g", 4.49, 5.99, "pack", 150, "", "", "21/12 → 27/12"),
-  FPR("FC31", "carrefour", "bisque", "Bisque de homard et crevettes grises Carrefour 800 ml", 6.55, 8.20, "pack", 800, "", "aussi bisque de crevettes grises ou soupe de poisson", "21/12 → 27/12"),
-  FPR("FC32", "carrefour", "poisson", "Filet de loup de mer Carrefour (prix au kg)", 23.90, 29.90, "kg", null, "", "", "21/12 → 27/12"),
-  FPR("FC33", "carrefour", "poisson", "Family pack limandes et crevettes grises 840 g", 15.99, 19.99, "pack", 840, "", "", "21/12 → 27/12", ["crustaces"]),
-  FPR("FC34", "carrefour", "saumon", "Saumon aux Saint-Jacques Océan Délices 380 g", 11.10, 13.90, "pack", 380, "", "", "21/12 → 27/12", ["mollusques"]),
   FPR("FC35", "carrefour", "fondue", "Mini-fondue Le Rustique 2 × 150 g", 7.19, 9.58, "pack", 300, "2e à −50 %", "prix pour les 2, toute la gamme raclette et fondue Le Rustique ; lis l’étiquette (vin possible)", "21/12 → 03/01", ["alcool"]),
-  FPR("FC36", "carrefour", "gateau", "Macarons Merveilles des Fêtes, 18 pièces", 8.24, 10.99, "pack", null, "", "", "21/12 → 27/12", ["fruitscoque"]),
   FPR("FC37", "carrefour", "coquillages", "Huîtres creuses Grevelingen Filière Qualité Carrefour n° 3, 12 pièces", 8.42, null, "pack", null, "6+6 gratuites", "prix des 12 huîtres", "28/12 → 05/01"),
   FPR("FC38", "carrefour", "coquillages", "Huîtres creuses de Bretagne Filière Qualité Carrefour n° 3, 12 pièces", 9.48, null, "pack", null, "6+6 gratuites", "prix des 12 huîtres", "28/12 → 05/01"),
   FPR("FC39", "carrefour", "saumon", "Cœur de saumon Filière Qualité Carrefour (prix aux 100 g)", 2.95, 3.95, "100g", null, "−25 %", "", "28/12 → 05/01"),
@@ -2626,7 +2608,7 @@ const PM = {}; PROMOS.forEach((p) => { PM[p.id] = p; });
 // Dates des promos. À chaque nouveau relevé : remplace PROMOS ci-dessus, puis PROMO_YEAR et PROMO_COLLECTED.
 // Une promo est utilisée jusqu'au dernier jour de "until" ("14/12 → 19/12" ou "→ 09/12").
 const PROMO_YEAR = 2026;
-const PROMO_COLLECTED = "27/12";
+const PROMO_COLLECTED = "31/12";
 // Passage d'année : un relevé de décembre peut contenir des promos de janvier.
 const promoDate = (dm, end) => { const [d, m] = dm.split("/").map(Number); const cm = Number(PROMO_COLLECTED.split("/")[1]); const y = PROMO_YEAR + (m - cm < -6 ? 1 : m - cm > 6 ? -1 : 0); return end ? new Date(y, m - 1, d, 23, 59, 59) : new Date(y, m - 1, d); };
 const parseUntil = (p) => { const ds = p.until.match(/\d{2}\/\d{2}/g) || []; p.start = ds.length > 1 ? promoDate(ds[0]) : null; p.end = ds.length ? promoDate(ds[ds.length - 1], true) : null; };
